@@ -1,5 +1,5 @@
-const CACHE_NAME = 'shifotop-shell-v2';
-const APP_SHELL = ['./index.html','./premium-preview.html','./manifest.json','./icon.svg'];
+const CACHE_NAME = 'shifotop-shell-v3';
+const APP_SHELL = ['./index.html','./free-home.html','./manifest.json','./icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
