@@ -1068,7 +1068,23 @@
             populateRegionsDropdowns();
             updateLanguageUI();
             await loadApprovedSubmissions();
-            renderGrid();
+            // Allow only known public catalog routes from the V5 staging interface.
+            // No subscription, identity, booking or payment state is accepted from the URL.
+            const route = new URLSearchParams(location.search);
+            const requestedTab = route.get('tab');
+            const requestedLang = route.get('lang');
+            if (['uz', 'ru', 'en'].includes(requestedLang)) changeLanguage(requestedLang);
+            if (requestedTab && Object.prototype.hasOwnProperty.call(tabConfigs, requestedTab)) {
+                switchTab(requestedTab);
+            } else {
+                renderGrid();
+            }
+            const requestedQuery = route.get('q');
+            if (requestedQuery) {
+                document.getElementById('searchInput').value = requestedQuery.slice(0, 200);
+                filterData();
+            }
+            if (route.get('open') === 'sos') openSosModal();
 
             setTimeout(() => {
                 const splash = document.getElementById('appSplashScreen');
@@ -2102,4 +2118,5 @@
     </script>
 </body>
 </html>
+
 
