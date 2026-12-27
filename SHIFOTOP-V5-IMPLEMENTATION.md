@@ -35,3 +35,11 @@ Pastki menyu doim ko‘rinib tursin. Asosiy, Xizmatlar, SOS, Yangiliklar, Profil
 6. Tekshiruv
 iPhone, Android, PWA va desktopda sinab ko‘r. Obunasiz to‘g‘ridan-to‘g‘ri kirish, faol va muddati tugagan obuna, qidiruv, tillar, tungi rejim, 0/1/5 video va 60 soniyalik aylanishni tekshir. O‘zgargan fayllar, test natijalari va ulanmagan xizmatlarni yoz. Jonli saytga joylashni alohida kelish.
 Qishki ko‘rinish. Bino sekin harakatlansin. Faqat bino atrofida 1,7–3,4 piksel kattalikdagi yarim shaffof qor parchalari turli tezlikda ohista yog‘sin. Yozuv va boshqaruv tugmalarini yopmasin. prefers-reduced-motion holatida harakat o‘chsin.
+
+## 2026-12-27 staging validation
+- GitHub V5 feature branch: code committed, baseline main unchanged.
+- Vercel Git-source deployment failed with git_info_fail. Direct file deployment is READY: https://shifotop-foq4jr91e-doc-info.vercel.app/premium-preview.html.
+- Preview, catalog route, and service worker HTTP responses were 200.
+- `node v5-smoke-test.cjs`: passed mock-DOM tests for service count, language and theme, search and SOS navigation, and unconnected module status.
+- JS syntax validated. Interactive browser layout is not yet verified: preview is protected by Vercel login and local browser runtime is unavailable.
+- Admin/patient auth, RLS, real payments, actual visit data, content/media and sensors remain unverified or not connected. Do not promote to production.
