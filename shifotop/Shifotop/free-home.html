@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="uz"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ShifoTop • Asosiy sahifa</title>
+<link rel="stylesheet" href="./assets/fa/all.min.css?v=32">
+<link rel="stylesheet" href="./assets/shifo-unified-v32.css?v=32">
 <link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg"><meta name="theme-color" content="#061e58"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="./icon.svg">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#dbeafa;font:16px Arial,sans-serif;color:var(--ink);--ink:#0b1d43;--paper:#f0f7ff;--card:white;--blue:#065fe9;--glass:#ffffffbf}
@@ -59,7 +61,7 @@ nav{background:rgba(248,252,255,.24);backdrop-filter:blur(12px) saturate(165%);-
 <button class=banner id=ads></button><div class=rail id=rail></div></div>
 <section><button class="banner guide" id=guide><i class=art style="--x:100%;--y:0%"></i><em id=how></em><strong id=watch></strong></button>
 <h2 id=health></h2><div class=health><button id=appt></button><button id=record></button></div>
-<footer><button id=settings>Xizmatlar holati</button></footer></section>
+<footer><button id=settings>Xizmatlar holati</button> <button onclick="location.href='./oferta.html'" style="margin:12px">Ommaviy oferta</button></footer></section>
 <nav aria-label="Asosiy navigatsiya"></nav></main>
 <dialog><button id=close aria-label=Yopish>×</button><h3></h3><div id=content></div></dialog>
 <script>
@@ -74,11 +76,11 @@ profile:'M17 8a5 5 0 1 1-10 0 5 5 0 1 1 10 0M3 22C3 12 21 12 21 22Z',
 cal:'M3 5h18v16H3ZM7 2v6M17 2v6M3 10h18M8 14h1m5 0h1m-7 3h1',
 file:'M5 3H19V21H5ZM12 7v6M9 10h6M9 17h6'};
 function icon(name){return '<svg viewBox="0 0 24 24"><path d="'+paths[name]+'"/></svg>'}
-let L=0;const t=s=>s.split('|')[L]||s.split('|')[0];
+let L=Math.max(0,['uz','ru','en'].indexOf(localStorage.getItem('shifotop-language')));const t=s=>s.split('|')[L]||s.split('|')[0];
 const names=['Shifokor|Врач|Doctor','Shifoxona|Больница|Hospital','Dorixona|Аптека|Pharmacy','Laboratoriya|Лаборатория|Laboratory','Tibbiy buyumlar|Медтехника|Equipment','Xorijda davolanish|За рубежом|Care abroad','Vakansiyalar|Вакансии|Jobs','ShifoHome','ShifoCare','Navigator|Навигатор|Navigator','Smart Check-up','Sog‘lom hayot|Здоровье|Wellness','Sug‘urta|Страхование|Insurance','ShifoBody','Aloqa|Контакты|Contact'];
 const nav=['Asosiy|Главная|Home','Xizmatlar|Услуги|Services','SOS','Yangiliklar|Новости|News','Profilim|Профиль|Profile'];
 const dlg=$('dialog'),box=el('content');
-function show(title,desc=''){box.replaceChildren();$('h3').textContent=title;if(desc){let p=document.createElement('p');p.textContent=desc;box.append(p)}if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+function show(title,desc=''){dlg.classList.remove('sf-services');box.classList.remove('sf-grid');box.replaceChildren();$('h3').textContent=title;if(desc){let p=document.createElement('p');p.textContent=desc;box.append(p)}if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 function action(label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;box.append(b)}
 el('close').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
 dlg.onclose=()=>box.replaceChildren();
@@ -89,7 +91,7 @@ f.onchange=()=>{if(!f.files.length)return;if(f.files.length>5){alert('Max 5');re
 media[k].forEach(o=>URL.revokeObjectURL(o.url));media[k]=Array.from(f.files,v=>({name:v.name,url:URL.createObjectURL(v)}));
 if(k)guides();else{pos=0;ad();dlg.close()}}
 }
-function settings(){show(t('Xizmatlar holati|Статус услуг|Service status'),t('ShifoTop bepul. Video va ayrim shaxsiy xizmatlar hali ulanmoqda.|ShifoTop бесплатен. Видео и некоторые личные услуги ещё подключаются.|ShifoTop is free. Video and some personal services are not connected yet.'))}
+function settings(){show(t('Xizmatlar holati|Статус услуг|Service status'),t('ShifoTop bepul. Video va ayrim shaxsiy xizmatlar hali ulanmoqda.|ShifoTop бесплатен. Видео и некоторые личные услуги ещё подключаются.|ShifoTop is free. Video and some personal services are not connected yet.'));action(t('Ommaviy oferta|Публичная оферта|Public offer'),()=>location.assign('./oferta.html'))}
 function play(o){show(o.name);let v=document.createElement('video');v.controls=true;v.playsInline=true;v.src=o.url;box.append(v);v.play().catch(()=>{})}
 function guides(){show(el('how').textContent);media[1].forEach((o,i)=>action('▶ '+(i+1)+' · '+o.name,()=>play(o)));action(t('Video holati|Статус видео|Video status'),settings)}
 function ad(move=false){
@@ -123,7 +125,7 @@ function list(q=''){
   Object.entries(categories).forEach(([i,tab])=>action(t(names[i]),()=>catalog(tab,query)));
   return;
  }
- names.forEach((n,i)=>action(t(n),()=>service(i)));
+ dlg.classList.add('sf-services');box.classList.add('sf-grid');const icons=['stethoscope','hospital','pills','flask-vial','kit-medical','plane','briefcase-medical','house-medical','hand-holding-heart','location-dot','clipboard-check','heart-pulse','shield-heart','person','headset'];names.forEach((n,i)=>{const b=document.createElement('button');b.innerHTML='<i class="fa-solid fa-'+icons[i]+'"></i><span>'+t(n)+'</span>';b.onclick=()=>service(i);box.append(b)});
 }
 function news(){show(t(nav[3]),t('Yangiliklar lentasi hali ulanmagan.|Лента пока не подключена.|Feed not connected.'));['Tibbiyot yangiliklari|Медицина|Medical news','Shifokor maslahatlari|Советы врачей|Doctor tips','Klinika aksiyalari|Акции|Offers','Foydali videolar|Видео|Videos'].forEach((n,i)=>action(t(n),()=>{if(i===3)return guides();show(t(n),t('Hozircha xabar yo‘q|Пока нет публикаций|No posts yet'));action(t(nav[3]),news)}))}
 function profile(){catalog(null,'','profile')}
@@ -135,11 +137,12 @@ el('how').textContent=t('ShifoTop’dan qanday foydalanish kerak?|Как пол�
 ['appt'].forEach((id,i)=>{let b=el(id),n=t(i?'Tibbiy kartam|Медкарта|Medical record':'Qabullarim|Мои записи|My visits');b.innerHTML=icon(i?'file':'cal')+n+' ›';b.onclick=()=>show(n,t('Shaxsiy kabinet hali ulanmagan.|Личный кабинет пока не подключён.|Personal account not connected.'))});
 el('record').innerHTML=icon('steps')+'<span>'+t('Qadamlar|Шаги|Steps')+'<br><b>—</b></span><i></i>';el('record').onclick=()=>catalog(null,'','steps');$('nav').replaceChildren();nav.forEach((n,i)=>{let b=document.createElement('button');b.innerHTML=i===2?'<b>SOS</b>':icon(['home','grid','','news','profile'][i])+t(n);b.onclick=actions[i];$('nav').append(b)});
 el('rail').replaceChildren();names.forEach((n,i)=>{let b=document.createElement('button'),j=i-3;b.className='tile'+(t(n).length>10?' long':'');let css=i<3?'--x:'+i*50+'%;--y:100%;background-size:300% 200%':'background-image:var(--extra);background-size:400% 300%;--x:'+(j%4)*100/3+'%;--y:'+Math.floor(j/4)*50+'%';b.innerHTML='<i class=art style="'+css+'"></i><span>'+t(n)+'</span>';b.onclick=()=>service(i);el('rail').append(b)});ad()}
-el('settings').onclick=settings;el('guide').onclick=guides;el('lang').onclick=()=>{show('Til / Язык / Language');['O‘zbekcha','Русский','English'].forEach((n,i)=>action(n,()=>{L=i;render();dlg.close()}))};
-el('theme').onclick=()=>el('theme').textContent=document.body.classList.toggle('dark')?'☀':'☾';
+el('settings').onclick=settings;el('guide').onclick=guides;el('lang').onclick=()=>{show('Til / Язык / Language');['O‘zbekcha','Русский','English'].forEach((n,i)=>action(n,()=>{L=i;localStorage.setItem('shifotop-language',['uz','ru','en'][L]);render();dlg.close()}))};
+document.body.classList.toggle('dark',localStorage.getItem('shifotop-theme')==='dark');el('theme').textContent=document.body.classList.contains('dark')?'☀':'☾';el('theme').onclick=()=>{const dark=document.body.classList.toggle('dark');localStorage.setItem('shifotop-theme',dark?'dark':'light');el('theme').textContent=dark?'☀':'☾'};
 el('bell').onclick=()=>catalog(null,'','notice');
 $('form').onsubmit=e=>{e.preventDefault();list(el('q').value)};
 render()
+if(new URLSearchParams(location.search).has("services"))list();
 const snow=document.createElement('div');
 snow.className='snow';snow.setAttribute('aria-hidden','true');
 $('header').append(snow);
@@ -151,4 +154,4 @@ for(let i=0;i<34;i++){
  snow.append(dot)
 }
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(()=>{});
-</script></html>
+</script><script src="./assets/shifo-unified-v32.js?v=32"></script></html>
