@@ -2,7 +2,7 @@
 <html lang="uz"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ShifoTop • Asosiy sahifa</title>
 <link rel="stylesheet" href="./assets/fa/all.min.css?v=32">
-<link rel="stylesheet" href="./assets/shifo-unified-v32.css?v=38">
+<link rel="stylesheet" href="./assets/shifo-unified-v32.css?v=39">
 <link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg"><meta name="theme-color" content="#061e58"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="./icon.svg">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#dbeafa;font:16px Arial,sans-serif;color:var(--ink);--ink:#0b1d43;--paper:#f0f7ff;--card:white;--blue:#065fe9;--glass:#ffffffbf}
@@ -61,6 +61,12 @@ nav{background:rgba(248,252,255,.24);backdrop-filter:blur(12px) saturate(165%);-
 <button class=banner id=ads></button><div class=rail id=rail></div></div>
 <section><button class="banner guide" id=guide><i class=art style="--x:100%;--y:0%"></i><em id=how></em><strong id=watch></strong></button>
 <h2 id=health></h2><div class=health><button id=appt></button><button id=record></button></div>
+<div id="sfUsefulTips" role="region" aria-labelledby="sfTipsTitle">
+<h2 class="sf-tips-heading" id="sfTipsTitle"></h2>
+<p class="sf-tips-intro" id="sfTipsIntro"></p>
+<div class="sf-tips-grid" id="sfTipsGrid"></div>
+<div class="sf-tips-sources" id="sfTipsSources"></div>
+</div>
 <footer><button id=settings>Xizmatlar holati</button> <button onclick="location.href='./oferta.html'" style="margin:12px">Ommaviy oferta</button></footer></section>
 <nav aria-label="Asosiy navigatsiya"></nav></main>
 <dialog><button id=close aria-label=Yopish>×</button><h3></h3><div id=content></div></dialog>
@@ -80,7 +86,7 @@ let L=Math.max(0,['uz','ru','en'].indexOf(localStorage.getItem('shifotop-languag
 const names=['Shifokor|Врач|Doctor','Shifoxona|Больница|Hospital','Dorixona|Аптека|Pharmacy','Laboratoriya|Лаборатория|Laboratory','Tibbiy buyumlar|Медтехника|Equipment','Xorijda davolanish|За рубежом|Care abroad','Vakansiyalar|Вакансии|Jobs','ShifoHome','ShifoCare','Navigator|Навигатор|Navigator','Smart Check-up','Sog‘lom hayot|Здоровье|Wellness','Sug‘urta|Страхование|Insurance','ShifoBody','Aloqa|Контакты|Contact'];
 const nav=['Asosiy|Главная|Home','Xizmatlar|Услуги|Services','SOS','Yangiliklar|Новости|News','Profilim|Профиль|Profile'];
 const dlg=$('dialog'),box=el('content');
-function show(title,desc=''){dlg.classList.remove('sf-services');box.classList.remove('sf-grid');box.replaceChildren();$('h3').textContent=title;if(desc){let p=document.createElement('p');p.textContent=desc;box.append(p)}if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+function show(title,desc=''){dlg.classList.remove('sf-services');box.classList.remove('sf-grid');box.replaceChildren();dlg.querySelector('h3').textContent=title;if(desc){let p=document.createElement('p');p.textContent=desc;box.append(p)}if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 function action(label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;box.append(b)}
 el('close').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
 dlg.onclose=()=>box.replaceChildren();
@@ -130,28 +136,67 @@ function list(q=''){
 function news(){show(t(nav[3]),t('Yangiliklar lentasi hali ulanmagan.|Лента пока не подключена.|Feed not connected.'));['Tibbiyot yangiliklari|Медицина|Medical news','Shifokor maslahatlari|Советы врачей|Doctor tips','Klinika aksiyalari|Акции|Offers','Foydali videolar|Видео|Videos'].forEach((n,i)=>action(t(n),()=>{if(i===3)return guides();show(t(n),t('Hozircha xabar yo‘q|Пока нет публикаций|No posts yet'));action(t(nav[3]),news)}))}
 function profile(){catalog(null,'','profile')}
 const actions=[()=>window.scrollTo(0,0),()=>list(),()=>catalog(null,'','sos'),news,profile];
+const usefulTips=[
+ {icon:'person-walking',title:'Harakatga vaqt ajrating|Находите время для движения|Make time to move',body:'Kun davomida imkoningizga mos harakat qiling. Uzoq o‘tirishni qisqa yurish yoki yengil harakat bilan bo‘lib turing.|Двигайтесь в течение дня в комфортном для вас темпе. Прерывайте длительное сидение короткой прогулкой или лёгкими движениями.|Move throughout the day in ways that suit your abilities. Break up long periods of sitting with a short walk or gentle movement.'},
+ {icon:'leaf',title:'Rang-barang ovqatlaning|Питайтесь разнообразно|Enjoy a varied diet',body:'Taomlaringizga sabzavot, meva, dukkakli va butun donli mahsulotlarni qo‘shing. Turli mahsulotlarni navbatlab iste’mol qiling.|Включайте в рацион овощи, фрукты, бобовые и цельнозерновые продукты. Чередуйте разные продукты.|Include vegetables, fruit, pulses and whole grains in your meals. Choose a variety of foods.'},
+ {icon:'droplet',title:'Suvni tanlang|Выбирайте воду|Choose water',body:'Shirin ichimlik o‘rniga oddiy suvni tanlang. Kun davomida suv ichish qulay bo‘lishi uchun yoningizda suv idishini olib yuring.|Вместо сладких напитков выбирайте обычную воду. Носите с собой бутылку воды, чтобы она была под рукой.|Choose plain water instead of sugary drinks. Carry a water bottle to keep water within easy reach.'},
+ {icon:'moon',title:'Uyquni tartibga soling|Соблюдайте режим сна|Keep a sleep routine',body:'Har kuni taxminan bir vaqtda yotib, uyg‘onishga harakat qiling. Yotoqxonani sokin va salqin tuting.|Старайтесь ложиться и вставать примерно в одно время каждый день. Поддерживайте в спальне тишину и прохладу.|Try to go to bed and wake up at similar times each day. Keep your bedroom quiet and comfortably cool.'},
+ {icon:'hands-bubbles',title:'Qo‘llarni yuving|Мойте руки|Wash your hands',body:'Qo‘llaringizni sovun bilan kamida 20 soniya ishqalang, so‘ng chaying. Ovqatlanishdan oldin va hojatxonadan keyin yuvishni unutmang.|Растирайте намыленные руки не менее 20 секунд, затем смойте пену. Мойте руки перед едой и после туалета.|Rub soapy hands for at least 20 seconds, then rinse. Wash before eating and after using the toilet.'},
+ {icon:'utensils',title:'Tuzni kamaytiring|Добавляйте меньше соли|Use less salt',body:'Taomga qo‘shiladigan tuz va sho‘r souslarni kamaytiring. Qadoqlangan mahsulotlardan tuzi kamrog‘ini tanlang.|Используйте меньше соли и солёных соусов при приготовлении еды. Среди упакованных продуктов выбирайте варианты с меньшим содержанием соли.|Use less salt and salty sauces when preparing food. Choose packaged foods with lower salt content.'}
+];
+const tipSources=[
+ ['WHO · Harakat|WHO · Движение|WHO · Movement','https://www.who.int/news-room/fact-sheets/detail/physical-activity'],
+ ['WHO · Ovqatlanish|WHO · Питание|WHO · Nutrition','https://www.who.int/news-room/fact-sheets/detail/healthy-diet'],
+ ['CDC · Suv|CDC · Вода|CDC · Water','https://www.cdc.gov/healthy-weight-growth/water-healthy-drinks/index.html'],
+ ['CDC · Uyqu|CDC · Сон|CDC · Sleep','https://www.cdc.gov/sleep/about/index.html'],
+ ['CDC · Gigiyena|CDC · Гигиена|CDC · Hygiene','https://www.cdc.gov/clean-hands/about/index.html']
+];
+function renderUsefulTips(){
+ el('sfTipsTitle').textContent=t('Foydali maslahatlar|Полезные советы|Helpful tips');
+ el('sfTipsIntro').textContent=t('Kundalik hayot uchun sodda sog‘lom odatlar.|Простые здоровые привычки на каждый день.|Simple healthy habits for everyday life.');
+ const grid=el('sfTipsGrid');grid.replaceChildren();
+ usefulTips.forEach(tip=>{
+  const card=document.createElement('article');card.className='sf-tip-card';
+  const symbol=document.createElement('span');symbol.className='sf-tip-icon';symbol.setAttribute('aria-hidden','true');
+  const glyph=document.createElement('i');glyph.className='fa-solid fa-'+tip.icon;symbol.append(glyph);
+  const copy=document.createElement('div');copy.className='sf-tip-copy';
+  const title=document.createElement('h3');title.textContent=t(tip.title);
+  const text=document.createElement('p');text.textContent=t(tip.body);copy.append(title,text);card.append(symbol,copy);grid.append(card);
+ });
+ const sources=el('sfTipsSources');sources.replaceChildren();
+ const label=document.createElement('span');label.textContent=t('Manbalar:|Источники:|Sources:');sources.append(label);
+ tipSources.forEach(([title,url])=>{const link=document.createElement('a');link.textContent=t(title);link.href=url;link.target='_blank';link.rel='noopener noreferrer';sources.append(link)});
+}
 function render(){
 el('lang').textContent=['UZ','RU','EN'][L]+'⌄';document.documentElement.lang=['uz','ru','en'][L];
 el('welcome').textContent=t('Xush kelibsiz,|Добро пожаловать,|Welcome,');el('bell').innerHTML=icon('bell');el('lens').innerHTML=icon('search');el('q').placeholder=t('Shifokor, klinika yoki dori|Врач, клиника или лекарство|Doctor, clinic or medicine');
 el('how').textContent=t('ShifoTop’dan qanday foydalanish kerak?|Как пользоваться ShifoTop?|How to use ShifoTop');el('watch').textContent=''+t('Videoni ko‘rish|Смотреть видео|Watch video');el('health').textContent=t('Mening sog‘lig‘im|Моё здоровье|My health');
 ['appt'].forEach((id,i)=>{let b=el(id),n=t(i?'Tibbiy kartam|Медкарта|Medical record':'Qabullarim|Мои записи|My visits');b.innerHTML=icon(i?'file':'cal')+n+' ›';b.onclick=()=>show(n,t('Shaxsiy kabinet hali ulanmagan.|Личный кабинет пока не подключён.|Personal account not connected.'))});
 el('record').innerHTML=icon('steps')+'<span>'+t('Qadamlar|Шаги|Steps')+'<br><b>—</b></span><i></i>';el('record').onclick=()=>catalog(null,'','steps');$('nav').replaceChildren();nav.forEach((n,i)=>{let b=document.createElement('button');b.innerHTML=i===2?'<b>SOS</b>':icon(['home','grid','','news','profile'][i])+t(n);b.onclick=actions[i];$('nav').append(b)});
-el('rail').replaceChildren();names.forEach((n,i)=>{let b=document.createElement('button'),j=i-3;b.className='tile'+(t(n).length>10?' long':'');let css=i<3?'--x:'+i*50+'%;--y:100%;background-size:300% 200%':'background-image:var(--extra);background-size:400% 300%;--x:'+(j%4)*100/3+'%;--y:'+Math.floor(j/4)*50+'%';b.innerHTML='<i class=art style="'+css+'"></i><span>'+t(n)+'</span>';b.onclick=()=>service(i);el('rail').append(b)});ad()}
+el('rail').replaceChildren();names.forEach((n,i)=>{let b=document.createElement('button'),j=i-3;b.className='tile'+(t(n).length>10?' long':'');let css=i<3?'--x:'+i*50+'%;--y:100%;background-size:300% 200%':'background-image:var(--extra);background-size:400% 300%;--x:'+(j%4)*100/3+'%;--y:'+Math.floor(j/4)*50+'%';b.innerHTML='<i class=art style="'+css+'"></i><span>'+t(n)+'</span>';b.onclick=()=>service(i);el('rail').append(b)});renderUsefulTips();ad()}
 el('settings').onclick=settings;el('guide').onclick=guides;el('lang').onclick=()=>{show('Til / Язык / Language');['O‘zbekcha','Русский','English'].forEach((n,i)=>action(n,()=>{L=i;localStorage.setItem('shifotop-language',['uz','ru','en'][L]);render();dlg.close()}))};
 document.body.classList.toggle('dark',localStorage.getItem('shifotop-theme')==='dark');el('theme').textContent=document.body.classList.contains('dark')?'☀':'☾';el('theme').onclick=()=>{const dark=document.body.classList.toggle('dark');localStorage.setItem('shifotop-theme',dark?'dark':'light');el('theme').textContent=dark?'☀':'☾'};
 el('bell').onclick=()=>catalog(null,'','notice');
 $('form').onsubmit=e=>{e.preventDefault();list(el('q').value)};
 render()
 if(new URLSearchParams(location.search).has("services"))list();
+const ambientHeader=$('header');
+let ambientVisible=true;
+const syncAmbient=()=>ambientHeader.classList.toggle('sf-ambient-paused',!ambientVisible||document.hidden);
+document.addEventListener('visibilitychange',syncAmbient);
+if('IntersectionObserver' in window){new IntersectionObserver(entries=>{ambientVisible=entries[0].isIntersecting;syncAmbient()}).observe(ambientHeader)}
+syncAmbient();
+if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
 const snow=document.createElement('div');
 snow.className='snow';snow.setAttribute('aria-hidden','true');
-$('header').append(snow);
-for(let i=0;i<34;i++){
+ambientHeader.append(snow);
+for(let i=0;i<12;i++){
  const dot=document.createElement('i'),size=1.7+(i*17%13)/7;
  Object.assign(dot.style,{width:size+'px',height:size+'px',left:(i*37%99)+'%',animationDuration:(6+i*7%11*.48)+'s',animationDelay:-(i*3.71%13+1)+'s'});
  dot.style.setProperty('--alpha',.36+i%5*.075);
  dot.style.setProperty('--drift',(i%2?-1:1)*(1+i%4*.55)+'cqw');
  snow.append(dot)
 }
+}
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(()=>{});
-</script><script src="./assets/shifo-unified-v32.js?v=38"></script></html>
+</script><script src="./assets/shifo-unified-v32.js?v=39"></script></html>
