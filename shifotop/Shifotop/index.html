@@ -3129,7 +3129,17 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
 }
 </style>
 
-<link rel="stylesheet" href="./assets/shifo-unified-v32.css?v=38"></head>
+<link rel="stylesheet" href="./assets/shifo-unified-v32.css?v=38"><style id="shifo-ybot-contrast">
+/* Keep Y-Bot readable across the bundled and CDN Tailwind gradient formats. */
+#aiModal .from-cyan-600 {
+    background-color: #075aa8;
+    background-image: linear-gradient(110deg, #075aa8, #1d4ed8);
+    color: #fff;
+}
+#aiModal button[type="submit"] { min-width: 44px; min-height: 44px; flex-shrink: 0; }
+#aiModal button[type="submit"]:focus-visible { outline: 3px solid #7dd3fc; outline-offset: 2px; }
+</style>
+</head>
 <body class="premium-bg-atmosphere text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 antialiased" onclick="closeAllDropdowns(event)">
 
     <!-- 2-3 SONIYALI KUTIB OLISH REKLAMASI (SPLASH SCREEN) -->
@@ -3205,7 +3215,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             <!-- Chatga yozish paneli -->
             <form onsubmit="handleAiSubmit(event)" class="pt-3 border-t border-slate-100 dark:border-slate-700 flex gap-2">
                 <input type="text" id="aiInput" required placeholder="Simptom yoki mutaxassis yozing..." class="flex-grow bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-2.5 text-xs dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                <button type="submit" class="bg-gradient-to-r from-cyan-600 to-blue-600 hover:opacity-95 text-white px-4 py-2.5 rounded-xl font-bold text-xs transition shadow cursor-pointer">
+                <button type="submit" aria-label="Yuborish" class="bg-gradient-to-r from-cyan-600 to-blue-600 hover:opacity-95 text-white px-4 py-2.5 rounded-xl font-bold text-xs transition shadow cursor-pointer">
                     <i class="fa-solid fa-paper-plane"></i>
                 </button>
             </form>
