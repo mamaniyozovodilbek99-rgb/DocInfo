@@ -8,6 +8,7 @@
   const REVIEWED = '2026-12-28';
   const STORAGE_KEY = 'shifotop-news-saved-v1';
   const LANGS = ['uz', 'ru', 'en'];
+  const UZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktyabr', 'noyabr', 'dekabr'];
   const FILTERS = ['all', 'articles', 'videos', 'saved'];
   const STORIES = [
     {
@@ -118,7 +119,13 @@
     return node;
   };
   const formatDate = value => {
-    try { return new Intl.DateTimeFormat({uz:'uz-UZ',ru:'ru-RU',en:'en-GB'}[lang()], {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(value + 'T12:00:00Z')); }
+    // Some mobile browsers expose Uzbek without localized ICU month names.
+    if (lang() === 'uz') {
+      const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+      const month = parts && UZ_MONTHS[Number(parts[2]) - 1];
+      return month ? Number(parts[3]) + ' ' + month + ' ' + parts[1] : value;
+    }
+    try { return new Intl.DateTimeFormat({ru:'ru-RU',en:'en-GB'}[lang()], {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(value + 'T12:00:00Z')); }
     catch { return value; }
   };
   const sourceName = story => story.source === 'WHO' ? {uz:'JSST',ru:'ВОЗ',en:'WHO'}[lang()] : {uz:'UNICEF',ru:'ЮНИСЕФ',en:'UNICEF'}[lang()];

@@ -1,0 +1,5 @@
+node_modules/
+.build/
+.swiftpm/
+example-host/www/
+example-host/ios/

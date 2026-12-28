@@ -23,7 +23,7 @@ v41 yangilanishlari
 - Y-Bot sudrashida harakat bir animatsiya kadriga birlashtiriladi; fon animatsiyalari vaqtincha to‘xtaydi.
 - Shagometr: ruxsat bilan DeviceMotion signalidan taxminiy qadam sanash, kunlik hisob va foydalanuvchi tanlaydigan maqsad.
 - Brauzer sensori faqat ochiq va faol sahifada ishlaydi; qulflangan ekran uchun native/pedometer dagi iOS CMPedometer integratsiyasi talab qilinadi.
-- iOS integratsiyasi manba kodi va yig‘ish yo‘li tayyorlanadi. Apple imzosi, o‘rnatilgan ilova va haqiqiy qurilma sinovi veb-deploy hisobiga kirmaydi.
+- iOS integratsiyasi manba kodi, adapter va yig‘ish loyihasi native/pedometer ichida tayyor. JavaScript yig‘ilishi va Capacitor ulanishi tekshirildi; Swift hali Xcode’da yig‘ilmagan. Apple imzosi, o‘rnatilgan ilova va haqiqiy qurilma sinovi veb-deploy hisobiga kirmaydi.
 - SOS: 103 ga to‘g‘ridan-to‘g‘ri qo‘ng‘iroq havolasi, hisobga viloyat/tuman/manzilni saqlash, joriy hodisa manzili va tuman ko‘rsatmasi.
 - Tuman tibbiyot birlashmalariga avtomatik yuborish hali ulanmagan: tasdiqlangan qabul kanali/API va hamkorlik talab qilinadi. Soxta yuborildi holati yo‘q.
 - PWA ochilgandan keyin mahalliy vositalarning statik fayllari oflayn keshga olinadi (shifotop-shell-v41). Shaxsiy hisob va API javoblari keshga olinmaydi.

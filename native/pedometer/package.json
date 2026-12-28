@@ -1,0 +1,23 @@
+{
+  "name": "@shifotop/pedometer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ShifoTop iOS CMPedometer bridge for Capacitor 8",
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "index.js",
+  "module": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "import": "./index.js", "default": "./index.js" },
+    "./adapter": "./web/shifo-native-steps-adapter.js"
+  },
+  "files": ["index.js", "index.d.ts", "Package.swift", "ios/", "web/", "README.md"],
+  "scripts": {
+    "test": "node --test tests/adapter.test.cjs",
+    "check": "node --check index.js && node --check web/shifo-native-steps-adapter.js"
+  },
+  "peerDependencies": { "@capacitor/core": ">=8.0.0 <9.0.0" },
+  "engines": { "node": ">=22" },
+  "capacitor": { "ios": { "src": "ios" } }
+}

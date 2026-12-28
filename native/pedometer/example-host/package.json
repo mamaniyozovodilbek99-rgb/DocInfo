@@ -1,0 +1,19 @@
+{
+  "name": "shifotop-ios-host-example",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node prepare-web.mjs",
+    "ios:add": "cap add ios",
+    "ios:sync": "npm run build && cap sync ios",
+    "ios:open": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/ios": "^8.0.0",
+    "@shifotop/pedometer": "file:.."
+  },
+  "devDependencies": { "@capacitor/cli": "^8.0.0", "esbuild": "0.28.2" },
+  "engines": { "node": ">=22" }
+}

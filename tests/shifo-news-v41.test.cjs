@@ -36,7 +36,7 @@ function setup(options={}){
  }
  const event=(type,props={})=>({type,preventDefault(){this.prevented=true},stopImmediatePropagation(){this.stopped=true},...props});
  doc={body:new El('body'),documentElement:new El('html'),createElement:tag=>new El(tag),activeElement:null};doc.documentElement.lang=options.lang||'uz';doc.body.style.overflow='auto';const origin=new El('button');origin.id='origin';doc.body.append(origin);doc.activeElement=origin;
- const context={document:doc,console:{warn(){}},Number,Set,Object,Array,JSON,Intl,Date,Error,URL,Math,Promise,CustomEvent:class{constructor(type,init){this.type=type;this.detail=init.detail}},MutationObserver:class{constructor(fn){this.fn=fn;observers.push(this)}observe(){}},localStorage:{getItem(key){if(options.readThrows)throw Error('blocked');return store[key]??null},setItem(key,value){if(options.writeThrows)throw Error('quota');store[key]=value;writes.push({key,value})}},navigator:options.navigator||{},requestAnimationFrame(fn){frames.set(++rid,fn);return rid},cancelAnimationFrame(id){frames.delete(id)},setTimeout(){return 1},clearTimeout(){},matchMedia:()=>({matches:!!options.reduced}),addEventListener:(type,fn)=>(events[type]??=[]).push(fn),dispatchEvent(e){navEvents.push(e);for(const fn of events[e.type]||[])fn(e)}};context.window=context;
+ const context={document:doc,console:{warn(){}},Number,Set,Object,Array,JSON,Intl:options.Intl||Intl,Date,Error,URL,Math,Promise,CustomEvent:class{constructor(type,init){this.type=type;this.detail=init.detail}},MutationObserver:class{constructor(fn){this.fn=fn;observers.push(this)}observe(){}},localStorage:{getItem(key){if(options.readThrows)throw Error('blocked');return store[key]??null},setItem(key,value){if(options.writeThrows)throw Error('quota');store[key]=value;writes.push({key,value})}},navigator:options.navigator||{},requestAnimationFrame(fn){frames.set(++rid,fn);return rid},cancelAnimationFrame(id){frames.delete(id)},setTimeout(){return 1},clearTimeout(){},matchMedia:()=>({matches:!!options.reduced}),addEventListener:(type,fn)=>(events[type]??=[]).push(fn),dispatchEvent(e){navEvents.push(e);for(const fn of events[e.type]||[])fn(e)}};context.window=context;
  vm.createContext(context);vm.runInContext(source,context);
  const raf=()=>{const work=[...frames.values()];frames.clear();work.forEach(fn=>fn())};
  const flushClose=async()=>{const work=closeEvents.splice(0);for(const fn of work)await fn()};
@@ -45,6 +45,12 @@ function setup(options={}){
 }
 async function main(){
  console.log('PASS six dated primary-source stories, three translations each, one verified source video, all per-source copy below200 words; no network/media/history operations');
+ {
+  const locales=[],partialIntl={DateTimeFormat:function(locale,options){locales.push(locale);return locale==='uz-UZ'?{format:()=> '2026 M12 28'}:new Intl.DateTimeFormat(locale,options)}};
+  const h=setup({Intl:partialIntl});h.api.open();h.raf();assert.equal(h.dialog.querySelector('.sf-news-reviewed').textContent,'Tekshirildi 28 dekabr 2026');assert.equal(h.cards[0].querySelector('time').textContent,'21 dekabr 2026');h.api.setFilter('videos');h.raf();assert.equal(h.cards[0].querySelector('time').textContent,'16 yanvar 2026');assert.equal(locales.length,0,'Uzbek dates must not depend on incomplete browser ICU data');
+  for(const [language,locale]of[['ru','ru-RU'],['en','en-GB']]){h.setLang(language);const expected=new Intl.DateTimeFormat(locale,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date('2026-01-16T12:00:00Z'));assert.equal(h.cards[0].querySelector('time').textContent,expected);assert(locales.includes(locale))}
+  console.log('PASS deterministic readable Uzbek dates with incomplete ICU; Russian and English Intl formatting preserved');
+ }
  {
   const h=setup(),reasons=[];assert(h.api.open({onClose:r=>reasons.push(r)}));h.raf();assert.equal(h.cards.length,6);assert.equal(h.doc.body.style.overflow,'hidden');assert.equal(h.doc.activeElement,h.dialog.querySelector('.sf-news-back'));assert.equal(h.dialog.querySelector('h1').textContent,'Yangiliklar');assert.equal(h.dialog.querySelector('.sf-news-counter').textContent,'1 / 6');
   assert(h.api.open());assert.equal(h.doc.body.querySelectorAll('dialog').length,1);
