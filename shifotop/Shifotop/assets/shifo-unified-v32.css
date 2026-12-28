@@ -27,14 +27,13 @@ html.dark .sf-profile-offer{background:#163b60;color:#f1f8ff;border-color:#45709
 /* V33: preserve current ShifoTop colors; unify controls and profile/service card typography. */
 .shifo-unified-tools{gap:5px!important;align-items:center!important}
 .shifo-unified-tools :is(button,a),header .tools button{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:2px!important;flex:0 0 auto!important;width:clamp(30px,8.9vw,42px)!important;min-width:clamp(30px,8.9vw,42px)!important;height:clamp(38px,10.5vw,46px)!important;border-radius:11px!important;padding:2px!important;border:1px solid #ffffff60!important;background:#002958ab!important;color:#fff!important;font-size:16px!important;line-height:1!important;box-shadow:inset 0 1px 0 #ffffff16!important;text-decoration:none!important}
-.shifo-unified-tools small,header .tools #sfTopSos small{font:700 9px/1 Arial,sans-serif!important;display:block!important;margin:0!important;letter-spacing:0!important}
+.shifo-unified-tools small{font:700 9px/1 Arial,sans-serif!important;display:block!important;margin:0!important;letter-spacing:0!important}
 header .tools{gap:4px!important}header .row{gap:5px!important}
 header .tools #lang{font-size:10px!important;letter-spacing:-.25px}
 header .tools #lang::before{font-family:"Font Awesome 6 Free";font-weight:900;font-size:16px;content:"\f0ac"}
 header .tools #theme{font-size:0!important}header .tools #theme::before{font-family:"Font Awesome 6 Free";font-weight:400;font-size:18px;content:"\f186"}
 body.dark header .tools #theme::before{content:"\f185"}
 header .tools #bell svg{display:none}header .tools #bell::before{font-family:"Font Awesome 6 Free";font-weight:400;font-size:18px;content:"\f0f3"}
-header .tools #sfTopSos i{font-size:16px}
 @media(max-width:360px){header .logo{font-size:6.1cqw!important}header .tools{gap:3px!important}}
 dialog.sf-services{background:var(--paper,#f0f7ff)!important}
 dialog.sf-services h3,#shifoV28Profile .sf-top{background:linear-gradient(120deg,#061e58,#006cd0)!important;color:white!important}
@@ -76,7 +75,6 @@ header .tools :is(#lang,#theme,#bell){
 }
 header .tools #lang{font-size:9px!important}
 header .tools #lang::before,header .tools #theme::before,header .tools #bell::before{font-size:15px!important}
-header .tools #sfTopSos{flex-shrink:0!important}
 header .build{
   width:80%!important;height:45cqw!important;right:-2%!important;
   mask-image:linear-gradient(90deg,transparent 0%,black 40%),linear-gradient(transparent,black 19%,black 92%,transparent)!important;
@@ -94,4 +92,39 @@ header .build{
 @media(max-width:360px){
   header .tools{gap:3px!important}
   header .build{width:82%!important}
+}
+
+
+/* V38: square sprite cells and compact photos retain their original proportions. */
+#ads .slide .art{
+  width:27cqw!important;height:27cqw!important;top:auto!important;bottom:0;right:1cqw;
+  background-size:300% 200%!important;background-repeat:no-repeat;
+}
+#rail .tile .art,#rail .tile.long .art{
+  width:22cqw!important;height:22cqw!important;margin:1.4cqw auto 0;background-repeat:no-repeat;
+}
+#guide .art{
+  width:26cqw!important;height:26cqw!important;top:auto!important;bottom:0;right:1cqw;
+  background-size:300% 200%!important;background-repeat:no-repeat;
+}
+#contentGrid .sf-catalog-image{height:144px;display:flex;align-items:center;justify-content:center}
+#contentGrid .sf-catalog-photo{width:100%;height:100%;object-fit:contain;object-position:center;transform:none!important}
+#modalMainImage,#adminModalMainImg{width:80px;height:80px;object-fit:contain;object-position:center;background:transparent}
+#detailModal .sf-detail-thumb,#adminDetailModal .sf-detail-thumb{width:56px;height:56px;object-fit:contain}
+#detailModal .sf-related-photo{height:80px;object-fit:contain;object-position:center}
+#detailModal .sf-detail-toolbar{
+  position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin-bottom:16px;padding-bottom:8px;background:#fff;
+}
+#detailModal .sf-detail-toolbar button{
+  min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:8px 12px;border-radius:12px;background:#edf6ff;color:#075ca8;font-size:14px;font-weight:750;
+}
+#detailModal #sfDetailClose{width:44px;min-width:44px;padding:8px}
+#detailModal .sf-detail-toolbar button:focus-visible{outline:2px solid #0875df;outline-offset:2px}
+html.dark #detailModal .sf-detail-toolbar{background:#1e293b}
+html.dark #detailModal .sf-detail-toolbar button{background:#29415e;color:#d8efff}
+@media(min-width:640px){
+  #contentGrid .sf-catalog-image{height:160px}
+  #modalMainImage,#adminModalMainImg{width:96px;height:96px}
 }

@@ -3129,7 +3129,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
 }
 </style>
 
-<link rel="stylesheet" href="./assets/shifo-unified-v32.css?v=32"></head>
+<link rel="stylesheet" href="./assets/shifo-unified-v32.css?v=38"></head>
 <body class="premium-bg-atmosphere text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 antialiased" onclick="closeAllDropdowns(event)">
 
     <!-- 2-3 SONIYALI KUTIB OLISH REKLAMASI (SPLASH SCREEN) -->
@@ -3492,11 +3492,6 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
                     <i class="fa-solid fa-robot"></i> <span class="hidden sm:inline">Katalog</span>
                 </button>
 
-                <!-- SOS Tez yordam Tugmasi -->
-                <button onclick="openSosModal()" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition cursor-pointer animate-pulse">
-                    <i class="fa-solid fa-phone-volume"></i> <span class="hidden sm:inline">SOS</span>
-                </button>
-
                 <!-- Chiroyli Til Almashtirish (Dropdown) -->
                 <div class="relative" id="langDropdownContainer">
                     <button onclick="toggleLangDropdown(event)" class="px-3 py-2 rounded-xl bg-slate-100/90 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center gap-1.5 border border-slate-200/50 dark:border-slate-700 shadow-sm cursor-pointer hover:bg-slate-200/70 transition">
@@ -3531,7 +3526,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
     <section id="shifoQuickMenu" aria-label="ShifoTop xizmatlari">
       <div class="shifo-home-top">
         <div class="shifo-brand"><div class="shifo-brand-heart"><i class="fa-solid fa-heart-pulse"></i></div><div><strong><span class="brand-shifo">Shifo</span><span class="brand-top">Top</span></strong><small class="shifo-approved-tagline"><span data-shifo-t="tagline">Sog‘lig‘ingiz — biz bilan</span><span class="shifo-red-heart" aria-hidden="true">❤️</span></small><em class="shifo-brand-claim" data-shifo-t="claim">100% Rasmiy Tibbiy Katalog &amp; Sug‘urta</em></div></div>
-        <a class="shifo-sos" href="tel:103" aria-label="SOS — 103 tez tibbiy yordamga qo‘ng‘iroq qilish" title="103 — Tez tibbiy yordam"><i class="fa-solid fa-phone-volume" aria-hidden="true"></i><span>SOS</span></a>
+
         <button class="shifo-mini-control shifo-lang" type="button" aria-label="Tilni o‘zgartirish" onclick="shifoCycleLanguage()"><i class="fa-solid fa-globe"></i><span id="shifoMiniLang">UZ</span></button>
         <button class="shifo-mini-control shifo-mode" type="button" aria-label="Kunduzgi yoki tungi rejim" onclick="shifoToggleMode()"><i id="shifoMiniModeIcon" class="fa-regular fa-moon"></i></button>
         <button class="shifo-notify" type="button" aria-label="Bildirishnomalar" onclick="shifoOpenPanel('notice')"><i class="fa-regular fa-bell"></i><span></span></button>
@@ -3616,11 +3611,12 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
     </main>
 
     <!-- BATAFSIL MODAL -->
-    <div id="detailModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div id="detailModal" role="dialog" aria-modal="true" aria-label="Tafsilotlar" class="fixed inset-0 bg-slate-950/75 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
         <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative animate-scale border border-slate-100 dark:border-slate-700 my-8 max-h-[92vh] overflow-y-auto">
-            <button onclick="closeDetailModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center transition z-20 cursor-pointer">
-                <i class="fa-solid fa-xmark text-base"></i>
-            </button>
+            <div class="sf-detail-toolbar">
+                <button id="sfDetailBack" type="button" onclick="closeDetailModal()"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Orqaga</span></button>
+                <button id="sfDetailClose" type="button" onclick="closeDetailModal()" aria-label="Yopish"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </div>
             <div id="detailContentContainer"></div>
         </div>
     </div>
@@ -4340,9 +4336,11 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             const sm = document.getElementById('sosModal');
             if(sm) sm.classList.remove('hidden');
         }
-        function closeSosModal() {
+        function closeSosModal(reason = 'dismiss') {
             const sm = document.getElementById('sosModal');
+            const visible = sm && !sm.classList.contains('hidden');
             if(sm) sm.classList.add('hidden');
+            if(visible && reason === 'dismiss') window.shifoDismissService?.('sos');
         }
 
         // AI Chat Modal boshqaruvi
@@ -4350,9 +4348,11 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             const aim = document.getElementById('aiModal');
             if(aim) aim.classList.remove('hidden');
         }
-        function closeAiModal() {
+        function closeAiModal(reason = 'dismiss') {
             const aim = document.getElementById('aiModal');
+            const visible = aim && !aim.classList.contains('hidden');
             if(aim) aim.classList.add('hidden');
+            if(visible && reason === 'dismiss') window.shifoDismissService?.('ai');
         }
 
         function handleAiSubmit(e) {
@@ -4400,7 +4400,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
                         const entityName = getLocalized(res.item.name);
                         const entitySpec = getLocalized(res.item.specialty);
                         replyHtml += `
-                            <div onclick="closeAiModal(); openDetailModal('${res.cat}', '${res.item.id}')" class="p-2.5 bg-white dark:bg-slate-800 rounded-xl border border-cyan-500/30 cursor-pointer hover:border-cyan-500 transition shadow-xs flex items-center justify-between">
+                            <div onclick="closeAiModal('handoff'); shifoGo('${res.cat}'); openDetailModal('${res.cat}', '${res.item.id}')" class="p-2.5 bg-white dark:bg-slate-800 rounded-xl border border-cyan-500/30 cursor-pointer hover:border-cyan-500 transition shadow-xs flex items-center justify-between">
                                 <div>
                                     <div class="font-bold text-slate-900 dark:text-white">${entityName}</div>
                                     <div class="text-[10px] text-cyan-600 font-semibold">${entitySpec} • ${escapeHtml(res.item.region)}</div>
@@ -4585,7 +4585,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
                 </div>
 
                 <div class="flex gap-4 items-center my-4">
-                    <img id="adminModalMainImg" src="${escapeHtml(mainImg)}" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-cyan-600 shrink-0 shadow-md">
+                    <img id="adminModalMainImg" src="${escapeHtml(mainImg)}" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-contain border-2 border-cyan-600 shrink-0 shadow-md">
                     <div>
                         <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">${getLocalized(item.name)}</h3>
                         <p class="text-xs font-bold text-cyan-600 mt-0.5">${getLocalized(item.specialty)}</p>
@@ -4597,7 +4597,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
                     <h5 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Yuklangan rasmlar (${allImgs.length}/5)</h5>
                     <div class="flex gap-2.5 overflow-x-auto pb-1 scrollbar-none">
                         ${allImgs.map(img => `
-                            <img src="${escapeHtml(img)}" onclick="setAdminImage(this.src)" class="w-16 h-16 rounded-xl object-cover border-2 border-slate-200 hover:border-cyan-600 cursor-pointer transition shrink-0">
+                            <img src="${escapeHtml(img)}" onclick="setAdminImage(this.src)" class="sf-detail-thumb w-16 h-16 rounded-xl object-contain border-2 border-slate-200 hover:border-cyan-600 cursor-pointer transition shrink-0">
                         `).join('')}
                     </div>
                 </div>
@@ -4796,8 +4796,8 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
                 return `
                 <div class="bg-white/95 dark:bg-slate-800/95 backdrop-blur-sm rounded-3xl p-4 sm:p-5 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200/80 dark:border-slate-700/80 flex flex-col justify-between group">
                     <div onclick="openDetailModal('${currentTab}', '${item.id}')" class="cursor-pointer">
-                        <div class="relative overflow-hidden rounded-2xl mb-4 h-48 bg-slate-100 dark:bg-slate-700">
-                            <img src="${escapeHtml(mainImg)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
+                        <div class="sf-catalog-image relative overflow-hidden rounded-2xl mb-4 h-48 bg-slate-100 dark:bg-slate-700">
+                            <img src="${escapeHtml(mainImg)}" class="sf-catalog-photo w-full h-full object-contain">
                             
                             <div class="absolute top-3 left-3 flex flex-col gap-1 items-start">
                                 ${item.exp ? `<span class="bg-slate-900/80 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-sm">${getLocalized(item.exp)}</span>` : ''}
@@ -4878,8 +4878,8 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
                 return `
                 <div class="bg-white/95 dark:bg-slate-800/95 backdrop-blur-sm rounded-3xl p-4 sm:p-5 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200/80 dark:border-slate-700/80 flex flex-col justify-between group">
                     <div onclick="openDetailModal('${currentTab}', '${item.id}')" class="cursor-pointer">
-                        <div class="relative overflow-hidden rounded-2xl mb-4 h-48 bg-slate-100 dark:bg-slate-700">
-                            <img src="${escapeHtml(mainImg)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
+                        <div class="sf-catalog-image relative overflow-hidden rounded-2xl mb-4 h-48 bg-slate-100 dark:bg-slate-700">
+                            <img src="${escapeHtml(mainImg)}" class="sf-catalog-photo w-full h-full object-contain">
                             <div class="absolute top-3 left-3 flex flex-col gap-1 items-start">
                                 ${item.exp ? `<span class="bg-slate-900/80 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-sm">${getLocalized(item.exp)}</span>` : ''}
                                 ${item.insurance && item.insurance.length > 0 ? `<span class="bg-emerald-600/90 backdrop-blur-md text-white text-[9px] font-bold px-2 py-0.5 rounded-md shadow-sm flex items-center gap-1"><i class="fa-solid fa-shield-halved"></i> Sug'urta</span>` : ''}
@@ -4908,16 +4908,38 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             `}).join('');
         }
 
+        let shifoDetailRequest = 0;
         async function openDetailModal(categoryKey, itemId) {
             const list = sampleData[categoryKey] || [];
             const item = list.find(x => String(x.id) === String(itemId));
             if (!item) return;
 
-            if (supabaseClient) {
-                const { data: remoteReviews, error } = await supabaseClient.from('reviews').select('author,body,rating,created_at').eq('item_id', String(itemId)).eq('category', categoryKey).order('created_at', { ascending: false });
-                if (error) console.error('Reviews load failed:', error.message);
-                else item.reviews = (remoteReviews || []).map(r => ({ author: r.author, text: r.body, rating: r.rating, date: new Date(r.created_at).toLocaleDateString() }));
+            const request = ++shifoDetailRequest;
+            const opener = document.activeElement;
+            window.shifoDetailPending = true;
+            await window.shifoPrepareDetailOpen?.();
+            if (request !== shifoDetailRequest) return;
+            let reviewsTimeout;
+            try {
+                if (supabaseClient) {
+                    const reviewsRequest = supabaseClient.from('reviews').select('author,body,rating,created_at').eq('item_id', String(itemId)).eq('category', categoryKey).order('created_at', { ascending: false });
+                    const { data: remoteReviews, error } = await Promise.race([
+                        reviewsRequest,
+                        new Promise(resolve => {
+                            reviewsTimeout = setTimeout(() => resolve({ error: { message: 'Reviews request timed out' } }), 2500);
+                        })
+                    ]);
+                    if (request !== shifoDetailRequest) return;
+                    if (error) console.error('Reviews load failed:', error.message);
+                    else item.reviews = (remoteReviews || []).map(r => ({ author: r.author, text: r.body, rating: r.rating, date: new Date(r.created_at).toLocaleDateString() }));
+                }
+            } catch (error) {
+                console.warn('Reviews unavailable:', error.message);
+            } finally {
+                clearTimeout(reviewsTimeout);
             }
+            if (request !== shifoDetailRequest) return;
+            window.shifoDetailPending = false;
 
             const recommended = list.filter(x => x.id !== item.id).slice(0, 3);
             const allImages = (item.images && item.images.length > 0) ? item.images : ["https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=700"];
@@ -4929,7 +4951,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             const detailContainer = document.getElementById('detailContentContainer');
             detailContainer.innerHTML = `
                 <div class="flex flex-col sm:flex-row gap-5 items-start sm:items-center border-b border-slate-100 dark:border-slate-700 pb-6">
-                    <img id="modalMainImage" src="${escapeHtml(mainImg)}" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover shadow-md border-2 border-slate-100 dark:border-slate-700 shrink-0">
+                    <img id="modalMainImage" src="${escapeHtml(mainImg)}" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-contain shadow-md border-2 border-slate-100 dark:border-slate-700 shrink-0">
                     <div class="flex-grow">
                         <div class="flex items-center gap-2">
                             <span class="text-[11px] font-black px-2.5 py-0.5 bg-cyan-50 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300 rounded-lg uppercase tracking-wide">
@@ -4964,7 +4986,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
                         <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Rasmlar galereyasi (${allImages.length})</h4>
                         <div class="flex gap-2.5 overflow-x-auto pb-1 scrollbar-none">
                             ${allImages.map(img => `
-                                <img src="${escapeHtml(img)}" onclick="setDetailImage(this.src)" class="w-16 h-16 rounded-xl object-cover border-2 border-transparent hover:border-cyan-600 cursor-pointer transition shrink-0 shadow-sm">
+                                <img src="${escapeHtml(img)}" onclick="setDetailImage(this.src)" class="sf-detail-thumb w-16 h-16 rounded-xl object-contain border-2 border-transparent hover:border-cyan-600 cursor-pointer transition shrink-0 shadow-sm">
                             `).join('')}
                         </div>
                     </div>
@@ -5051,7 +5073,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
                     </div>
                 </div>
 
-                <button onclick="closeDetailModal(); openBookingModalById('${categoryKey}', '${item.id}')" class="w-full bg-gradient-to-r from-cyan-600 to-blue-700 hover:opacity-95 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-cyan-600/25 transition mb-6 cursor-pointer">
+                <button onclick="closeDetailModal('handoff'); openBookingModalById('${categoryKey}', '${item.id}')" class="w-full bg-gradient-to-r from-cyan-600 to-blue-700 hover:opacity-95 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-cyan-600/25 transition mb-6 cursor-pointer">
                     <i class="fa-solid fa-calendar-check mr-2"></i> ${t('detailBookBtn')}
                 </button>
 
@@ -5066,7 +5088,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
                                 return `
                                 <div onclick="openDetailModal('${categoryKey}', '${rec.id}')" class="p-3 rounded-2xl border border-slate-100 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-700/30 hover:border-cyan-500 transition cursor-pointer flex flex-col justify-between">
                                     <div>
-                                        <img src="${recImg}" class="w-full h-24 object-cover rounded-xl mb-2">
+                                        <img src="${recImg}" class="sf-related-photo w-full h-24 object-contain rounded-xl mb-2">
                                         <h5 class="font-bold text-xs text-slate-900 dark:text-white line-clamp-1">${getLocalized(rec.name)}</h5>
                                         <p class="text-[11px] text-cyan-600 font-semibold line-clamp-1">${getLocalized(rec.specialty)}</p>
                                         <p class="text-[10px] text-slate-400 mt-0.5"><i class="fa-solid fa-briefcase"></i> ${getLocalized(rec.exp)}</p>
@@ -5083,7 +5105,10 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             `;
 
             const dm = document.getElementById('detailModal');
-            if(dm) dm.classList.remove('hidden');
+            if(dm) {
+                dm.classList.remove('hidden');
+                window.shifoDetailOpened?.(categoryKey, String(itemId), opener);
+            }
         }
 
         function setRating(val) {
@@ -5133,9 +5158,12 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             renderGrid();
         }
 
-        function closeDetailModal() {
+        function closeDetailModal(reason = 'dismiss') {
+            shifoDetailRequest++;
+            window.shifoDetailPending = false;
             const dm = document.getElementById('detailModal');
             if(dm) dm.classList.add('hidden');
+            window.shifoDetailClosed?.(reason);
         }
 
         function switchTab(tab) {
@@ -5208,9 +5236,11 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             const fm = document.getElementById('favoritesModal');
             if(fm) fm.classList.remove('hidden');
         }
-        function closeFavoritesModal() { 
+        function closeFavoritesModal(reason = 'dismiss') {
             const fm = document.getElementById('favoritesModal');
-            if(fm) fm.classList.add('hidden'); 
+            const visible = fm && !fm.classList.contains('hidden');
+            if(fm) fm.classList.add('hidden');
+            if(visible && reason === 'dismiss') window.shifoDismissService?.('favorites');
         }
     </script>
 <div id="shifoNavigator" role="dialog" aria-modal="true" aria-labelledby="shifoNavTitle"><div class="nav-box">
@@ -5238,6 +5268,7 @@ function shifoSearchHome(){
   if(search){search.value=q;if(typeof filterData==='function')filterData();}
 }
 function shifoGo(tab){
+  window.shifoResetServiceParent?.();
   switchTab(tab);
   document.body.classList.add('shifo-category');
   window.scrollTo({top:0,behavior:'instant'});
@@ -5245,7 +5276,7 @@ function shifoGo(tab){
 function shifoHome(){document.body.classList.remove('shifo-category');window.scrollTo({top:0,behavior:'instant'});}
 function shifoServices(){window.location.assign('./free-home.html?services=1&lang='+encodeURIComponent((document.documentElement.lang||'uz').slice(0,2)));}
 function shifoPanel(title,message){document.getElementById('shifoPanelTitle').textContent=title;document.getElementById('shifoPanelText').textContent=message;document.getElementById('shifoInfoPanel').classList.add('show')}
-function shifoClosePanel(){document.getElementById('shifoInfoPanel').classList.remove('show')}
+function shifoClosePanel(){const panel=document.getElementById('shifoInfoPanel'),visible=panel.classList.contains('show');panel.classList.remove('show');if(visible)window.shifoDismissService?.('panel')}
 </script>
 
 <script>
@@ -5308,7 +5339,7 @@ const shifoAuthEl=id=>document.getElementById(id);
 function shifoAuthMessage(message,error=false){const el=shifoAuthEl('shifoAuthStatus');el.textContent=message;el.style.color=error?'#ffb7b7':'#cce7ff'}
 function shifoAuthSetBusy(b){shifoAuthBusy=b;['shifoAuthSend','shifoAuthVerify'].forEach(id=>{const el=shifoAuthEl(id);if(el)el.disabled=b})}
 function shifoAuthNormalize(value){const digits=value.replace(/\D/g,'');return digits.length===12&&digits.startsWith('998')?'+'+digits:null}
-function shifoAuthClose(){shifoAuthEl('shifoAuthModal').classList.remove('open');shifoAuthMessage('')}
+function shifoAuthClose(reason='dismiss'){const modal=shifoAuthEl('shifoAuthModal'),visible=modal.classList.contains('open');modal.classList.remove('open');shifoAuthMessage('');if(visible&&reason==='dismiss')window.shifoDismissService?.('auth')}
 function shifoAuthReset(){shifoAuthEl('shifoAuthPhoneStep').style.display='block';shifoAuthEl('shifoAuthOtpStep').style.display='none';shifoAuthEl('shifoAuthCode').value='';shifoAuthMessage('')}
 async function shifoAuthOpen(){shifoAuthEl('shifoAuthModal').classList.add('open');shifoAuthMessage('');if(!supabaseClient){shifoAuthMessage('Supabase ulanishi mavjud emas. Internetni tekshiring.',true);return}try{const {data,error}=await supabaseClient.auth.getUser();if(error||!data.user){shifoAuthEl('shifoAuthLogged').style.display='none';shifoAuthReset();return}shifoAuthEl('shifoAuthPhoneStep').style.display='none';shifoAuthEl('shifoAuthOtpStep').style.display='none';shifoAuthEl('shifoAuthLogged').style.display='block';shifoAuthEl('shifoAuthLoggedText').textContent='Telefon: '+(data.user.phone||'Tasdiqlangan akkaunt');const {data:subscriptions,error:subError}=await supabaseClient.from('premium_subscriptions').select('status,expires_at').eq('user_id',data.user.id).eq('status','active').order('created_at',{ascending:false}).limit(10);const active=!subError&&(subscriptions||[]).some(x=>!x.expires_at||new Date(x.expires_at)>new Date());shifoAuthEl('shifoAuthPremium').textContent=active?'Premium obunangiz faol. Shaxsiy kabinet funksiyalari keyingi bosqichda ulanadi.':'Premium kabinet hali faol emas. To‘lov xizmati keyingi bosqichda ulanadi. Hozircha to‘lov qilmang.';if(subError)shifoAuthMessage('Obuna holatini tekshirib bo‘lmadi.',true)}catch(e){shifoAuthMessage('Ulanishda xatolik. Qayta urinib ko‘ring.',true)}}
 async function shifoAuthSendOtp(){if(shifoAuthBusy)return;const phone=shifoAuthNormalize(shifoAuthEl('shifoAuthPhone').value);if(!phone){shifoAuthMessage('Raqamni +998 XX XXX XX XX formatida kiriting.',true);return}if(!supabaseClient){shifoAuthMessage('Supabase ulanmagan.',true);return}shifoAuthSetBusy(true);shifoAuthMessage('SMS so‘rovi yuborilmoqda...');try{const {error}=await supabaseClient.auth.signInWithOtp({phone});if(error)throw error;shifoAuthPhoneValue=phone;shifoAuthEl('shifoAuthPhoneStep').style.display='none';shifoAuthEl('shifoAuthOtpStep').style.display='block';shifoAuthMessage('Kod yuborish so‘rovi qabul qilindi. SMS kelmasa, keyinroq qayta urinib ko‘ring.')}catch(e){shifoAuthMessage('SMS yuborilmadi: '+(e.message||'Noma’lum xatolik'),true)}finally{shifoAuthSetBusy(false)}}
@@ -5376,7 +5407,7 @@ function shifoNavText(){return {
  }[shifoNavLang()]}
 function shifoDrawNav(){const lang=shifoNavLang(),t=shifoNavText();document.getElementById('shifoNavIntro').textContent=t[0];document.getElementById('shifoLocateBtn').textContent=t[1];document.getElementById('shifoMapBtn').textContent=t[2];document.getElementById('shifoNavChoices').innerHTML=shifoNavKinds.map((k,i)=>`<button class="nav-choice ${i===shifoNavChoice?'selected':''}" onclick="shifoNavChoice=${i};shifoDrawNav()">${k[lang]}</button>`).join('');}
 function shifoOpenNavigator(){shifoDrawNav();document.getElementById('shifoNavigator').classList.add('show')}
-function shifoCloseNavigator(){document.getElementById('shifoNavigator').classList.remove('show')}
+function shifoCloseNavigator(){const modal=document.getElementById('shifoNavigator'),visible=modal.classList.contains('show');modal.classList.remove('show');if(visible)window.shifoDismissService?.('navigator')}
 function shifoMapSearch(withCoords,lat,lon){const kind=shifoNavKinds[shifoNavChoice];const q=encodeURIComponent(kind.q);const url=withCoords?`https://www.google.com/maps/search/?api=1&query=${q}&center=${encodeURIComponent(lat+','+lon)}`:`https://www.google.com/maps/search/?api=1&query=${q}`;window.open(url,'_blank','noopener,noreferrer');document.getElementById('shifoNavStatus').textContent=shifoNavText()[5];}
 function shifoLocateAndOpen(){const t=shifoNavText(),status=document.getElementById('shifoNavStatus');if(!navigator.geolocation){status.textContent=t[4];return;}status.textContent=t[3];navigator.geolocation.getCurrentPosition(pos=>{status.textContent=t[5];shifoMapSearch(true,pos.coords.latitude,pos.coords.longitude)},()=>{status.textContent=t[4]},{enableHighAccuracy:false,timeout:10000,maximumAge:60000});}
 const shifoV10OldLang=changeLanguage;changeLanguage=function(lang){shifoV10OldLang(lang);if(document.getElementById('shifoNavigator').classList.contains('show'))shifoDrawNav();};
@@ -5421,7 +5452,7 @@ function shifoNewFeature(key){
 }
 function shifoProfileFeature(kind){
  const msg=kind==='medbook'?'MedBook: tahlillar, tashxislar va hujjatlar uchun himoyalangan elektron daftarcha keyingi bosqichda ulanadi. Hozir tibbiy hujjat yuklamang.':'Mening oilam: oila a’zolarining tibbiy ma’lumotlari faqat tegishli rozilik va qonuniy vakolat asosida ko‘rsatiladi. Hozircha ulanish tayyorlanmoqda.';
- shifoAuthClose();shifoPanel(kind==='medbook'?'MedBook':'Mening oilam',msg);
+ shifoAuthClose('handoff');shifoPanel(kind==='medbook'?'MedBook':'Mening oilam',msg);
 }
 const shifoV17Close=shifoClosePanel;
 shifoClosePanel=function(){const el=document.getElementById('shifoCareToggle');if(el)el.remove();shifoV17Close()};
@@ -5519,7 +5550,7 @@ const images={lab:'laboratory-premium.svg',jobs:'jobs-premium.webp',home:'home-p
 const state={key:null,labQuery:'',labType:0,jobType:0,jobText:'',homeType:0,homeArea:'',homeAddress:'',homeDate:'',homeTime:'',check:0,body:0,water:0,sleep:'',steps:0,stepInput:'',supportText:'',preview:'',message:''};
 const shell=document.createElement('div');shell.id='sfFeatureShell';shell.setAttribute('role','dialog');shell.setAttribute('aria-modal','true');shell.setAttribute('aria-label','ShifoTop');document.body.appendChild(shell);
 function open(key){if(!Object.prototype.hasOwnProperty.call(images,key))return;state.key=key;state.preview='';state.message='';render();shell.classList.add('sf-open');document.body.style.overflow='hidden';shell.scrollTop=0;let c=shell.querySelector('.sf-close');if(c)c.focus()}
-function close(){shell.classList.remove('sf-open');document.body.style.overflow='';state.key=null;if('speechSynthesis' in window)window.speechSynthesis.cancel()}
+function close(reason='dismiss'){const visible=shell.classList.contains('sf-open');shell.classList.remove('sf-open');document.body.style.overflow='';state.key=null;if('speechSynthesis' in window)window.speechSynthesis.cancel();if(visible&&reason==='dismiss')window.shifoDismissService?.('feature')}
 function render(){if(!state.key)return;const key=state.key;
  let content='';
  switch(key){case 'lab':content=renderLab();break;case 'jobs':content=renderJobs();break;case 'home':content=renderHome();break;case 'care':content=renderCare();break;case 'checkup':content=renderCheckup();break;case 'body':content=renderBody();break;case 'wellness':content=renderWellness();break;case 'support':content=renderSupport();break;case 'steps':content=renderSteps();break;case 'notice':content=renderNotice();break;case 'medbook':content=renderSecure('medbook');break;case 'family':content=renderSecure('family');break;}
@@ -5541,8 +5572,8 @@ function renderNotice(){return panel(`<h3>${esc(tr('notice'))}</h3>${resultCard(
 function renderSecure(key){return panel(`<h3>${esc(tr(key))}</h3><p>${esc(tr(key+'Text'))}</p><div class="sf-grid">${tr(key+'Features').map((x,i)=>tile(x,['file-medical','shield-heart','user-shield'][i],'noop',i)).join('')}</div>${note(tr('secure'))}<div class="sf-actions">${btn(tr('profileLogin'),'auth-open')}</div>`)}
 function readForm(){for(const [id,key] of [['sfHomeArea','homeArea'],['sfHomeAddress','homeAddress'],['sfHomeDate','homeDate'],['sfHomeTime','homeTime'],['sfJobText','jobText'],['sfSupportText','supportText'],['sfSleep','sleep'],['sfStepInput','stepInput']]){const el=document.getElementById(id);if(el)state[key]=el.value}}
 function update(){readForm();state.preview='';state.message='';render()}
-function catalog(tab){close();if(typeof window.shifoGo==='function')window.shifoGo(tab)}
-function map(which){close();if(typeof window.shifoOpenNavigator==='function'){if(typeof shifoNavChoice==='number')shifoNavChoice=which==='lab'?3:0;window.shifoOpenNavigator()}}
+function catalog(tab){close('handoff');if(typeof window.shifoGo==='function')window.shifoGo(tab)}
+function map(which){close('handoff');if(typeof window.shifoOpenNavigator==='function'){if(typeof shifoNavChoice==='number')shifoNavChoice=which==='lab'?3:0;window.shifoOpenNavigator()}}
 async function copyText(){const value=state.preview;if(!value)return;try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(value);else{const a=document.createElement('textarea');a.value=value;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();if(!document.execCommand('copy'))throw Error('copy');a.remove()}state.message=tr('copied')}catch{state.message=tr('copyFail')}const m=shell.querySelector('#sfPreviewArea .sf-status');if(m)m.textContent=state.message}
 shell.addEventListener('click',async function(e){if(e.target===shell){close();return}const b=e.target.closest('[data-sf-act]');if(!b)return;const action=b.dataset.sfAct;const value=b.dataset.sfVal;switch(action){
  case 'close':close();break;
@@ -5565,7 +5596,7 @@ shell.addEventListener('click',async function(e){if(e.target===shell){close();re
  case 'sleep-save':readForm();state.message=state.sleep&&Number(state.sleep)>0&&Number(state.sleep)<=24?tr('sleepSaved')+': '+state.sleep+' '+tr('hours'):tr('stepInvalid');render();break;
  case 'step-add':readForm();{const n=Number(state.stepInput);if(!Number.isInteger(n)||n<1||n>100000){state.message=tr('stepInvalid')}else{state.steps+=n;state.stepInput=''}render()}break;
  case 'step-reset':state.steps=0;state.stepInput='';render();break;
- case 'auth-open':close();if(typeof window.shifoAuthOpen==='function')window.shifoAuthOpen();break;
+ case 'auth-open':close('handoff');if(typeof window.shifoAuthOpen==='function')window.shifoAuthOpen();break;
  case 'noop':break;
  }});
 shell.addEventListener('input',function(e){if(e.target.id==='sfLabSearch'){const start=e.target.selectionStart;state.labQuery=e.target.value;const list=tr('labItems').filter(item=>(state.labType===0||item[1]===tr('labTypes')[state.labType])&&item.join(' ').toLocaleLowerCase().includes(state.labQuery.toLocaleLowerCase()));const content=shell.querySelector('.sf-cards');if(content)content.innerHTML=list.length?list.map(a=>resultCard(a[0],a[2],'flask',a[1])).join(''):status(tr('empty'));if(start!==null)e.target.setSelectionRange(start,start)}});
@@ -5573,7 +5604,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.key)close()})
 // Hand off new feature tiles to the working interactive views.
 window.shifoNewFeature=function(key){const a={laboratory:'lab',jobs:'jobs',home:'home',care:'care',checkup:'checkup',body:'body'};open(a[key]||key)};
 const prevPanel=window.shifoOpenPanel;window.shifoOpenPanel=function(key){if(['wellness','support','steps','notice'].includes(key)){open(key);return}return prevPanel(key)};
-window.shifoProfileFeature=function(key){if(typeof window.shifoAuthClose==='function')window.shifoAuthClose();open(key==='medbook'?'medbook':'family')};
+window.shifoProfileFeature=function(key){if(typeof window.shifoAuthClose==='function')window.shifoAuthClose('handoff');open(key==='medbook'?'medbook':'family')};
 // UZ/RU/EN translations for the original navigation and home cards; product brand in Uzbek stays ShifoHome.
 const homeLabels={uz:{shifohome:'ShifoHome',care:'ShifoCare',body:'ShifoBody',checkup:'Smart Check-up',laboratory:'Laboratoriya'},ru:{shifohome:'Врач на дом',care:'Удобный режим',body:'Карта тела',checkup:'Профосмотр',laboratory:'Лаборатория'},en:{shifohome:'Home medical care',care:'Accessible care',body:'Body map',checkup:'Preventive check-up',laboratory:'Laboratory'}};
 for(const lg of ['uz','ru','en'])Object.assign(shifoHomeTranslations[lg],homeLabels[lg]);
@@ -5663,16 +5694,16 @@ const WORDS={
  ru:{tag:'Медицинские услуги',profile:'Мой профиль',personal:'Личные данные',medbook:'Медкнижка',family:'Моя семья',orders:'Мои обращения',favorites:'Избранное',settings:'Настройки',notice:'Уведомления',note:'Тестовая версия: не загружайте личные медицинские документы.',close:'Закрыть',night:'Ночной режим',sos:'Скорая помощь',soon:'Функция проходит тестирование. Реальные заявки пока не отправляются.',lang:'Язык'},
  en:{tag:'Medical services',profile:'My profile',personal:'Personal details',medbook:'Medical record',family:'My family',orders:'My requests',favorites:'Saved items',settings:'Settings',notice:'Notifications',note:'Test version: do not upload personal medical documents.',close:'Close',night:'Dark mode',sos:'Emergency',soon:'This feature is in testing. No real requests are submitted yet.',lang:'Language'}};
 const L=()=>WORDS[typeof currentLang==='string'&&WORDS[currentLang]?currentLang:'uz'];
-function toolsBlock(){return `<nav class="shifo-unified-tools" aria-label="Quick controls"><a href="tel:103" aria-label="SOS — 103"><i class="fa-solid fa-phone-volume"></i><small>SOS</small></a><button type="button" onclick="shifoCycleLanguage()" aria-label="${L().lang}"><i class="fa-solid fa-globe"></i><small>${(typeof currentLang==='string'?currentLang:'uz').toUpperCase()}</small></button><button type="button" onclick="shifoToggleMode()" aria-label="${L().night}"><i class="fa-regular fa-moon"></i></button><button type="button" onclick="shifoOpenPanel('notice')" aria-label="${L().notice}"><i class="fa-regular fa-bell"></i></button></nav>`}
+function toolsBlock(){return `<nav class="shifo-unified-tools" aria-label="Quick controls"><button type="button" onclick="shifoCycleLanguage()" aria-label="${L().lang}"><i class="fa-solid fa-globe"></i><small>${(typeof currentLang==='string'?currentLang:'uz').toUpperCase()}</small></button><button type="button" onclick="shifoToggleMode()" aria-label="${L().night}"><i class="fa-regular fa-moon"></i></button><button type="button" onclick="shifoOpenPanel('notice')" aria-label="${L().notice}"><i class="fa-regular fa-bell"></i></button></nav>`}
 function renderHeader(){const el=document.getElementById('shifoInnerHeader');if(el)el.innerHTML=`<div class="inner-brand"><span class="inner-logo"><i class="fa-solid fa-heart-pulse"></i></span><div><div class="inner-word">Shifo<em>Top</em></div><div class="inner-sub">${L().tag}</div></div></div>${toolsBlock()}`}
 const inner=document.createElement('div');inner.id='shifoInnerHeader';const back=document.getElementById('shifoCategoryBack');if(back)back.before(inner);renderHeader();
 const profile=document.createElement('div');profile.id='shifoV28Profile';profile.setAttribute('role','dialog');profile.setAttribute('aria-modal','true');profile.setAttribute('aria-label','ShifoTop');document.body.append(profile);
-function openProfile(){const t=L();const items=[['personal','id-card',t.personal],['medbook','book-medical',t.medbook],['family','people-roof',t.family],['orders','calendar-check',t.orders],['favorites','heart',t.favorites],['settings','gear',t.settings]];
+function openProfile(){window.shifoResetServiceParent?.();const t=L();const items=[['personal','id-card',t.personal],['medbook','book-medical',t.medbook],['family','people-roof',t.family],['orders','calendar-check',t.orders],['favorites','heart',t.favorites],['settings','gear',t.settings]];
  profile.innerHTML=`<div class="shifo-v28-profile"><div class="sf-top"><div class="inner-logo" style="font-size:25px"><i class="fa-solid fa-user-doctor"></i></div><div class="sf-title-wrap"><h2>${t.profile}</h2><p>ShifoTop · ${t.tag}</p></div><button class="sf-close" onclick="shifoV28Close()" aria-label="${t.close}">×</button></div><div class="shifo-v28-profile-grid">${items.map(([k,ico,label])=>`<button onclick="shifoV28ProfileAction('${k}')"><i class="fa-solid fa-${ico}"></i><span>${label}</span></button>`).join('')}</div><p class="shifo-v28-profile-note">${t.note}</p><div class="shifo-v28-profile-note" style="display:flex;justify-content:space-between;align-items:center">${t.lang}<button onclick="shifoCycleLanguage();shifoV28Refresh()" style="font-weight:900;color:#086ac4">${(typeof currentLang==='string'?currentLang:'uz').toUpperCase()} ↻</button></div><a class="sf-profile-offer" href="./oferta.html"><i class="fa-solid fa-file-contract"></i> Ommaviy oferta</a>${toolsBlock()}</div>`;
  profile.classList.add('show');document.body.style.overflow='hidden';}
 window.shifoV28Refresh=function(){if(profile.classList.contains('show'))openProfile();renderHeader()};
-window.shifoV28Close=function(){profile.classList.remove('show');document.body.style.overflow=''};
-window.shifoV28ProfileAction=function(k){window.shifoV28Close();if(k==='medbook'||k==='family'){window.shifoProfileFeature(k);return}if(k==='personal'&&typeof window.shifoAuthOpen==='function'){window.shifoAuthOpen();return}if(k==='favorites'&&typeof window.openFavoritesModal==='function'){window.openFavoritesModal();return}if(k==='settings'){window.shifoPanel(L().settings,L().lang);const p=document.getElementById('shifoPanelText');if(p){const a=document.createElement('a');a.href='./oferta.html';a.textContent='Oferta';a.style.cssText='display:block;margin-top:12px;color:#0876d7;font-weight:700';p.append(a)}return}if(k==='orders'){window.shifoPanel(L().orders,L().soon);return}window.shifoPanel(L().profile,L().soon)};
+window.shifoV28Close=function(reason='dismiss'){const visible=profile.classList.contains('show');profile.classList.remove('show');if(visible){document.body.style.overflow='';if(reason==='dismiss')window.shifoDismissService?.('profile')}};
+window.shifoV28ProfileAction=function(k){window.shifoV28Close('handoff');window.shifoSetServiceParent?.('profile');if(k==='medbook'||k==='family'){window.shifoProfileFeature(k);return}if(k==='personal'&&typeof window.shifoAuthOpen==='function'){window.shifoAuthOpen();return}if(k==='favorites'&&typeof window.openFavoritesModal==='function'){window.openFavoritesModal();return}if(k==='settings'){window.shifoPanel(L().settings,L().lang);const p=document.getElementById('shifoPanelText');if(p){const a=document.createElement('a');a.href='./oferta.html';a.textContent='Oferta';a.style.cssText='display:block;margin-top:12px;color:#0876d7;font-weight:700';p.append(a)}return}if(k==='orders'){window.shifoPanel(L().orders,L().soon);return}window.shifoPanel(L().profile,L().soon)};
 // Upgrade old profile action without touching existing doctor/clinic/pharmacy data.
 const originalPanel=window.shifoOpenPanel;window.shifoOpenPanel=function(key){if(key==='profile'){openProfile();return}return originalPanel.apply(this,arguments)};
 // Refresh shared tools and translate the actual content after language changes.
@@ -5758,5 +5789,5 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 const prev=window.onload;window.onload=async function(e){try{if(prev)await prev.call(this,e)}finally{if(tabs.includes(tab)&&q){const el=document.getElementById('searchInput');if(el){el.value=q.slice(0,200);filterData()}}}};
 })();
 </script>
-<script src="./assets/shifo-unified-v32.js?v=32"></script></body>
+<script src="./assets/shifo-unified-v32.js?v=38"></script></body>
 </html>

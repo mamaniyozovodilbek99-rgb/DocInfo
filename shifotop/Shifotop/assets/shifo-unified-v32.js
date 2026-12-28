@@ -1,6 +1,5 @@
 (()=>{'use strict';const root=document.documentElement,home=location.pathname.endsWith('free-home.html');
 if(!home){const theme=localStorage.getItem('shifotop-theme');if(theme)root.classList.toggle('dark',theme==='dark');const old=window.shifoToggleMode;if(typeof old==='function')window.shifoToggleMode=function(){old();localStorage.setItem('shifotop-theme',root.classList.contains('dark')?'dark':'light')};}
-if(home){const tools=document.querySelector('header .tools');if(tools&&!document.getElementById('sfTopSos')){const sos=document.createElement('button');sos.id='sfTopSos';sos.type='button';sos.setAttribute('aria-label','SOS');sos.innerHTML='<i class="fa-solid fa-phone-volume" aria-hidden="true"></i><small>SOS</small>';sos.addEventListener('click',()=>{const existing=document.querySelector('main nav button:nth-child(3)');if(existing)existing.click()});tools.prepend(sos)}}
 const b=document.createElement('button');b.id='sfYbot';b.type='button';b.setAttribute('aria-label','Y-Bot — yordamchi');b.innerHTML='<span class="sf-friendly sf-face" aria-hidden="true"><span class="sf-eyes"></span><span class="sf-smile"></span></span><span>Y-Bot</span>';document.body.append(b);
 const place=(x,y)=>{b.style.left=Math.max(8,Math.min(innerWidth-68,x))+'px';b.style.top=Math.max(8,Math.min(innerHeight-145,y))+'px';b.style.right='auto';b.style.bottom='auto'};
 try{const p=JSON.parse(localStorage.getItem('sf-ybot-pos'));if(p)place(p.x*innerWidth,p.y*innerHeight)}catch{}
@@ -50,31 +49,112 @@ window.addEventListener('resize',()=>{const r=b.getBoundingClientRect();if(b.sty
   if(document.body)ob.observe(document.body,{childList:true,subtree:true});
 })();
 
-/* V35: catalog back controls must not depend on a shadowed global URL. */
+/* V38: dismiss overlays in their current context and keep detail Back on the catalogue. */
 (()=>{
-  if(!location.pathname.endsWith('/index.html')) return;
-  const goHome=()=>{
-    const lang=(document.documentElement.lang||'uz').slice(0,2);
-    window.location.replace('./free-home.html?lang='+encodeURIComponent(lang));
+  const detail=document.getElementById('detailModal');
+  if(!detail)return;
+  const root=document.documentElement;
+  const services=new Set(['laboratory','jobs','home','care','checkup','body','wellness','support','steps','notice','navigator','profile','ai','sos']);
+  const language=()=>['uz','ru','en'].includes(root.lang)?root.lang:'uz';
+  const goHome=()=>location.replace('./free-home.html?lang='+encodeURIComponent(language()));
+  let profileParent=false;
+  window.shifoSetServiceParent=parent=>{profileParent=parent==='profile'};
+  window.shifoResetServiceParent=()=>{profileParent=false};
+  window.shifoDismissService=kind=>{
+    if(profileParent&&kind!=='profile'){
+      profileParent=false;
+      window.shifoOpenPanel('profile');
+      return;
+    }
+    if(document.body.classList.contains('shifo-category'))return;
+    const params=new URLSearchParams(location.search);
+    if(!params.has('tab')&&services.has(params.get('open')))goHome();
   };
   document.addEventListener('click',event=>{
-    const button=event.target instanceof Element && event.target.closest('#shifoCategoryBack button,#shifoNavHome');
-    if(!button)return;
-    event.preventDefault();event.stopImmediatePropagation();goHome();
+    if(!(event.target instanceof Element))return;
+    if(event.target.closest('#shifoCategoryBack button,#shifoNavHome')){
+      event.preventDefault();event.stopImmediatePropagation();goHome();
+    }
   },true);
-})();
 
-/* V36: close deep-linked service windows back to the actual homepage. */
-(()=>{
- const params=new URLSearchParams(location.search);
- const service=params.get('open');
- const features=['laboratory','jobs','home','care','checkup','body','wellness','support','steps','notice'];
- if(!location.pathname.endsWith('/index.html')||params.has('tab')||!service)return;
- const selectors=features.includes(service)?'#sfFeatureShell [data-sf-act="close"],#shifoNavigator button[onclick="shifoCloseNavigator()"]':service==='navigator'?'#shifoNavigator button[onclick="shifoCloseNavigator()"]':service==='profile'?'#shifoV28Profile .sf-close':service==='ai'?'#aiModal button[onclick="closeAiModal()"]':service==='sos'?'#sosModal button[onclick="closeSosModal()"]':'';
- if(!selectors)return;
- document.addEventListener('click',e=>{
-  if(!(e.target instanceof Element)||!e.target.closest(selectors))return;
-  e.preventDefault();e.stopImmediatePropagation();
-  window.location.replace('./free-home.html?lang='+encodeURIComponent((document.documentElement.lang||'uz').slice(0,2)));
- },true);
+  let detailOpen=false,returnFocus=null,previousOverflow='';
+  let pendingPop=null,resolvePop=null;
+  const state=()=>history.state&&typeof history.state==='object'?history.state:{};
+  const words={
+    uz:{back:'Orqaga',close:'Yopish',detail:'Tafsilotlar'},
+    ru:{back:'Назад',close:'Закрыть',detail:'Подробности'},
+    en:{back:'Back',close:'Close',detail:'Details'}
+  };
+  function translateDetail(){
+    const text=words[language()];
+    document.querySelector('#sfDetailBack span').textContent=text.back;
+    document.getElementById('sfDetailClose').setAttribute('aria-label',text.close);
+    detail.setAttribute('aria-label',text.detail);
+  }
+  window.shifoPrepareDetailOpen=()=>pendingPop||Promise.resolve();
+  window.shifoDetailOpened=(category,itemId,opener)=>{
+    if(!detailOpen){
+      returnFocus=opener;
+      previousOverflow=document.body.style.overflow;
+      document.body.style.overflow='hidden';
+      detailOpen=true;
+    }
+    const next=Object.assign({},state(),{shifoDetail:{category,itemId}});
+    if(state().shifoDetail)history.replaceState(next,'',location.href);
+    else history.pushState(next,'',location.href);
+    translateDetail();
+    detail.firstElementChild.scrollTop=0;
+    document.getElementById('sfDetailBack').focus({preventScroll:true});
+  };
+  window.shifoDetailClosed=reason=>{
+    if(detailOpen){
+      detailOpen=false;
+      document.body.style.overflow=previousOverflow;
+      if(reason!=='handoff'&&returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
+    }
+    if(reason!=='history'&&state().shifoDetail&&!pendingPop){
+      pendingPop=new Promise(resolve=>{resolvePop=resolve});
+      history.back();
+    }
+  };
+  window.addEventListener('popstate',event=>{
+    const finishingClose=!!pendingPop;
+    if(finishingClose){
+      const finish=resolvePop;pendingPop=null;resolvePop=null;finish();
+    }
+    const next=event.state?.shifoDetail;
+    if(next)window.openDetailModal(next.category,next.itemId);
+    else if(!finishingClose)window.closeDetailModal('history');
+  });
+  translateDetail();
+  new MutationObserver(translateDetail).observe(root,{attributes:true,attributeFilter:['lang']});
+
+  const overlays=[
+    ['shifoAuthModal','open',()=>window.shifoAuthClose()],
+    ['shifoV28Profile','show',()=>window.shifoV28Close()],
+    ['sfFeatureShell','sf-open',()=>document.querySelector('#sfFeatureShell [data-sf-act="close"]')?.click()],
+    ['aiModal',null,()=>window.closeAiModal()],
+    ['shifoNavigator','show',()=>window.shifoCloseNavigator()],
+    ['shifoInfoPanel','show',()=>window.shifoClosePanel()],
+    ['favoritesModal',null,()=>window.closeFavoritesModal()],
+    ['bookingModal',null,()=>window.closeBookingModal()],
+    ['sosModal',null,()=>window.closeSosModal()],
+    ['detailModal',null,()=>window.closeDetailModal()]
+  ];
+  const visible=([id,active])=>{
+    const element=document.getElementById(id);
+    return element&&(active?element.classList.contains(active):!element.classList.contains('hidden'));
+  };
+  document.addEventListener('keydown',event=>{
+    if(event.key!=='Escape')return;
+    const overlay=overlays.find(visible);
+    if(!overlay&&!window.shifoDetailPending)return;
+    event.preventDefault();event.stopImmediatePropagation();
+    if(overlay)overlay[2]();else window.closeDetailModal();
+  },true);
+  document.addEventListener('click',event=>{
+    const overlay=overlays.find(entry=>event.target===document.getElementById(entry[0])&&visible(entry));
+    if(!overlay)return;
+    event.preventDefault();event.stopImmediatePropagation();overlay[2]();
+  },true);
 })();
