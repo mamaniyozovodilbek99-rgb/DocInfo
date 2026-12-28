@@ -4382,8 +4382,8 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
                     sampleData[cat].forEach(item => {
                         const name = getLocalizedText(item.name).toLowerCase();
                         const spec = getLocalizedText(item.specialty).toLowerCase();
-                        const reg = (item.region || '').toLowerCase();
-                        const dist = (item.district || '').toLowerCase();
+                        const reg = getLocalizedText(item.region).toLowerCase();
+                        const dist = getLocalizedText(item.district).toLowerCase();
                         const insur = (item.insurance || []).join(' ').toLowerCase();
 
                         if (name.includes(query) || spec.includes(query) || reg.includes(query) || dist.includes(query) || insur.includes(query)) {
@@ -4403,7 +4403,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
                             <div onclick="closeAiModal('handoff'); shifoGo('${res.cat}'); openDetailModal('${res.cat}', '${res.item.id}')" class="p-2.5 bg-white dark:bg-slate-800 rounded-xl border border-cyan-500/30 cursor-pointer hover:border-cyan-500 transition shadow-xs flex items-center justify-between">
                                 <div>
                                     <div class="font-bold text-slate-900 dark:text-white">${entityName}</div>
-                                    <div class="text-[10px] text-cyan-600 font-semibold">${entitySpec} • ${escapeHtml(res.item.region)}</div>
+                                    <div class="text-[10px] text-cyan-600 font-semibold">${entitySpec} • ${getLocalized(res.item.region)}</div>
                                 </div>
                                 <span class="text-xs text-cyan-600 font-bold">&rarr;</span>
                             </div>
