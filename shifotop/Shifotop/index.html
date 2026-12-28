@@ -1906,12 +1906,12 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
   }
 }
 .dark\:border-emerald-700 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     border-color: var(--color-emerald-700);
   }
 }
 .dark\:border-emerald-800\/40 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     border-color: color-mix(in srgb, oklch(43.2% 0.095 166.913) 40%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       border-color: color-mix(in oklab, var(--color-emerald-800) 40%, transparent);
@@ -1919,17 +1919,17 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
   }
 }
 .dark\:border-slate-600 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     border-color: var(--color-slate-600);
   }
 }
 .dark\:border-slate-700 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     border-color: var(--color-slate-700);
   }
 }
 .dark\:border-slate-700\/80 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     border-color: color-mix(in srgb, oklch(37.2% 0.044 257.287) 80%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       border-color: color-mix(in oklab, var(--color-slate-700) 80%, transparent);
@@ -1937,12 +1937,12 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
   }
 }
 .dark\:border-slate-800 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     border-color: var(--color-slate-800);
   }
 }
 .dark\:bg-amber-900\/30 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     background-color: color-mix(in srgb, oklch(41.4% 0.112 45.904) 30%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-amber-900) 30%, transparent);
@@ -1950,7 +1950,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
   }
 }
 .dark\:bg-cyan-900\/30 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     background-color: color-mix(in srgb, oklch(39.8% 0.07 227.392) 30%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-cyan-900) 30%, transparent);
@@ -1958,12 +1958,12 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
   }
 }
 .dark\:bg-cyan-950 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     background-color: var(--color-cyan-950);
   }
 }
 .dark\:bg-cyan-950\/40 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     background-color: color-mix(in srgb, oklch(30.2% 0.056 229.695) 40%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-cyan-950) 40%, transparent);
@@ -1971,7 +1971,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
   }
 }
 .dark\:bg-emerald-950\/30 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     background-color: color-mix(in srgb, oklch(26.2% 0.051 172.552) 30%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-emerald-950) 30%, transparent);
@@ -1979,7 +1979,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
   }
 }
 .dark\:bg-pink-950\/40 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     background-color: color-mix(in srgb, oklch(28.4% 0.109 3.907) 40%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-pink-950) 40%, transparent);
@@ -1987,7 +1987,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
   }
 }
 .dark\:bg-sky-950\/40 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     background-color: color-mix(in srgb, oklch(29.3% 0.066 243.157) 40%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-sky-950) 40%, transparent);
@@ -1995,12 +1995,12 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
   }
 }
 .dark\:bg-slate-700 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     background-color: var(--color-slate-700);
   }
 }
 .dark\:bg-slate-700\/30 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     background-color: color-mix(in srgb, oklch(37.2% 0.044 257.287) 30%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-slate-700) 30%, transparent);
@@ -2008,7 +2008,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
   }
 }
 .dark\:bg-slate-700\/40 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     background-color: color-mix(in srgb, oklch(37.2% 0.044 257.287) 40%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-slate-700) 40%, transparent);
@@ -2016,7 +2016,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
   }
 }
 .dark\:bg-slate-700\/50 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     background-color: color-mix(in srgb, oklch(37.2% 0.044 257.287) 50%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-slate-700) 50%, transparent);
@@ -2024,7 +2024,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
   }
 }
 .dark\:bg-slate-700\/70 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     background-color: color-mix(in srgb, oklch(37.2% 0.044 257.287) 70%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-slate-700) 70%, transparent);
@@ -2032,12 +2032,12 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
   }
 }
 .dark\:bg-slate-800 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     background-color: var(--color-slate-800);
   }
 }
 .dark\:bg-slate-800\/95 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     background-color: color-mix(in srgb, oklch(27.9% 0.041 260.031) 95%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-slate-800) 95%, transparent);
@@ -2045,7 +2045,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
   }
 }
 .dark\:bg-slate-900\/80 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     background-color: color-mix(in srgb, oklch(20.8% 0.042 265.755) 80%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-slate-900) 80%, transparent);
@@ -2053,7 +2053,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
   }
 }
 .dark\:bg-slate-900\/90 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     background-color: color-mix(in srgb, oklch(20.8% 0.042 265.755) 90%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-slate-900) 90%, transparent);
@@ -2061,57 +2061,57 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
   }
 }
 .dark\:text-cyan-300 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     color: var(--color-cyan-300);
   }
 }
 .dark\:text-cyan-400 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     color: var(--color-cyan-400);
   }
 }
 .dark\:text-emerald-300 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     color: var(--color-emerald-300);
   }
 }
 .dark\:text-pink-300 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     color: var(--color-pink-300);
   }
 }
 .dark\:text-sky-300 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     color: var(--color-sky-300);
   }
 }
 .dark\:text-slate-100 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     color: var(--color-slate-100);
   }
 }
 .dark\:text-slate-200 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     color: var(--color-slate-200);
   }
 }
 .dark\:text-slate-300 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     color: var(--color-slate-300);
   }
 }
 .dark\:text-slate-400 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     color: var(--color-slate-400);
   }
 }
 .dark\:text-white {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     color: var(--color-white);
   }
 }
 .dark\:hover\:bg-slate-700 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     &:hover {
       @media (hover: hover) {
         background-color: var(--color-slate-700);
@@ -2122,14 +2122,14 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
 .hover\:dark\:bg-slate-700 {
   &:hover {
     @media (hover: hover) {
-      @media (prefers-color-scheme: dark) {
+      &:where(.dark, .dark *) {
         background-color: var(--color-slate-700);
       }
     }
   }
 }
 .dark\:hover\:text-slate-200 {
-  @media (prefers-color-scheme: dark) {
+  &:where(.dark, .dark *) {
     &:hover {
       @media (hover: hover) {
         color: var(--color-slate-200);
@@ -2436,8 +2436,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind utilities are bundled in this document. -->
     <script>
         if (window.tailwind) tailwind.config = {
             darkMode: 'class',
@@ -2463,7 +2462,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
     <!-- FontAwesome Icons -->
     <!-- Font Awesome locally bundled for mobile testing -->
     <!-- Telegram Web App SDK -->
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script async src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
         @keyframes scaleIn {
@@ -3129,7 +3128,13 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
 }
 </style>
 
-<link rel="stylesheet" href="./assets/shifo-unified-v32.css?v=40"><style id="shifo-ybot-contrast">
+<link rel="stylesheet" href="./assets/shifo-unified-v32.css?v=41">
+<link rel="stylesheet" href="./assets/shifo-news-v41.css">
+<link rel="stylesheet" href="./assets/shifo-steps-v41.css">
+<link rel="stylesheet" href="./assets/shifo-body-v41.css">
+<link rel="stylesheet" href="./assets/shifo-local-v41.css">
+<link rel="stylesheet" href="./assets/shifo-sos-v41.css">
+<style id="shifo-ybot-contrast">
 /* Keep Y-Bot readable across the bundled and CDN Tailwind gradient formats. */
 #aiModal .from-cyan-600 {
     background-color: #075aa8;
@@ -4170,26 +4175,28 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             });
         }
 
-        window.onload = async function() {
-            // v26 diagnostic: SW disabled to avoid old cached HTML/assets
+        let shifoBooted = false;
+        function shifoBootstrap() {
+            if (shifoBooted) return;
+            shifoBooted = true;
+            const splash = document.getElementById('appSplashScreen');
+            if (splash) { splash.style.display = 'none'; splash.setAttribute('aria-hidden', 'true'); }
+            populateRegionsDropdowns();
+            updateLanguageUI();
+            renderGrid();
+            // Catalogue refresh runs in the background; the interface is usable immediately.
+            Promise.allSettled([loadApprovedSubmissions(), shifoLoadCatalog()]).then(() => {
+                if (document.getElementById('searchInput')) filterData();
+            });
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', shifoBootstrap, { once: true });
+        else shifoBootstrap();
+        window.onload = function() {
             if (window.Telegram?.WebApp) {
                 window.Telegram.WebApp.ready();
                 window.Telegram.WebApp.expand();
             }
-            populateRegionsDropdowns();
-            updateLanguageUI();
-            try { await Promise.race([Promise.all([loadApprovedSubmissions(),shifoLoadCatalog()]),new Promise(resolve=>setTimeout(resolve,4000))]); } catch(e) { console.warn('Catalog unavailable'); }
-            renderGrid();
-
-            setTimeout(() => {
-                const splash = document.getElementById('appSplashScreen');
-                if (splash) {
-                    splash.style.opacity = '0';
-                    setTimeout(() => {
-                        splash.style.display = 'none';
-                    }, 500);
-                }
-            }, 2200);
+            shifoBootstrap();
         };
 
         function populateRegionsDropdowns() {
@@ -5351,7 +5358,7 @@ function shifoAuthSetBusy(b){shifoAuthBusy=b;['shifoAuthSend','shifoAuthVerify']
 function shifoAuthNormalize(value){const digits=value.replace(/\D/g,'');return digits.length===12&&digits.startsWith('998')?'+'+digits:null}
 function shifoAuthClose(reason='dismiss'){const modal=shifoAuthEl('shifoAuthModal'),visible=modal.classList.contains('open');modal.classList.remove('open');shifoAuthMessage('');if(visible&&reason==='dismiss')window.shifoDismissService?.('auth')}
 function shifoAuthReset(){shifoAuthEl('shifoAuthPhoneStep').style.display='block';shifoAuthEl('shifoAuthOtpStep').style.display='none';shifoAuthEl('shifoAuthCode').value='';shifoAuthMessage('')}
-async function shifoAuthOpen(){shifoAuthEl('shifoAuthModal').classList.add('open');shifoAuthMessage('');if(!supabaseClient){shifoAuthMessage('Supabase ulanishi mavjud emas. Internetni tekshiring.',true);return}try{const {data,error}=await supabaseClient.auth.getUser();if(error||!data.user){shifoAuthEl('shifoAuthLogged').style.display='none';shifoAuthReset();return}shifoAuthEl('shifoAuthPhoneStep').style.display='none';shifoAuthEl('shifoAuthOtpStep').style.display='none';shifoAuthEl('shifoAuthLogged').style.display='block';shifoAuthEl('shifoAuthLoggedText').textContent='Telefon: '+(data.user.phone||'Tasdiqlangan akkaunt');const {data:subscriptions,error:subError}=await supabaseClient.from('premium_subscriptions').select('status,expires_at').eq('user_id',data.user.id).eq('status','active').order('created_at',{ascending:false}).limit(10);const active=!subError&&(subscriptions||[]).some(x=>!x.expires_at||new Date(x.expires_at)>new Date());shifoAuthEl('shifoAuthPremium').textContent=active?'Premium obunangiz faol. Shaxsiy kabinet funksiyalari keyingi bosqichda ulanadi.':'Premium kabinet hali faol emas. To‘lov xizmati keyingi bosqichda ulanadi. Hozircha to‘lov qilmang.';if(subError)shifoAuthMessage('Obuna holatini tekshirib bo‘lmadi.',true)}catch(e){shifoAuthMessage('Ulanishda xatolik. Qayta urinib ko‘ring.',true)}}
+async function shifoAuthOpen(){shifoAuthEl('shifoAuthModal').classList.add('open');shifoAuthMessage('');if(!supabaseClient){shifoAuthMessage('Supabase ulanishi mavjud emas. Internetni tekshiring.',true);return}try{const {data,error}=await supabaseClient.auth.getUser();if(error||!data.user){shifoAuthEl('shifoAuthLogged').style.display='none';shifoAuthReset();return}shifoAuthEl('shifoAuthPhoneStep').style.display='none';shifoAuthEl('shifoAuthOtpStep').style.display='none';shifoAuthEl('shifoAuthLogged').style.display='block';window.ShifoSOS?.mountAddressEditor(shifoAuthEl('shifoAuthLogged'));shifoAuthEl('shifoAuthLoggedText').textContent='Telefon: '+(data.user.phone||'Tasdiqlangan akkaunt');const {data:subscriptions,error:subError}=await supabaseClient.from('premium_subscriptions').select('status,expires_at').eq('user_id',data.user.id).eq('status','active').order('created_at',{ascending:false}).limit(10);const active=!subError&&(subscriptions||[]).some(x=>!x.expires_at||new Date(x.expires_at)>new Date());shifoAuthEl('shifoAuthPremium').textContent=active?'Premium obunangiz faol. Shaxsiy kabinet funksiyalari keyingi bosqichda ulanadi.':'Premium kabinet hali faol emas. To‘lov xizmati keyingi bosqichda ulanadi. Hozircha to‘lov qilmang.';if(subError)shifoAuthMessage('Obuna holatini tekshirib bo‘lmadi.',true)}catch(e){shifoAuthMessage('Ulanishda xatolik. Qayta urinib ko‘ring.',true)}}
 async function shifoAuthSendOtp(){if(shifoAuthBusy)return;const phone=shifoAuthNormalize(shifoAuthEl('shifoAuthPhone').value);if(!phone){shifoAuthMessage('Raqamni +998 XX XXX XX XX formatida kiriting.',true);return}if(!supabaseClient){shifoAuthMessage('Supabase ulanmagan.',true);return}shifoAuthSetBusy(true);shifoAuthMessage('SMS so‘rovi yuborilmoqda...');try{const {error}=await supabaseClient.auth.signInWithOtp({phone});if(error)throw error;shifoAuthPhoneValue=phone;shifoAuthEl('shifoAuthPhoneStep').style.display='none';shifoAuthEl('shifoAuthOtpStep').style.display='block';shifoAuthMessage('Kod yuborish so‘rovi qabul qilindi. SMS kelmasa, keyinroq qayta urinib ko‘ring.')}catch(e){shifoAuthMessage('SMS yuborilmadi: '+(e.message||'Noma’lum xatolik'),true)}finally{shifoAuthSetBusy(false)}}
 async function shifoAuthVerifyOtp(){if(shifoAuthBusy)return;const token=shifoAuthEl('shifoAuthCode').value.trim();if(!/^\d{4,8}$/.test(token)){shifoAuthMessage('SMS kodni to‘g‘ri kiriting.',true);return}shifoAuthSetBusy(true);try{const {error}=await supabaseClient.auth.verifyOtp({phone:shifoAuthPhoneValue,token,type:'sms'});if(error)throw error;await shifoAuthOpen();shifoAuthMessage('Telefon tasdiqlandi. Ushbu qurilmada keyingi safar SMS talab qilinmaydi (sessiya saqlanadi).')}catch(e){shifoAuthMessage('Tasdiqlash amalga oshmadi: '+(e.message||'Xatolik'),true)}finally{shifoAuthSetBusy(false)}}
 async function shifoAuthSignOut(){if(supabaseClient)await supabaseClient.auth.signOut();shifoAuthEl('shifoAuthLogged').style.display='none';shifoAuthReset();shifoAuthMessage('Akkauntdan chiqdingiz.')}
@@ -5787,7 +5794,7 @@ body.shifo-category #shifoMobileNav {
 <script id="shifotop-v5-routing">
 (()=>{const p=new URLSearchParams(location.search),tab=p.get('tab'),lang=p.get('lang'),open=p.get('open'),q=p.get('q');
 const tabs=['doctors','clinics','insurance','pharmacies','medical_store','abroad_treatment'];
-const features=['laboratory','jobs','home','care','checkup','body'];const panels=['profile','wellness','support','steps','notice'];
+const features=['laboratory','jobs','home','care','checkup','body'];const panels=['profile','wellness','support','steps','notice','news','about','nearby'];
 function go(){if(['uz','ru','en'].includes(lang)&&typeof changeLanguage==='function')changeLanguage(lang);
 if(tabs.includes(tab)&&typeof shifoGo==='function'){shifoGo(tab);if(q){const el=document.getElementById('searchInput');if(el){el.value=q.slice(0,200);filterData()}}}
 if(open==='ai'&&typeof openAiModal==='function')openAiModal();else if(open==='sos'&&typeof openSosModal==='function')openSosModal();
@@ -5799,5 +5806,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 const prev=window.onload;window.onload=async function(e){try{if(prev)await prev.call(this,e)}finally{if(tabs.includes(tab)&&q){const el=document.getElementById('searchInput');if(el){el.value=q.slice(0,200);filterData()}}}};
 })();
 </script>
-<script src="./assets/shifo-unified-v32.js?v=40"></script></body>
+<script src="./assets/shifo-news-v41.js"></script>
+<script src="./assets/shifo-steps-v41.js"></script>
+<script src="./assets/shifo-body-v41.js"></script>
+<script src="./assets/shifo-local-v41.js"></script>
+<script src="./assets/shifo-sos-v41.js"></script>
+<script src="./assets/shifo-app-v41.js"></script>
+<script src="./assets/shifo-unified-v32.js?v=41"></script></body>
 </html>

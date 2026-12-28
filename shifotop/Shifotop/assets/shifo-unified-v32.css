@@ -29,6 +29,7 @@ body.dark #content.sf-grid i,html.dark .shifo-v28-profile-grid button i{color:#6
   box-shadow:0 5px 16px #001b4140,0 0 0 3px #b4dcff0d;
   touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
   -webkit-tap-highlight-color:transparent;
+  backface-visibility:hidden;transition:none!important;
 }
 #sfYbot .sf-sparkles{display:block;width:34px;height:34px;fill:currentColor;stroke:none;pointer-events:none}
 #sfYbot .sf-sparkles path:nth-child(1){fill:#effbff}
@@ -36,7 +37,8 @@ body.dark #content.sf-grid i,html.dark .shifo-v28-profile-grid button i{color:#6
 #sfYbot .sf-sparkles path:nth-child(3){fill:#bbadff}
 #sfYbot:focus-visible{outline:3px solid #ffd159;outline-offset:3px}
 #sfYbot:active,#sfYbot.is-dragging{cursor:grabbing}
-#sfYbot.is-dragging{transition:none;box-shadow:0 7px 20px #001b414d}
+#sfYbot.is-dragging{transition:none;will-change:transform;box-shadow:0 7px 20px #001b414d}
+html.sf-pointer-dragging header .build,html.sf-pointer-dragging header .build::after,html.sf-pointer-dragging header .snow i{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){#sfYbot,#sfYbot .sf-sparkles{animation:none!important;transition:none!important}}
 .sf-profile-offer{display:flex;align-items:center;gap:10px;padding:12px;margin:12px 0 0;border:1px solid white;background:linear-gradient(145deg,#fff,#e1f2ff);border-radius:14px;color:#115a9e;font-weight:750;font-size:13px;text-decoration:none}
 html.dark .sf-profile-offer{background:#163b60;color:#f1f8ff;border-color:#45709a}
@@ -118,9 +120,9 @@ header .build{
 #ads.banner{height:30cqw!important;background:#b9e1e8}
 #ads .slide{padding-top:3.8cqw;background:linear-gradient(110deg,#d2f4f8 0%,#bee6ec 55%,#a7cfdb 100%)}
 #ads .slide::before{
-  content:"";position:absolute;right:0;bottom:0;width:42cqw;height:42cqw;
-  z-index:-2;pointer-events:none;opacity:.38;
-  background:var(--sheet) 0% 0% / 300% 200% no-repeat;
+  content:"";position:absolute;right:0;bottom:0;width:42cqw;height:31.5cqw;
+  z-index:-2;pointer-events:none;opacity:.65;
+  background:url('./clinic-ad-v41.webp') center bottom / cover no-repeat;
   mask-image:linear-gradient(90deg,transparent 0%,black 30%,black 90%,transparent 100%),linear-gradient(transparent 0%,black 16%,black 90%,transparent 100%);
   -webkit-mask-image:linear-gradient(90deg,transparent 0%,black 30%,black 90%,transparent 100%),linear-gradient(transparent 0%,black 16%,black 90%,transparent 100%);
   -webkit-mask-composite:source-in;mask-composite:intersect;
@@ -239,3 +241,14 @@ body.dark #sfUsefulTips .sf-tips-sources a,html.dark #sfUsefulTips .sf-tips-sour
   #sfUsefulTips .sf-tip-card{flex-direction:row;gap:11px}
 }
 .sf-ambient-paused .build,.sf-ambient-paused .build::after,.sf-ambient-paused .snow i{animation-play-state:paused!important}
+
+/* Home links stay visible above the fixed bottom navigation. */
+.sf-home-socials{display:flex;justify-content:center;gap:12px;margin:0 0 18px}
+.sf-home-socials a{display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:12px 19px;border-radius:15px;background:#e9f3ff;color:#125da9;font-size:14px;font-weight:700;text-decoration:none;border:1px solid #d5e7fb}
+.sf-home-socials i{font-size:23px}
+.sf-home-socials a:focus-visible{outline:3px solid #178ad4;outline-offset:3px}
+body.dark .sf-home-socials a,html.dark .sf-home-socials a{background:#153958;color:#c3e7ff;border-color:#315675}
+#appt>span{min-width:0;max-width:18ch;line-height:1.35;text-align:left}
+html.sf-pointer-dragging header .build,
+html.sf-pointer-dragging header .build::after,
+html.sf-pointer-dragging header .snow i{animation-play-state:paused!important}

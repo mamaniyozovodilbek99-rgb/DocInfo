@@ -1,0 +1,51 @@
+/* Standalone v41 steps dialog. Scoped to avoid homepage/legacy modal styles. */
+#sfStepsV41{--steps-paper:#f3f8ff;--steps-card:#fff;--steps-ink:#122d51;--steps-muted:#4d6683;--steps-line:#d7e5f4;--steps-blue:#0968ca;color-scheme:light;box-sizing:border-box;width:min(calc(100% - 20px),460px);max-width:460px;max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));margin:auto;padding:0;border:1px solid #ffffffaa;border-radius:24px;background:var(--steps-paper);color:var(--steps-ink);box-shadow:0 20px 70px #001d4952;font:14px/1.5 Arial,sans-serif;overflow:auto;overscroll-behavior:contain;text-align:left;z-index:100000}
+#sfStepsV41:not([open]){display:none}
+#sfStepsV41[open]{display:block}
+#sfStepsV41.sf-steps-fallback[open]{position:fixed;inset:12px 0 auto;margin:auto;box-shadow:0 0 0 100vmax #04172cbf,0 20px 70px #001d4952}
+#sfStepsV41::backdrop{background:#04172cbf;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#sfStepsV41 *,#sfStepsV41 *::before,#sfStepsV41 *::after{box-sizing:border-box}
+#sfStepsV41 [hidden]{display:none!important}
+#sfStepsV41 .sf-steps-header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;padding:13px 14px;background:linear-gradient(125deg,#062658,#0a70c9);color:#fff;border-radius:23px 23px 0 0}
+#sfStepsV41 .sf-steps-header h2{flex:1;min-width:0;margin:0;color:inherit;font-size:19px;line-height:1.2;letter-spacing:0;font-weight:750}
+#sfStepsV41 button{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:auto;min-width:44px;min-height:44px;margin:0;padding:10px 14px;border:1px solid var(--steps-line);border-radius:12px;background:var(--steps-card);color:var(--steps-blue);font:700 14px/1.2 Arial,sans-serif;text-align:center;cursor:pointer;touch-action:manipulation;box-shadow:none;transform:none}
+#sfStepsV41 button:disabled{cursor:default;opacity:.48}
+#sfStepsV41 button:focus-visible,#sfStepsV41 input:focus-visible{outline:3px solid #f3b42b;outline-offset:3px}
+#sfStepsV41 .sf-steps-back{padding:8px;border-color:#ffffff55;background:#ffffff18;color:#fff;font-size:12px}
+#sfStepsV41 svg{display:block;flex:none;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#sfStepsV41 .sf-steps-back svg{width:18px;height:18px}
+#sfStepsV41 .sf-steps-icon{display:grid;place-items:center;flex:none;width:37px;height:37px;background:#d1f5ff22;border:1px solid #aff0ff66;border-radius:50%;color:#b9efff}
+#sfStepsV41 .sf-steps-body{padding:19px 18px max(20px,env(safe-area-inset-bottom,0px))}
+#sfStepsV41 .sf-steps-total{text-align:center;padding:4px 8px 16px}
+#sfStepsV41 .sf-steps-total p{margin:0;color:var(--steps-muted);font-size:13px;font-weight:650}
+#sfStepsV41 .sf-steps-total strong{display:block;margin:2px 0;color:var(--steps-blue);font-size:52px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-1.8px}
+#sfStepsV41 .sf-steps-total span{display:block;color:var(--steps-muted);font-size:12px;line-height:1.4}
+#sfStepsV41 .sf-steps-status{margin:0 0 14px;padding:11px 12px;border:1px solid var(--steps-line);border-radius:13px;background:var(--steps-card);color:var(--steps-ink);font-size:13px;line-height:1.45}
+#sfStepsV41 .sf-steps-status[data-status="counting"]{border-color:#a1d9cf;background:#e9f8f4;color:#116455}
+#sfStepsV41 .sf-steps-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#sfStepsV41 .sf-steps-primary{border-color:transparent;background:linear-gradient(125deg,#0876d5,#174ca5);color:#fff}
+#sfStepsV41 .sf-steps-instruction{margin:12px 0 17px;color:var(--steps-muted);font-size:12px;line-height:1.5}
+#sfStepsV41 .sf-steps-goal{padding:14px;border:1px solid var(--steps-line);border-radius:16px;background:var(--steps-card)}
+#sfStepsV41 #sfStepsGoalSummary{margin:0 0 8px;color:var(--steps-ink);font-size:13px;font-weight:700}
+#sfStepsV41 progress{display:block;width:100%;height:7px;margin:0 0 15px;overflow:hidden;appearance:none;-webkit-appearance:none;border:0;border-radius:8px;background:#dbe9f7;color:#1382df}
+#sfStepsV41 progress::-webkit-progress-bar{border-radius:8px;background:#dbe9f7}
+#sfStepsV41 progress::-webkit-progress-value{border-radius:8px;background:linear-gradient(90deg,#0876d5,#40b7df)}
+#sfStepsV41 progress::-moz-progress-bar{border-radius:8px;background:#1382df}
+#sfStepsV41 form{margin:0;padding:0}
+#sfStepsV41 label{display:block;margin:0 0 7px;font-size:12px;font-weight:700;line-height:1.4}
+#sfStepsV41 .sf-steps-goal-row{display:flex;gap:9px}
+#sfStepsV41 input{display:block;flex:1;min-width:0;width:0;height:44px;padding:9px 11px;border:1px solid var(--steps-line);border-radius:11px;background:var(--steps-paper);color:var(--steps-ink);font:16px/1.2 Arial,sans-serif;box-shadow:none}
+#sfStepsV41 input[aria-invalid="true"]{border-color:#bd3849}
+#sfStepsV41 #sfStepsGoalHelp{margin:9px 0 0;color:var(--steps-muted);font-size:11px;line-height:1.4}
+#sfStepsV41 #sfStepsGoalMessage{margin:5px 0 0;color:var(--steps-blue);font-size:12px;line-height:1.4}
+#sfStepsV41 #sfStepsGoalMessage:empty{display:none}
+#sfStepsV41 .sf-steps-limit{margin:17px 0 10px;padding-left:11px;border-left:3px solid #53afe7;color:var(--steps-ink);font-size:12px;line-height:1.5}
+#sfStepsV41 .sf-steps-note{margin:8px 0 0;color:var(--steps-muted);font-size:11px;line-height:1.5}
+#sfStepsV41 .sf-steps-storage{margin:12px 0 0;padding:10px;border:1px solid #e9c78b;border-radius:10px;background:#fff4dc;color:#77500d;font-size:12px;line-height:1.4}
+body.dark #sfStepsV41,html.dark #sfStepsV41{--steps-paper:#0b2038;--steps-card:#112c49;--steps-ink:#eef6ff;--steps-muted:#b6cae0;--steps-line:#2c4a68;--steps-blue:#8bceff;color-scheme:dark;border-color:#426182;box-shadow:0 20px 70px #0008}
+body.dark #sfStepsV41 .sf-steps-status[data-status="counting"],html.dark #sfStepsV41 .sf-steps-status[data-status="counting"]{border-color:#326b66;background:#123a3b;color:#a6e8d4}
+body.dark #sfStepsV41 progress,html.dark #sfStepsV41 progress{background:#294662}
+body.dark #sfStepsV41 progress::-webkit-progress-bar,html.dark #sfStepsV41 progress::-webkit-progress-bar{background:#294662}
+body.dark #sfStepsV41 .sf-steps-storage,html.dark #sfStepsV41 .sf-steps-storage{border-color:#806636;background:#3a301e;color:#f1d398}
+@media(max-width:340px){#sfStepsV41{width:calc(100% - 12px);border-radius:19px}#sfStepsV41 .sf-steps-body{padding:16px 13px}#sfStepsV41 .sf-steps-header{gap:8px;padding:11px}#sfStepsV41 .sf-steps-header h2{font-size:17px}}
+@media(prefers-reduced-motion:reduce){#sfStepsV41,#sfStepsV41 *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

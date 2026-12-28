@@ -2,7 +2,13 @@
 <html lang="uz"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ShifoTop • Asosiy sahifa</title>
 <link rel="stylesheet" href="./assets/fa/all.min.css?v=32">
-<link rel="stylesheet" href="./assets/shifo-unified-v32.css?v=40">
+<link rel="stylesheet" href="./assets/shifo-unified-v32.css?v=41">
+<link rel="stylesheet" href="./assets/shifo-news-v41.css">
+<link rel="stylesheet" href="./assets/shifo-steps-v41.css">
+<link rel="stylesheet" href="./assets/shifo-body-v41.css">
+<link rel="stylesheet" href="./assets/shifo-local-v41.css">
+<link rel="stylesheet" href="./assets/shifo-sos-v41.css">
+
 <link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg"><meta name="theme-color" content="#061e58"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="./icon.svg">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#dbeafa;font:16px Arial,sans-serif;color:var(--ink);--ink:#0b1d43;--paper:#f0f7ff;--card:white;--blue:#065fe9;--glass:#ffffffbf}
@@ -67,12 +73,12 @@ nav{background:rgba(248,252,255,.24);backdrop-filter:blur(12px) saturate(165%);-
 <div class="sf-tips-grid" id="sfTipsGrid"></div>
 <div class="sf-tips-sources" id="sfTipsSources"></div>
 </div>
-<footer><button id=settings>Xizmatlar holati</button> <button onclick="location.href='./oferta.html'" style="margin:12px">Ommaviy oferta</button></footer></section>
+<footer><div class="sf-home-socials" aria-label="ShifoTop"><a href="https://t.me/shifotop" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-telegram" aria-hidden="true"></i><span>Telegram</span></a><a href="https://instagram.com/shifotop" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram" aria-hidden="true"></i><span>Instagram</span></a></div><button id=settings>Xizmatlar holati</button> <button onclick="location.href='./oferta.html'" style="margin:12px">Ommaviy oferta</button></footer></section>
 <nav aria-label="Asosiy navigatsiya"></nav></main>
 <dialog><button id=close aria-label=Yopish>×</button><h3></h3><div id=content></div></dialog>
 <script>
 const $=s=>document.querySelector(s), el=id=>$('#'+id);
-const paths={news:'M5 4H21V20H5Q2 20 2 17V8H5ZM5 8V18M9 8H17M9 12H17M9 16H14',
+const paths={nearby:'M12 22S4 15 4 9a8 8 0 0 1 16 0c0 6-8 13-8 13ZM12 5v8M8 9h8',news:'M5 4H21V20H5Q2 20 2 17V8H5ZM5 8V18M9 8H17M9 12H17M9 16H14',
 bell:'M4 18h16l-2-4V9A6 6 0 0 0 6 9v5ZM10 21h4',
 search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
 home:'M3 10 12 3 21 10V21H15V14H9V21H3Z',
@@ -83,7 +89,7 @@ cal:'M3 5h18v16H3ZM7 2v6M17 2v6M3 10h18M8 14h1m5 0h1m-7 3h1',
 file:'M5 3H19V21H5ZM12 7v6M9 10h6M9 17h6'};
 function icon(name){return '<svg viewBox="0 0 24 24"><path d="'+paths[name]+'"/></svg>'}
 let L=Math.max(0,['uz','ru','en'].indexOf(localStorage.getItem('shifotop-language')));const t=s=>s.split('|')[L]||s.split('|')[0];
-const names=['Shifokor|Врач|Doctor','Shifoxona|Больница|Hospital','Dorixona|Аптека|Pharmacy','Laboratoriya|Лаборатория|Laboratory','Tibbiy buyumlar|Медтехника|Equipment','Xorijda davolanish|За рубежом|Care abroad','Vakansiyalar|Вакансии|Jobs','ShifoHome','ShifoCare','Navigator|Навигатор|Navigator','Smart Check-up','Sog‘lom hayot|Здоровье|Wellness','Sug‘urta|Страхование|Insurance','ShifoBody','Aloqa|Контакты|Contact'];
+const names=['Shifokor|Врач|Doctor','Shifoxona|Больница|Hospital','Dorixona|Аптека|Pharmacy','Laboratoriya|Лаборатория|Laboratory','Tibbiy buyumlar|Медтехника|Equipment','Xorijda davolanish|За рубежом|Care abroad','Vakansiyalar|Вакансии|Jobs','ShifoHome','ShifoCare','Navigator|Навигатор|Navigator','Smart Check-up','Sog‘lom hayot|Здоровье|Wellness','Sug‘urta|Страхование|Insurance','ShifoBody','Aloqa|Контакты|Contact','Biz haqimizda|О нас|About us'];
 const nav=['Asosiy|Главная|Home','Xizmatlar|Услуги|Services','SOS','Yangiliklar|Новости|News','Profilim|Профиль|Profile'];
 const dlg=$('dialog'),box=el('content');
 function show(title,desc=''){dlg.classList.remove('sf-services');box.classList.remove('sf-grid');box.replaceChildren();dlg.querySelector('h3').textContent=title;if(desc){let p=document.createElement('p');p.textContent=desc;box.append(p)}if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
@@ -119,8 +125,10 @@ function catalog(tab,q='',open=''){
  location.assign(url.href);
 }
 function service(i){
+ if(i===13&&window.ShifoBody)return window.ShifoBody.open();
+ if(i===15&&window.ShifoAbout)return window.ShifoAbout.open();
  if(categories[i])return catalog(categories[i]);
- const feature={3:'laboratory',6:'jobs',7:'home',8:'care',9:'navigator',10:'checkup',11:'wellness',13:'body',14:'support'}[i];
+ const feature={3:'laboratory',6:'jobs',7:'home',8:'care',9:'navigator',10:'checkup',11:'wellness',13:'body',14:'support',15:'about'}[i];
  if(feature)return catalog(null,'',feature);
 }
 function list(q=''){
@@ -131,11 +139,11 @@ function list(q=''){
   Object.entries(categories).forEach(([i,tab])=>action(t(names[i]),()=>catalog(tab,query)));
   return;
  }
- dlg.classList.add('sf-services');box.classList.add('sf-grid');const icons=['stethoscope','hospital','pills','flask-vial','kit-medical','plane','briefcase-medical','house-medical','hand-holding-heart','location-dot','clipboard-check','heart-pulse','shield-heart','person','headset'];names.forEach((n,i)=>{const b=document.createElement('button');b.innerHTML='<i class="fa-solid fa-'+icons[i]+'"></i><span>'+t(n)+'</span>';b.onclick=()=>service(i);box.append(b)});
+ dlg.classList.add('sf-services');box.classList.add('sf-grid');const icons=['stethoscope','hospital','pills','flask-vial','kit-medical','plane','briefcase-medical','house-medical','hand-holding-heart','location-dot','clipboard-check','heart-pulse','shield-heart','person','headset','circle-info'];names.forEach((n,i)=>{const b=document.createElement('button');b.innerHTML='<i class="fa-solid fa-'+icons[i]+'"></i><span>'+t(n)+'</span>';b.onclick=()=>service(i);box.append(b)});
 }
-function news(){show(t(nav[3]),t('Yangiliklar lentasi hali ulanmagan.|Лента пока не подключена.|Feed not connected.'));['Tibbiyot yangiliklari|Медицина|Medical news','Shifokor maslahatlari|Советы врачей|Doctor tips','Klinika aksiyalari|Акции|Offers','Foydali videolar|Видео|Videos'].forEach((n,i)=>action(t(n),()=>{if(i===3)return guides();show(t(n),t('Hozircha xabar yo‘q|Пока нет публикаций|No posts yet'));action(t(nav[3]),news)}))}
+function news(){if(window.ShifoNews)return window.ShifoNews.open();show(t(nav[3]),t('Yangiliklar yuklanmadi. Sahifani yangilang.|Не удалось загрузить новости. Обновите страницу.|News could not load. Refresh the page.'))}
 function profile(){catalog(null,'','profile')}
-const actions=[()=>window.scrollTo(0,0),()=>list(),()=>catalog(null,'','sos'),news,profile];
+const actions=[()=>window.scrollTo(0,0),()=>list(),()=>window.ShifoSOS?window.ShifoSOS.open():catalog(null,'','sos'),news,profile];
 const usefulTips=[
  {icon:'person-walking',title:'Harakatga vaqt ajrating|Находите время для движения|Make time to move',body:'Kun davomida imkoningizga mos harakat qiling. Uzoq o‘tirishni qisqa yurish yoki yengil harakat bilan bo‘lib turing.|Двигайтесь в течение дня в комфортном для вас темпе. Прерывайте длительное сидение короткой прогулкой или лёгкими движениями.|Move throughout the day in ways that suit your abilities. Break up long periods of sitting with a short walk or gentle movement.'},
  {icon:'leaf',title:'Rang-barang ovqatlaning|Питайтесь разнообразно|Enjoy a varied diet',body:'Taomlaringizga sabzavot, meva, dukkakli va butun donli mahsulotlarni qo‘shing. Turli mahsulotlarni navbatlab iste’mol qiling.|Включайте в рацион овощи, фрукты, бобовые и цельнозерновые продукты. Чередуйте разные продукты.|Include vegetables, fruit, pulses and whole grains in your meals. Choose a variety of foods.'},
@@ -171,9 +179,9 @@ function render(){
 el('lang').textContent=['UZ','RU','EN'][L]+'⌄';document.documentElement.lang=['uz','ru','en'][L];
 el('welcome').textContent=t('Xush kelibsiz,|Добро пожаловать,|Welcome,');el('bell').innerHTML=icon('bell');el('lens').innerHTML=icon('search');el('q').placeholder=t('Shifokor, klinika yoki dori|Врач, клиника или лекарство|Doctor, clinic or medicine');
 el('how').textContent=t('ShifoTop’dan qanday foydalanish kerak?|Как пользоваться ShifoTop?|How to use ShifoTop');el('watch').textContent=''+t('Videoni ko‘rish|Смотреть видео|Watch video');el('health').textContent=t('Mening sog‘lig‘im|Моё здоровье|My health');
-['appt'].forEach((id,i)=>{let b=el(id),n=t(i?'Tibbiy kartam|Медкарта|Medical record':'Qabullarim|Мои записи|My visits');b.innerHTML=icon(i?'file':'cal')+n+' ›';b.onclick=()=>show(n,t('Shaxsiy kabinet hali ulanmagan.|Личный кабинет пока не подключён.|Personal account not connected.'))});
-el('record').innerHTML=icon('steps')+'<span>'+t('Qadamlar|Шаги|Steps')+'<br><b>—</b></span><i></i>';el('record').onclick=()=>catalog(null,'','steps');$('nav').replaceChildren();nav.forEach((n,i)=>{let b=document.createElement('button');b.innerHTML=i===2?'<b>SOS</b>':icon(['home','grid','','news','profile'][i])+t(n);b.onclick=actions[i];$('nav').append(b)});
-el('rail').replaceChildren();names.forEach((n,i)=>{let b=document.createElement('button'),j=i-3;b.className='tile'+(t(n).length>10?' long':'');let css=i<3?'--x:'+i*50+'%;--y:100%;background-size:300% 200%':'background-image:var(--extra);background-size:400% 300%;--x:'+(j%4)*100/3+'%;--y:'+Math.floor(j/4)*50+'%';b.innerHTML='<i class=art style="'+css+'"></i><span>'+t(n)+'</span>';b.onclick=()=>service(i);el('rail').append(b)});renderUsefulTips();ad()}
+el('appt').innerHTML=icon('nearby')+'<span>'+t('Eng yaqin shifoxona|Ближайшая больница|Nearest hospital')+'</span> ›';el('appt').onclick=()=>window.ShifoNearby?window.ShifoNearby.open():catalog(null,'','nearby');
+el('record').innerHTML=icon('steps')+'<span>'+t('Qadamlar|Шаги|Steps')+'<br><b>—</b></span><i></i>';el('record').onclick=()=>window.ShifoSteps?window.ShifoSteps.open():catalog(null,'','steps');$('nav').replaceChildren();nav.forEach((n,i)=>{let b=document.createElement('button');b.innerHTML=i===2?'<b>SOS</b>':icon(['home','grid','','news','profile'][i])+t(n);b.onclick=actions[i];$('nav').append(b)});
+el('rail').replaceChildren();names.forEach((n,i)=>{let b=document.createElement('button'),j=i-3;b.className='tile'+(t(n).length>10?' long':'');let css=i===15?'background-image:url(./assets/about.webp);background-size:contain;background-repeat:no-repeat;--x:50%;--y:50%':i<3?'--x:'+i*50+'%;--y:100%;background-size:300% 200%':'background-image:var(--extra);background-size:400% 300%;--x:'+(j%4)*100/3+'%;--y:'+Math.floor(j/4)*50+'%';b.innerHTML='<i class=art style="'+css+'"></i><span>'+t(n)+'</span>';b.onclick=()=>service(i);el('rail').append(b)});renderUsefulTips();ad()}
 el('settings').onclick=settings;el('guide').onclick=guides;el('lang').onclick=()=>{show('Til / Язык / Language');['O‘zbekcha','Русский','English'].forEach((n,i)=>action(n,()=>{L=i;localStorage.setItem('shifotop-language',['uz','ru','en'][L]);render();dlg.close()}))};
 document.body.classList.toggle('dark',localStorage.getItem('shifotop-theme')==='dark');el('theme').textContent=document.body.classList.contains('dark')?'☀':'☾';el('theme').onclick=()=>{const dark=document.body.classList.toggle('dark');localStorage.setItem('shifotop-theme',dark?'dark':'light');el('theme').textContent=dark?'☀':'☾'};
 el('bell').onclick=()=>catalog(null,'','notice');
@@ -199,4 +207,10 @@ for(let i=0;i<12;i++){
 }
 }
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(()=>{});
-</script><script src="./assets/shifo-unified-v32.js?v=40"></script></html>
+</script><script src="./assets/shifo-news-v41.js"></script>
+<script src="./assets/shifo-steps-v41.js"></script>
+<script src="./assets/shifo-body-v41.js"></script>
+<script src="./assets/shifo-local-v41.js"></script>
+<script src="./assets/shifo-sos-v41.js"></script>
+<script src="./assets/shifo-app-v41.js"></script>
+<script src="./assets/shifo-unified-v32.js?v=41"></script></html>

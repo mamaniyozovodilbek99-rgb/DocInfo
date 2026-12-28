@@ -45,6 +45,12 @@
   function refreshLayout(){
     if(!layoutPending&&bounds)return;
     layoutPending=false;bounds=measureBounds();
+    if(gesture){
+      point=constrain(point);
+      gesture.x=point.x;gesture.y=point.y;
+      gesture.clientX=gesture.lastClientX;gesture.clientY=gesture.lastClientY;
+      return;
+    }
     if(saved){
       preferred=saved.v===2?{x:clamp(saved.x,0,1),y:clamp(saved.y,0,1)}:fractions(constrain({x:saved.x*innerWidth,y:saved.y*innerHeight}));
       saved=null;
@@ -59,9 +65,11 @@
   function schedulePaint(){if(frame===null)frame=requestAnimationFrame(paint)}
   function move(event){
     if(!gesture||event.pointerId!==gesture.id)return;
+    refreshLayout();
+    gesture.lastClientX=event.clientX;gesture.lastClientY=event.clientY;
     const dx=event.clientX-gesture.clientX,dy=event.clientY-gesture.clientY;
     if(!gesture.dragged&&Math.hypot(dx,dy)<=7)return;
-    if(!gesture.dragged){gesture.dragged=true;suppressClick=true;b.classList.add('is-dragging')}
+    if(!gesture.dragged){gesture.dragged=true;suppressClick=true;b.classList.add('is-dragging');root.classList.add('sf-pointer-dragging')}
     point=constrain({x:gesture.x+dx,y:gesture.y+dy});
     schedulePaint();
   }
@@ -70,6 +78,7 @@
     if(event&&!cancelled)move(event);
     const ended=gesture;gesture=null;
     b.classList.remove('is-dragging');
+    root.classList.remove('sf-pointer-dragging');
     if(ended.dragged){
       preferred=fractions(point);
       writeStored('sf-ybot-pos',JSON.stringify({v:2,x:preferred.x,y:preferred.y}));
@@ -78,13 +87,12 @@
     try{if(b.hasPointerCapture?.(ended.id))b.releasePointerCapture(ended.id)}catch{}
   }
   function layoutChanged(){
-    if(gesture)finish(null,true);
     layoutPending=true;schedulePaint();
   }
   b.addEventListener('pointerdown',event=>{
     if(event.button!==0||event.isPrimary===false||gesture)return;
     refreshLayout();suppressClick=false;
-    gesture={id:event.pointerId,clientX:event.clientX,clientY:event.clientY,x:point.x,y:point.y,dragged:false};
+    gesture={id:event.pointerId,clientX:event.clientX,clientY:event.clientY,lastClientX:event.clientX,lastClientY:event.clientY,x:point.x,y:point.y,dragged:false};
     try{b.setPointerCapture(event.pointerId)}catch{}
   });
   window.addEventListener('pointermove',move,{passive:true});
@@ -131,7 +139,7 @@
         const u=new window.URL(location.href);u.searchParams.set('open','sos');u.searchParams.set('lang',lang);location.assign(u.href)
       };button.innerHTML='<b>SOS</b>';button.setAttribute('aria-label','SOS');return}
       button.classList.add('sf-nav-item');
-      if(i===3){button.removeAttribute('onclick');button.onclick=()=>go('./free-home.html','sfnews','1')}
+      if(i===3){button.removeAttribute('onclick');button.onclick=()=>window.ShifoNews?window.shifoOpenPanel('news'):go('./free-home.html','sfnews','1')}
       const d=icons[j++];button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"></path></svg><span>'+texts[i]+'</span>';button.setAttribute('aria-label',texts[i]);
       button.style.setProperty('color',i===1?'var(--sf-nav-active-color)':'var(--sf-nav-text-color)','important');
       button.querySelector('span').style.setProperty('color','inherit','important');
@@ -142,7 +150,6 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync,{once:true});else sync();
   window.addEventListener('load',sync,{once:true});
   const ob=new MutationObserver(sync);ob.observe(root,{attributes:true,attributeFilter:['lang']});
-  if(document.body)ob.observe(document.body,{childList:true,subtree:true});
 })();
 
 /* V38: dismiss overlays in their current context and keep detail Back on the catalogue. */
@@ -150,7 +157,7 @@
   const detail=document.getElementById('detailModal');
   if(!detail)return;
   const root=document.documentElement;
-  const services=new Set(['laboratory','jobs','home','care','checkup','body','wellness','support','steps','notice','navigator','profile','ai','sos']);
+  const services=new Set(['laboratory','jobs','home','care','checkup','body','wellness','support','steps','notice','navigator','profile','ai','sos','family','news','about','nearby']);
   const language=()=>['uz','ru','en'].includes(root.lang)?root.lang:'uz';
   const goHome=()=>location.replace('./free-home.html?lang='+encodeURIComponent(language()));
   let profileParent=false;

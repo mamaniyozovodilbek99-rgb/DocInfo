@@ -1,0 +1,63 @@
+/* ShifoTop SOS v41 — isolated dialog and account address editor. */
+#sfSosDialog,.sf-sos-address-editor{--sf-sos-bg:#f2f7fc;--sf-sos-card:#fff;--sf-sos-ink:#12304f;--sf-sos-muted:#50657b;--sf-sos-line:#d9e5f1;--sf-sos-blue:#075bd7;color:var(--sf-sos-ink);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;line-height:1.5;box-sizing:border-box;color-scheme:light}
+#sfSosDialog *,.sf-sos-address-editor *{box-sizing:border-box}
+#sfSosDialog{position:fixed;inset:0;width:100%;max-width:490px;height:100%;height:100dvh;max-height:100dvh;margin:auto;padding:0;border:0;border-radius:0;background:var(--sf-sos-bg);overflow:hidden;box-shadow:0 0 80px #001b4133;z-index:2147483600}
+#sfSosDialog:not([open]){display:none}
+#sfSosDialog[open]{display:flex;flex-direction:column}
+#sfSosDialog::backdrop{background:#071a3eae}
+#sfSosDialog :is(h1,h2,h3,p),.sf-sos-address-editor :is(h1,h2,h3,p){margin:0}
+#sfSosDialog :is(button,input,a),.sf-sos-address-editor :is(button,input,a){font:inherit;-webkit-tap-highlight-color:transparent}
+#sfSosDialog [hidden],.sf-sos-address-editor [hidden]{display:none!important}
+#sfSosDialog :is(button,a),.sf-sos-address-editor :is(button,a){touch-action:manipulation}
+#sfSosDialog :is(button,a,input):focus-visible,.sf-sos-address-editor :is(button,a,input):focus-visible{outline:3px solid #19a9f5;outline-offset:3px}
+#sfSosDialog .sf-sos-header{display:flex;align-items:center;gap:10px;flex:none;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;background:var(--sf-sos-card);border-bottom:1px solid var(--sf-sos-line)}
+#sfSosDialog .sf-sos-header h1{flex:1;min-width:0;font-size:16px;font-weight:800;line-height:1.25}
+#sfSosDialog .sf-sos-back{display:flex;align-items:center;gap:4px;flex:none;min-height:44px;padding:8px 7px;border:0;border-radius:12px;background:#eaf2ff;color:var(--sf-sos-blue);font-size:12px;font-weight:700;cursor:pointer}
+#sfSosDialog .sf-sos-badge{padding:5px 8px;border-radius:9px;background:#ffebee;color:#ad1238;font-size:11px;font-weight:900;letter-spacing:.04em}
+#sfSosDialog .sf-sos-icon,.sf-sos-address-editor .sf-sos-icon{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;flex:none}
+#sfSosDialog .sf-sos-icon svg,.sf-sos-address-editor .sf-sos-icon svg{width:100%;height:100%;display:block}
+#sfSosDialog .sf-sos-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 14px calc(26px + env(safe-area-inset-bottom,0px));scrollbar-width:thin}
+#sfSosDialog .sf-sos-urgent{flex:none;margin:14px 14px 0;padding:12px 16px 10px;text-align:center;border-radius:23px;background:linear-gradient(145deg,#fff,#fff2f4);border:1px solid #f5cdd6;box-shadow:0 5px 18px #b51b3f08}
+#sfSosDialog .sf-sos-eyebrow{font-size:12px;letter-spacing:.04em;font-weight:800;color:#9f1c3a}
+#sfSosDialog .sf-sos-call{display:grid;grid-template-columns:34px auto;justify-content:center;align-items:center;column-gap:12px;row-gap:0;padding:10px 16px 14px;margin:10px 0;border-radius:17px;background:#c81940;color:#fff;text-decoration:none;box-shadow:0 5px 0 #971532}
+#sfSosDialog .sf-sos-call .sf-sos-icon{width:30px;height:30px}
+#sfSosDialog .sf-sos-call b{font-size:44px;font-weight:900;line-height:1.15;letter-spacing:.02em;text-align:left}
+#sfSosDialog .sf-sos-call>span:last-child{grid-column:1 / -1;font-size:14px;font-weight:750;margin-top:3px}
+#sfSosDialog .sf-sos-call-note{margin:15px auto 5px;max-width:320px;font-size:12px;line-height:1.55;color:#704355}
+#sfSosDialog .sf-sos-source{color:#8c1b39;font-size:11px;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:5px}
+#sfSosDialog .sf-sos-card{padding:17px 15px;border:1px solid var(--sf-sos-line);border-radius:22px;background:var(--sf-sos-card)}
+#sfSosDialog .sf-sos-card-heading,.sf-sos-address-editor .sf-sos-editor-heading{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+#sfSosDialog .sf-sos-card-heading .sf-sos-icon,.sf-sos-address-editor .sf-sos-editor-heading .sf-sos-icon{color:var(--sf-sos-blue)}
+#sfSosDialog .sf-sos-card-heading h2,.sf-sos-address-editor .sf-sos-editor-heading h3{font-size:16px;line-height:1.35;font-weight:800;color:var(--sf-sos-ink)}
+#sfSosDialog .sf-sos-help,.sf-sos-address-editor .sf-sos-help{font-size:12px;line-height:1.6;color:var(--sf-sos-muted)}
+#sfSosDialog .sf-sos-status,.sf-sos-address-editor .sf-sos-status{margin:12px 0 9px;font-size:12px;line-height:1.5;font-weight:600;color:var(--sf-sos-blue);overflow-wrap:anywhere}
+#sfSosDialog .sf-sos-fields,.sf-sos-address-editor .sf-sos-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin-top:12px}
+#sfSosDialog .sf-sos-field,.sf-sos-address-editor .sf-sos-field{min-width:0}
+#sfSosDialog .sf-sos-field:last-child,.sf-sos-address-editor .sf-sos-field:last-child{grid-column:1 / -1}
+#sfSosDialog .sf-sos-field label,.sf-sos-address-editor .sf-sos-field label{display:block;font-size:11px;font-weight:750;color:var(--sf-sos-ink);margin:0 0 5px}
+#sfSosDialog .sf-sos-field input,.sf-sos-address-editor .sf-sos-field input{display:block;width:100%;min-width:0;height:46px;padding:10px 11px;background:var(--sf-sos-bg);border:1px solid var(--sf-sos-line);border-radius:11px;color:var(--sf-sos-ink);font-size:16px;line-height:24px;box-shadow:none}
+#sfSosDialog .sf-sos-field input::placeholder,.sf-sos-address-editor .sf-sos-field input::placeholder{color:var(--sf-sos-muted);opacity:.8;font-size:12px}
+#sfSosDialog .sf-sos-memory,.sf-sos-address-editor .sf-sos-memory{font-size:11px;line-height:1.55;margin:12px 0 0;color:var(--sf-sos-muted)}
+#sfSosDialog .sf-sos-secondary,.sf-sos-address-editor .sf-sos-secondary{border:1px solid var(--sf-sos-line);border-radius:11px;background:var(--sf-sos-bg);color:var(--sf-sos-blue);min-height:42px;padding:9px 11px;font-size:12px;font-weight:700;cursor:pointer}
+#sfSosDialog .sf-sos-profile-link{display:inline-block;margin-top:11px;padding:8px 0;color:var(--sf-sos-blue);font-size:12px;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+#sfSosDialog .sf-sos-routing{display:flex;align-items:flex-start;gap:10px;margin-top:15px;padding:15px;background:#e8f0fa;border:1px dashed #afc4dd;border-radius:16px;color:var(--sf-sos-muted)}
+#sfSosDialog .sf-sos-routing .sf-sos-icon{width:20px;height:20px;margin-top:2px}
+#sfSosDialog .sf-sos-routing h2{font-size:12px;line-height:1.5;font-weight:800;color:var(--sf-sos-ink)}
+#sfSosDialog .sf-sos-routing p{font-size:11px;line-height:1.6;margin-top:5px}
+.sf-sos-address-editor{margin:18px 0;padding:17px 14px;border:1px solid var(--sf-sos-line);border-radius:17px;background:var(--sf-sos-card);text-align:left}
+.sf-sos-address-editor .sf-sos-editor-form{margin:0}
+.sf-sos-address-editor .sf-sos-editor-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.sf-sos-address-editor .sf-sos-save{flex:1;min-height:44px;padding:10px 14px;border:0;border-radius:12px;background:var(--sf-sos-blue);color:#fff;font-size:13px;font-weight:750;cursor:pointer}
+.sf-sos-address-editor .sf-sos-delete{width:100%;min-height:40px;margin:0;padding:8px;border:0;border-radius:10px;background:transparent;color:#b51a40;font-size:11px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sf-sos-address-editor button:disabled,.sf-sos-address-editor input:disabled{opacity:.55;cursor:default}
+.sf-sos-address-editor .sf-sos-error{color:#b51a40}
+.sf-sos-address-editor input[aria-invalid=true]{border-color:#b51a40}
+body.dark #sfSosDialog,html.dark #sfSosDialog,body.dark .sf-sos-address-editor,html.dark .sf-sos-address-editor,[data-theme=dark] #sfSosDialog,[data-theme=dark] .sf-sos-address-editor{--sf-sos-bg:#0e1a2f;--sf-sos-card:#14253e;--sf-sos-ink:#edf5ff;--sf-sos-muted:#b4c5dc;--sf-sos-line:#344964;--sf-sos-blue:#76baff;color-scheme:dark}
+body.dark #sfSosDialog .sf-sos-back,html.dark #sfSosDialog .sf-sos-back,[data-theme=dark] #sfSosDialog .sf-sos-back{background:#203c62}
+body.dark #sfSosDialog .sf-sos-urgent,html.dark #sfSosDialog .sf-sos-urgent,[data-theme=dark] #sfSosDialog .sf-sos-urgent{background:linear-gradient(145deg,#2e1a2d,#211e35);border-color:#683348}
+body.dark #sfSosDialog :is(.sf-sos-eyebrow,.sf-sos-call-note,.sf-sos-source),html.dark #sfSosDialog :is(.sf-sos-eyebrow,.sf-sos-call-note,.sf-sos-source),[data-theme=dark] #sfSosDialog :is(.sf-sos-eyebrow,.sf-sos-call-note,.sf-sos-source){color:#ffd2dc}
+body.dark #sfSosDialog .sf-sos-badge,html.dark #sfSosDialog .sf-sos-badge,[data-theme=dark] #sfSosDialog .sf-sos-badge{background:#5a2036;color:#ffdbe4}
+body.dark #sfSosDialog .sf-sos-routing,html.dark #sfSosDialog .sf-sos-routing,[data-theme=dark] #sfSosDialog .sf-sos-routing{background:#192c48;border-color:#415a7a}
+body.dark .sf-sos-address-editor .sf-sos-save,html.dark .sf-sos-address-editor .sf-sos-save,[data-theme=dark] .sf-sos-address-editor .sf-sos-save{background:#246cd6;color:#fff}
+body.dark .sf-sos-address-editor :is(.sf-sos-delete,.sf-sos-error),html.dark .sf-sos-address-editor :is(.sf-sos-delete,.sf-sos-error),[data-theme=dark] .sf-sos-address-editor :is(.sf-sos-delete,.sf-sos-error){color:#ffabc2}
+@media(max-width:359px){#sfSosDialog .sf-sos-header{gap:6px;padding-right:10px;padding-left:10px}#sfSosDialog .sf-sos-header h1{font-size:14px}#sfSosDialog .sf-sos-body{padding-left:10px;padding-right:10px}#sfSosDialog .sf-sos-fields,.sf-sos-address-editor .sf-sos-fields{grid-template-columns:1fr}#sfSosDialog .sf-sos-field:last-child,.sf-sos-address-editor .sf-sos-field:last-child{grid-column:auto}}
