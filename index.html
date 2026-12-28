@@ -123,6 +123,7 @@
         #adminModalMainImg { width: 5rem; height: 5rem; }
       }
     </style>
+<style>@media(max-width:640px){.premium-bg-atmosphere,.dark .premium-bg-atmosphere{background-attachment:scroll} #aiModal,#sosModal{backdrop-filter:none}} @media(prefers-reduced-motion:reduce){.animate-scale,.animate-pulse-logo{animation:none!important}}</style>
 </head>
 <body class="premium-bg-atmosphere text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 antialiased" onclick="closeAllDropdowns(event)">
 
@@ -572,6 +573,7 @@
 
         <!-- Kartalar Grid -->
         <div id="contentGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        <footer class="flex flex-wrap items-center justify-center gap-4 py-5 text-sm font-bold text-cyan-600"><a href="https://t.me/shifotop" target="_blank" rel="noopener noreferrer">Telegram</a><a href="https://instagram.com/shifotop" target="_blank" rel="noopener noreferrer">Instagram</a><button type="button" onclick="openAboutModal()">Biz haqimizda</button></footer>
     </main>
 
     <!-- BATAFSIL MODAL -->
@@ -581,29 +583,6 @@
                 <i class="fa-solid fa-xmark text-base"></i>
             </button>
             <div id="detailContentContainer"></div>
-        </div>
-    </div>
-
-    <!-- BIZ HAQIMIZDA MODALI -->
-    <div id="aboutModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative animate-scale border border-slate-100 dark:border-slate-700 text-center">
-            <button onclick="closeAboutModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center transition cursor-pointer">
-                <i class="fa-solid fa-xmark text-base"></i>
-            </button>
-            <div class="w-14 h-14 bg-cyan-50 text-cyan-600 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-inner">
-                <i class="fa-solid fa-heart-pulse text-2xl"></i>
-            </div>
-            <h3 class="text-xl font-black text-slate-900 dark:text-white" id="lblAboutTitle">ShifoTop haqida</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5" id="lblAboutDesc">O'zbekistondagi eng qulay va ishonchli tibbiy ma'lumotlar platformasi. Bizning rasmiy sahifalarimizga obuna bo'ling:</p>
-            
-            <div class="space-y-2.5">
-                <a href="https://t.me/shifotop" target="_blank" class="flex items-center justify-center gap-2.5 p-3.5 bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 rounded-2xl text-sky-600 dark:text-sky-300 text-xs font-bold transition shadow-xs">
-                    <i class="fa-brands fa-telegram text-base"></i> <span id="lblAboutTg">Telegram kanalimiz</span>
-                </a>
-                <a href="https://instagram.com/shifotop" target="_blank" class="flex items-center justify-center gap-2.5 p-3.5 bg-pink-50 dark:bg-pink-950/40 hover:bg-pink-100 rounded-2xl text-pink-600 dark:text-pink-300 text-xs font-bold transition shadow-xs">
-                    <i class="fa-brands fa-instagram text-base"></i> <span id="lblAboutInsta">Instagram sahifamiz</span>
-                </a>
-            </div>
         </div>
     </div>
 
@@ -1088,7 +1067,7 @@
                         splash.style.display = 'none';
                     }, 500);
                 }
-            }, 2200);
+            }, 150);
         };
 
         function populateRegionsDropdowns() {
