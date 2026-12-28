@@ -92,7 +92,7 @@ html.dark #shifoMobileNav.sf-nav-unified > button.sf-nav-active{color:#70c6ff!im
 :root{--sf-nav-text-color:#12365e;--sf-nav-active-color:#005bc4}html.dark{--sf-nav-text-color:#cfe4ff;--sf-nav-active-color:#70c6ff}
 
 
-/* V37: compact homepage controls, broader hospital view, and original ad portrait. */
+/* Compact homepage controls and softly blended original hero/ad artwork. */
 header .tools :is(#lang,#theme,#bell){
   width:clamp(28px,7.3cqw,36px)!important;
   min-width:clamp(28px,7.3cqw,36px)!important;
@@ -101,31 +101,35 @@ header .tools :is(#lang,#theme,#bell){
 }
 header .tools #lang{font-size:9px!important}
 header .tools #lang::before,header .tools #theme::before,header .tools #bell::before{font-size:15px!important}
+main>.top>header{
+  padding:calc(env(safe-area-inset-top,0px) + 8px) 4cqw 2.2cqw;
+  background:transparent;
+}
+main>.top>header h1{margin:3.5cqw 0 4cqw}
 header .build{
-  width:80%!important;height:45cqw!important;right:-2%!important;
-  mask-image:linear-gradient(90deg,transparent 0%,black 40%),linear-gradient(transparent,black 19%,black 92%,transparent)!important;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0%,black 40%),linear-gradient(transparent,black 19%,black 92%,transparent)!important;
+  width:80%!important;height:45cqw!important;right:0!important;bottom:0!important;
+  mask-image:linear-gradient(90deg,transparent 0%,black 38%,black 91%,transparent 100%),linear-gradient(transparent 0%,black 16%,black 78%,transparent 100%)!important;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,black 38%,black 91%,transparent 100%),linear-gradient(transparent 0%,black 16%,black 78%,transparent 100%)!important;
+  -webkit-mask-composite:source-in!important;
   mask-composite:intersect!important;
 }
-#ads.banner{height:30cqw!important}
+#ads.banner{height:30cqw!important;background:#b9e1e8}
+#ads .slide{padding-top:3.8cqw;background:linear-gradient(110deg,#d2f4f8 0%,#bee6ec 55%,#a7cfdb 100%)}
 #ads .slide .art{
-  width:41%!important;background-size:300% 200%!important;
-  mask-image:linear-gradient(90deg,transparent,black 24%)!important;
-  -webkit-mask-image:linear-gradient(90deg,transparent,black 24%)!important;
+  width:27cqw!important;height:27cqw!important;top:auto!important;bottom:0!important;right:0!important;
+  background-size:300% 200%!important;background-repeat:no-repeat;
+  mask-image:linear-gradient(90deg,transparent 0%,black 26%,black 91%,transparent 100%),linear-gradient(transparent 0%,black 15%,black 94%,transparent 100%)!important;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,black 26%,black 91%,transparent 100%),linear-gradient(transparent 0%,black 15%,black 94%,transparent 100%)!important;
+  -webkit-mask-composite:source-in!important;
+  mask-composite:intersect!important;
 }
 #ads .slide b{max-width:65%;line-height:1.13}
-#ads .slide{padding-top:3.8cqw}
 @media(max-width:360px){
   header .tools{gap:3px!important}
   header .build{width:82%!important}
 }
 
 
-/* V38: square sprite cells and compact photos retain their original proportions. */
-#ads .slide .art{
-  width:27cqw!important;height:27cqw!important;top:auto!important;bottom:0;right:1cqw;
-  background-size:300% 200%!important;background-repeat:no-repeat;
-}
 /* The rail keeps horizontal swiping; label rows grow rather than clip. */
 #rail{
   gap:1.8cqw;padding:3cqw 2.2cqw 2cqw;align-items:stretch;

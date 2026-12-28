@@ -18,6 +18,7 @@ v39 yangilanishlari
 - Xizmat kartochkalari va ichki rasmlar ixchamlashtirildi, nomlar to‘liq o‘qiladi.
 - O‘zbek, rus va ingliz tillarida oltita foydali maslahat va WHO/CDC manbalari.
 - Bosh sahifa fon animatsiyalari yengillashtirildi va ko‘rinmaganda to‘xtaydi.
+- Logotip qatori yuqoriroqqa ko‘tarildi, bino va reklama rasmlari fon bilan yumshoq tutashtirildi.
 - PWA kesh versiyasi: shifotop-shell-v39.
 
 Oldingi v38 tuzatishlari
