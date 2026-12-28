@@ -1,4 +1,4 @@
-ShifoTop v39
+ShifoTop v40
 
 Asosiy sayt: https://www.shifo-top.uz/
 GitHub repository: mamaniyozovodilbek99-rgb/DocInfo
@@ -12,6 +12,12 @@ Joylash tartibi
 - Saytning ishlayotgan fayllari shifotop/Shifotop papkasida. Repository ildizidagi index.html boshqa nusxa.
 - Sinov o‘zgarishlarini alohida branchda tekshirib, tayyor o‘zgarishlarni main ga qo‘shing.
 - Deployment commit SHA si yuborilgan GitHub commitiga mosligini va Ready holatini tekshiring.
+
+v40 yangilanishlari
+- Logotip qatori saqlanib, qidiruv paneli 40–52 px pastroqqa tushirildi; bino ko‘proq ko‘rinadi.
+- Reklamadagi qiz o‘lchami saqlanib, shifoxona foni chapga kengaytirildi va chetlari yumshatildi.
+- Xizmat kartochkalari va ichki rasmlar yana ixchamlashtirildi; ichki to‘rtburchak chetlari yumshatildi.
+- PWA kesh versiyasi: shifotop-shell-v40.
 
 v39 yangilanishlari
 - Y-Bot uchun uch yulduzchali dumaloq belgi va yengil, kadr bilan sinxron sudrash.
