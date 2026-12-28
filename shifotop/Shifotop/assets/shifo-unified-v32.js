@@ -1,14 +1,110 @@
-(()=>{'use strict';const root=document.documentElement,home=location.pathname.endsWith('free-home.html');
-if(!home){const theme=localStorage.getItem('shifotop-theme');if(theme)root.classList.toggle('dark',theme==='dark');const old=window.shifoToggleMode;if(typeof old==='function')window.shifoToggleMode=function(){old();localStorage.setItem('shifotop-theme',root.classList.contains('dark')?'dark':'light')};}
-const b=document.createElement('button');b.id='sfYbot';b.type='button';b.setAttribute('aria-label','Y-Bot — yordamchi');b.innerHTML='<span class="sf-friendly sf-face" aria-hidden="true"><span class="sf-eyes"></span><span class="sf-smile"></span></span><span>Y-Bot</span>';document.body.append(b);
-const place=(x,y)=>{b.style.left=Math.max(8,Math.min(innerWidth-68,x))+'px';b.style.top=Math.max(8,Math.min(innerHeight-145,y))+'px';b.style.right='auto';b.style.bottom='auto'};
-try{const p=JSON.parse(localStorage.getItem('sf-ybot-pos'));if(p)place(p.x*innerWidth,p.y*innerHeight)}catch{}
-let start=null,drag=false,suppress=false;
-b.addEventListener('pointerdown',e=>{let r=b.getBoundingClientRect();start={x:e.clientX,y:e.clientY,l:r.left,t:r.top};drag=false;b.setPointerCapture(e.pointerId)});
-b.addEventListener('pointermove',e=>{if(!start)return;if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>7)drag=true;if(drag)place(start.l+e.clientX-start.x,start.t+e.clientY-start.y)});
-function end(){if(drag){let r=b.getBoundingClientRect();localStorage.setItem('sf-ybot-pos',JSON.stringify({x:r.left/innerWidth,y:r.top/innerHeight}));suppress=true;setTimeout(()=>suppress=false,250)}start=null;drag=false}
-b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('click',()=>{if(suppress)return;if(typeof window.openAiModal==='function')window.openAiModal();else{const url=new window.URL('./index.html',location.href);url.searchParams.set('open','ai');url.searchParams.set('lang',root.lang||'uz');location.assign(url.href)}});
-window.addEventListener('resize',()=>{const r=b.getBoundingClientRect();if(b.style.left)place(r.left,r.top)});
+(()=>{
+  'use strict';
+  const root=document.documentElement,home=location.pathname.endsWith('free-home.html');
+  const readStored=key=>{try{return localStorage.getItem(key)}catch{return null}};
+  const writeStored=(key,value)=>{try{localStorage.setItem(key,value)}catch{}};
+  if(!home){
+    const theme=readStored('shifotop-theme');
+    if(theme)root.classList.toggle('dark',theme==='dark');
+    const old=window.shifoToggleMode;
+    if(typeof old==='function')window.shifoToggleMode=function(){old();writeStored('shifotop-theme',root.classList.contains('dark')?'dark':'light')};
+  }
+
+  const b=document.createElement('button');
+  b.id='sfYbot';b.type='button';b.style.visibility='hidden';
+  b.innerHTML='<svg class="sf-sparkles" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M26 12C28 27 32 31 47 33C32 35 28 39 26 54C24 39 20 35 5 33C20 31 24 27 26 12Z"/><path d="M47 3C48 11 51 14 59 15C51 16 48 19 47 27C46 19 43 16 35 15C43 14 46 11 47 3Z"/><path d="M52 40C53 45 55 47 60 48C55 49 53 51 52 56C51 51 49 49 44 48C49 47 51 45 52 40Z"/></svg>';
+  const labels={uz:'Y-Bot — AI yordamchi',ru:'Y-Bot — ИИ-помощник',en:'Y-Bot — AI assistant'};
+  const label=()=>{const text=labels[(root.lang||'uz').slice(0,2)]||labels.uz;b.setAttribute('aria-label',text);b.title=text};
+  label();
+  new MutationObserver(label).observe(root,{attributes:true,attributeFilter:['lang']});
+  document.body.append(b);
+  Object.assign(b.style,{left:'0px',top:'0px',right:'auto',bottom:'auto'});
+
+  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+  let bounds,point={x:0,y:0},preferred={x:1,y:1},gesture=null;
+  let frame=null,layoutPending=true,suppressClick=false,saved=null;
+  try{const value=JSON.parse(readStored('sf-ybot-pos'));if(value&&Number.isFinite(value.x)&&Number.isFinite(value.y))saved=value}catch{}
+
+  function measureBounds(){
+    const viewport=window.visualViewport;
+    const left=viewport?.offsetLeft||0,top=viewport?.offsetTop||0;
+    const width=viewport?.width||root.clientWidth||innerWidth,height=viewport?.height||innerHeight;
+    const rect=b.getBoundingClientRect(),style=getComputedStyle(b);
+    const inset=(name,fallback=0)=>{const value=parseFloat(style.getPropertyValue('--sf-ybot-'+name));return Number.isFinite(value)?Math.max(0,value):fallback};
+    const gap=inset('gap',12),minX=left+inset('safe-left')+gap,minY=top+inset('safe-top')+gap;
+    let bottom=top+height-inset('safe-bottom')-gap;
+    const nav=home?document.querySelector('main nav'):document.getElementById('shifoMobileNav');
+    if(nav){
+      const navRect=nav.getBoundingClientRect();
+      if(navRect.width&&navRect.height&&navRect.bottom>top&&navRect.top<top+height&&navRect.right>left&&navRect.left<left+width)bottom=Math.min(bottom,navRect.top-gap);
+    }
+    return {minX,minY,maxX:Math.max(minX,left+width-inset('safe-right')-gap-rect.width),maxY:Math.max(minY,bottom-rect.height)};
+  }
+  const constrain=value=>({x:clamp(value.x,bounds.minX,bounds.maxX),y:clamp(value.y,bounds.minY,bounds.maxY)});
+  const fractions=value=>({x:clamp((value.x-bounds.minX)/(bounds.maxX-bounds.minX||1),0,1),y:clamp((value.y-bounds.minY)/(bounds.maxY-bounds.minY||1),0,1)});
+  function refreshLayout(){
+    if(!layoutPending&&bounds)return;
+    layoutPending=false;bounds=measureBounds();
+    if(saved){
+      preferred=saved.v===2?{x:clamp(saved.x,0,1),y:clamp(saved.y,0,1)}:fractions(constrain({x:saved.x*innerWidth,y:saved.y*innerHeight}));
+      saved=null;
+    }
+    point=constrain({x:bounds.minX+preferred.x*(bounds.maxX-bounds.minX),y:bounds.minY+preferred.y*(bounds.maxY-bounds.minY)});
+  }
+  function paint(){
+    frame=null;refreshLayout();
+    b.style.transform='translate3d('+point.x.toFixed(2)+'px,'+point.y.toFixed(2)+'px,0)';
+    b.style.visibility='';
+  }
+  function schedulePaint(){if(frame===null)frame=requestAnimationFrame(paint)}
+  function move(event){
+    if(!gesture||event.pointerId!==gesture.id)return;
+    const dx=event.clientX-gesture.clientX,dy=event.clientY-gesture.clientY;
+    if(!gesture.dragged&&Math.hypot(dx,dy)<=7)return;
+    if(!gesture.dragged){gesture.dragged=true;suppressClick=true;b.classList.add('is-dragging')}
+    point=constrain({x:gesture.x+dx,y:gesture.y+dy});
+    schedulePaint();
+  }
+  function finish(event,cancelled=false){
+    if(!gesture||(event&&event.pointerId!==gesture.id))return;
+    if(event&&!cancelled)move(event);
+    const ended=gesture;gesture=null;
+    b.classList.remove('is-dragging');
+    if(ended.dragged){
+      preferred=fractions(point);
+      writeStored('sf-ybot-pos',JSON.stringify({v:2,x:preferred.x,y:preferred.y}));
+    }
+    if(ended.dragged||cancelled)suppressClick=true;
+    try{if(b.hasPointerCapture?.(ended.id))b.releasePointerCapture(ended.id)}catch{}
+  }
+  function layoutChanged(){
+    if(gesture)finish(null,true);
+    layoutPending=true;schedulePaint();
+  }
+  b.addEventListener('pointerdown',event=>{
+    if(event.button!==0||event.isPrimary===false||gesture)return;
+    refreshLayout();suppressClick=false;
+    gesture={id:event.pointerId,clientX:event.clientX,clientY:event.clientY,x:point.x,y:point.y,dragged:false};
+    try{b.setPointerCapture(event.pointerId)}catch{}
+  });
+  window.addEventListener('pointermove',move,{passive:true});
+  window.addEventListener('pointerup',event=>finish(event));
+  window.addEventListener('pointercancel',event=>finish(event,true));
+  b.addEventListener('lostpointercapture',event=>finish(event,true));
+  window.addEventListener('blur',()=>finish(null,true));
+  b.addEventListener('dragstart',event=>event.preventDefault());
+  b.addEventListener('click',event=>{
+    if(suppressClick&&(event.detail>0||event.pointerType)){suppressClick=false;event.preventDefault();event.stopPropagation();return}
+    suppressClick=false;
+    if(typeof window.openAiModal==='function')window.openAiModal();
+    else{const url=new window.URL('./index.html',location.href);url.searchParams.set('open','ai');url.searchParams.set('lang',root.lang||'uz');location.assign(url.href)}
+  });
+  window.addEventListener('resize',layoutChanged);
+  window.addEventListener('orientationchange',layoutChanged);
+  window.addEventListener('load',layoutChanged,{once:true});
+  window.visualViewport?.addEventListener('resize',layoutChanged);
+  window.visualViewport?.addEventListener('scroll',layoutChanged);
+  schedulePaint();
 })();
 
 /* V34: one bottom navigation across home and all catalog sections. */

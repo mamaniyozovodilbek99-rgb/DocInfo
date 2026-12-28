@@ -3129,7 +3129,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
 }
 </style>
 
-<link rel="stylesheet" href="./assets/shifo-unified-v32.css?v=38"><style id="shifo-ybot-contrast">
+<link rel="stylesheet" href="./assets/shifo-unified-v32.css?v=39"><style id="shifo-ybot-contrast">
 /* Keep Y-Bot readable across the bundled and CDN Tailwind gradient formats. */
 #aiModal .from-cyan-600 {
     background-color: #075aa8;
@@ -3189,8 +3189,8 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
         <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative animate-scale border border-cyan-500/30 flex flex-col h-[85vh]">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
                 <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 bg-gradient-to-tr from-cyan-600 via-blue-600 to-indigo-600 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-cyan-600/30 shrink-0">
-                        <i class="fa-solid fa-robot text-lg"></i>
+                    <div class="sf-ai-badge">
+                        <svg class="sf-ai-sparkles" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M26 12C28 27 32 31 47 33C32 35 28 39 26 54C24 39 20 35 5 33C20 31 24 27 26 12Z"/><path d="M47 3C48 11 51 14 59 15C51 16 48 19 47 27C46 19 43 16 35 15C43 14 46 11 47 3Z"/><path d="M52 40C53 45 55 47 60 48C55 49 53 51 52 56C51 51 49 49 44 48C49 47 51 45 52 40Z"/></svg>
                     </div>
                     <div>
                         <h3 class="font-black text-base text-slate-900 dark:text-white" id="lblAiTitle">Y-Bot — ShifoTop katalog yordamchisi</h3>
@@ -3205,7 +3205,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             <!-- Chat xabarlari oynasi -->
             <div id="aiChatMessages" class="flex-grow overflow-y-auto py-4 space-y-3.5 pr-1 scrollbar-none text-xs">
                 <div class="flex items-start gap-2.5">
-                    <div class="w-7 h-7 bg-gradient-to-tr from-cyan-600 to-blue-600 text-white rounded-xl flex items-center justify-center shrink-0 font-bold text-xs shadow">AI</div>
+                    <div class="sf-ai-avatar w-7 h-7 bg-gradient-to-tr from-cyan-600 to-blue-600 text-white rounded-xl flex items-center justify-center shrink-0 font-bold text-xs shadow">AI</div>
                     <div class="bg-slate-100 dark:bg-slate-700/70 p-3.5 rounded-2xl rounded-tl-none text-slate-800 dark:text-slate-200 leading-relaxed max-w-[85%]" id="lblAiWelcome">
                         Assalomu alaykum! Men ShifoTop katalog yordamchisiman. Mutaxassis, klinika, dorixona yoki hudud nomini yozing. Men katalogdan mos natijalarni qidiraman; bu tibbiy tashxis yoki davolash maslahati emas.
                     </div>
@@ -3215,7 +3215,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             <!-- Chatga yozish paneli -->
             <form onsubmit="handleAiSubmit(event)" class="pt-3 border-t border-slate-100 dark:border-slate-700 flex gap-2">
                 <input type="text" id="aiInput" required placeholder="Simptom yoki mutaxassis yozing..." class="flex-grow bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-2.5 text-xs dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                <button type="submit" aria-label="Yuborish" class="bg-gradient-to-r from-cyan-600 to-blue-600 hover:opacity-95 text-white px-4 py-2.5 rounded-xl font-bold text-xs transition shadow cursor-pointer">
+                <button type="submit" id="sfAiSend" aria-label="Yuborish / Отправить / Send" class="bg-gradient-to-r from-cyan-600 to-blue-600 hover:opacity-95 text-white px-4 py-2.5 rounded-xl font-bold text-xs transition shadow cursor-pointer">
                     <i class="fa-solid fa-paper-plane"></i>
                 </button>
             </form>
@@ -3499,7 +3499,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             <div class="flex items-center gap-2">
                 <!-- ShifoAI Maslahatchi Tugmasi -->
                 <button onclick="openAiModal()" class="px-3 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm hover:opacity-95 transition cursor-pointer">
-                    <i class="fa-solid fa-robot"></i> <span class="hidden sm:inline">Katalog</span>
+                    <svg class="sf-ai-sparkles" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M26 12C28 27 32 31 47 33C32 35 28 39 26 54C24 39 20 35 5 33C20 31 24 27 26 12Z"/><path d="M47 3C48 11 51 14 59 15C51 16 48 19 47 27C46 19 43 16 35 15C43 14 46 11 47 3Z"/><path d="M52 40C53 45 55 47 60 48C55 49 53 51 52 56C51 51 49 49 44 48C49 47 51 45 52 40Z"/></svg> <span class="hidden sm:inline">Katalog</span>
                 </button>
 
                 <!-- Chiroyli Til Almashtirish (Dropdown) -->
@@ -4375,7 +4375,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             
             chatContainer.innerHTML += `
                 <div class="flex items-end justify-end gap-2.5">
-                    <div class="bg-gradient-to-r from-cyan-600 to-blue-600 text-white p-3.5 rounded-2xl rounded-tr-none max-w-[85%] leading-relaxed shadow-sm">
+                    <div class="sf-ai-user-message bg-gradient-to-r from-cyan-600 to-blue-600 text-white p-3.5 rounded-2xl rounded-tr-none max-w-[85%] leading-relaxed shadow-sm">
                         ${escapeHtml(input.value)}
                     </div>
                 </div>
@@ -4426,7 +4426,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
 
                 chatContainer.innerHTML += `
                     <div class="flex items-start gap-2.5">
-                        <div class="w-7 h-7 bg-gradient-to-tr from-cyan-600 to-blue-600 text-white rounded-xl flex items-center justify-center shrink-0 font-bold text-xs shadow">AI</div>
+                        <div class="sf-ai-avatar w-7 h-7 bg-gradient-to-tr from-cyan-600 to-blue-600 text-white rounded-xl flex items-center justify-center shrink-0 font-bold text-xs shadow">AI</div>
                         <div class="bg-slate-100 dark:bg-slate-700/70 p-3.5 rounded-2xl rounded-tl-none text-slate-800 dark:text-slate-200 leading-relaxed max-w-[90%] shadow-sm">
                             ${replyHtml}
                         </div>
@@ -5264,7 +5264,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
 <nav id="shifoMobileNav" aria-label="Asosiy navigatsiya">
 <button id="shifoNavHome" class="active" onclick="window.location.replace('./free-home.html?lang='+encodeURIComponent((document.documentElement.lang||'uz').slice(0,2)))"><i class="fa-solid fa-house"></i><span data-shifo-t="home">Asosiy</span></button>
 <button onclick="shifoServices()"><i class="fa-solid fa-table-cells-large"></i><span data-shifo-t="services">Xizmatlar</span></button>
-<button onclick="openAiModal()"><i class="fa-solid fa-robot"></i><span data-shifo-t="ai">AI yordamchi</span></button>
+<button onclick="openAiModal()"><svg class="sf-ai-sparkles" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M26 12C28 27 32 31 47 33C32 35 28 39 26 54C24 39 20 35 5 33C20 31 24 27 26 12Z"/><path d="M47 3C48 11 51 14 59 15C51 16 48 19 47 27C46 19 43 16 35 15C43 14 46 11 47 3Z"/><path d="M52 40C53 45 55 47 60 48C55 49 53 51 52 56C51 51 49 49 44 48C49 47 51 45 52 40Z"/></svg><span data-shifo-t="ai">AI yordamchi</span></button>
 <button onclick="shifoOpenPanel('steps')"><i class="fa-solid fa-shoe-prints"></i><span data-shifo-t="steps">Shagometr</span></button>
 <button onclick="shifoOpenPanel('profile')"><i class="fa-solid fa-user"></i><span data-shifo-t="profile">Profilim</span></button>
 </nav>
@@ -5799,5 +5799,5 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 const prev=window.onload;window.onload=async function(e){try{if(prev)await prev.call(this,e)}finally{if(tabs.includes(tab)&&q){const el=document.getElementById('searchInput');if(el){el.value=q.slice(0,200);filterData()}}}};
 })();
 </script>
-<script src="./assets/shifo-unified-v32.js?v=38"></script></body>
+<script src="./assets/shifo-unified-v32.js?v=39"></script></body>
 </html>
