@@ -113,6 +113,16 @@
             background: linear-gradient(135deg, #061e36 0%, #0c3559 40%, #0d4a5c 75%, #064e3b 100%);
         }
     </style>
+
+    <!-- ShifoTop mobile image sizing: preserve proportions without stretching -->
+    <style>
+      img { max-width: 100%; }
+      #modalMainImage, #adminModalMainImg { object-fit: contain !important; background: transparent; }
+      @media (max-width: 640px) {
+        #modalMainImage { width: 5.5rem; height: 5.5rem; }
+        #adminModalMainImg { width: 5rem; height: 5rem; }
+      }
+    </style>
 </head>
 <body class="premium-bg-atmosphere text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 antialiased" onclick="closeAllDropdowns(event)">
 
@@ -478,7 +488,7 @@
 
                 <!-- SOS Tez yordam Tugmasi -->
                 <button onclick="openSosModal()" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition cursor-pointer animate-pulse">
-                    <i class="fa-solid fa-phone-volume"></i> <span class="hidden sm:inline">SOS</span>
+                    <i class="fa-solid fa-phone-volume" aria-hidden="true"></i> <span>SOS</span>
                 </button>
 
                 <!-- Chiroyli Til Almashtirish (Dropdown) -->
