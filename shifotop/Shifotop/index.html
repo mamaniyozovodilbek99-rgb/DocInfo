@@ -3337,8 +3337,20 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Telegram / Instagram</label>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Telegram</label>
                     <input type="text" id="newItemTelegram" placeholder="username" class="w-full bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1.5" for="newItemInstagram">Instagram</label>
+                    <input type="text" id="newItemInstagram" placeholder="Instagram" class="w-full bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1.5" for="newItemFacility">Ish joyi</label>
+                    <input type="text" id="newItemFacility" placeholder="Ish joyi" class="w-full bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1.5" for="newItemHistory">Avvalgi ish joylari</label>
+                    <input type="text" id="newItemHistory" placeholder="Avvalgi ish joylari" class="w-full bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 dark:text-white">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5" id="lblFormAddress">Aniq manzil va mo'ljal</label>
@@ -3690,8 +3702,8 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
     </div>
 
     <!-- JavaScript Mantiq -->
-    <link rel="stylesheet" href="./assets/shifo-directory.css">
-    <script src="./assets/shifo-directory.js"></script>
+    <link rel="stylesheet" href="./assets/shifo-directory.css?v=42">
+    <script src="./assets/shifo-directory.js?v=42"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         const SUPABASE_URL = 'https://sdsdevmrkoczdjdxutwx.supabase.co';
@@ -3908,27 +3920,8 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
                     reviews: []
                 }
             ],
-            pharmacies: [
-                {
-                    id: 201,
-                    name: { uz: "OxyMed Markaziy Dorixona", ru: "ОксиМед Центральная Аптека", en: "OxyMed Central Pharmacy" },
-                    specialty: { uz: "Dori vositalari & Yetkazib berish", ru: "Лекарства и доставка", en: "Medicines & Delivery" },
-                    region: "Toshkent sh.",
-                    district: "Mirobod",
-                    exp: { uz: "24/7 ochiq", ru: "Круглосуточно 24/7", en: "Open 24/7" },
-                    phone: "+998 71 200 03 03",
-                    address: { uz: "Oybek ko'chasi, 28", ru: "ул. Ойбека, 28", en: "Oybek st, 28" },
-                    mapUrl: "https://maps.google.com/?q=OxyMed+Tashkent",
-                    telegram: "oxymed_uz",
-                    instagram: "oxymed.uz",
-                    rating: 4.8,
-                    bio: { uz: "10 000 dan ortiq sertifikatlangan dori-darmonlar va ekspress yetkazib berish.", ru: "Более 10 000 сертифицированных лекарств и экспресс-доставка.", en: "Over 10,000 certified medicines and express delivery." },
-                    images: [
-                        "https://images.unsplash.com/photo-1586015555751-63c25aa42d45?w=700"
-                    ],
-                    reviews: []
-                }
-            ],
+            pharmacies: [...ShifoDirectory.pharmacies],
+            labs: ShifoDirectory.labs,
             medical_store: [
                 {
                     id: 301,
@@ -3978,7 +3971,14 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
         let currentBookingTarget = null;
 
         const shifoText = value => typeof value === 'string' ? value : '';
-        const isProvider = tab => tab === 'doctors' || tab === 'clinics';
+        const isProvider = tab => ['doctors','clinics','pharmacies','labs'].includes(tab);
+        function shifoMedia(row){
+            return {
+                images: [row.photo_url,row.image_url,...(Array.isArray(row.images)?row.images:[])].filter(Boolean),
+                instagram: shifoText(row.instagram), telegram: shifoText(row.telegram),
+                facility: shifoText(row.clinic_name || row.facility), history: shifoText(row.work_history)
+            };
+        }
         function shifoMapDoctor(row) {
             const name = shifoText(row.full_name || row.name);
             if (!name) return null;
@@ -3987,7 +3987,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
                 region: shifoText(row.region), district: shifoText(row.district),
                 exp: row.experience_years != null ? String(row.experience_years) + ' yil' : '',
                 phone: shifoText(row.phone), address: shifoText(row.address),
-                rating: Number(row.rating) || 0, images: row.photo_url || row.image_url ? [row.photo_url || row.image_url] : [],
+                ...shifoMedia(row),
                 bio: shifoText(row.bio || row.description), insurance: [], reviews: [], source: 'supabase'
             };
         }
@@ -3998,7 +3998,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
                 id: String(row.id), name, specialty: shifoText(row.specialty || row.category || 'Klinika'),
                 region: shifoText(row.region), district: shifoText(row.district),
                 phone: shifoText(row.phone), address: shifoText(row.address),
-                rating: Number(row.rating) || 0, images: row.image_url ? [row.image_url] : [],
+                ...shifoMedia(row),
                 bio: shifoText(row.description), insurance: [], reviews: [], source: 'supabase'
             };
         }
@@ -4618,7 +4618,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             const spec = document.getElementById('newItemSpecialty').value;
             const region = document.getElementById('newItemRegion').value;
             const district = document.getElementById('newItemDistrict').value;
-            const exp = document.getElementById('newItemExp').value || 'Tajribali';
+            const exp = document.getElementById('newItemExp').value.trim();
             const phone = document.getElementById('newItemPhone').value;
             const insurText = document.getElementById('newItemInsurance').value.trim();
             const telegram = document.getElementById('newItemTelegram').value || '';
@@ -4626,7 +4626,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             const bio = document.getElementById('newItemBio').value;
 
             const insuranceList = insurText ? insurText.split(',').map(s => s.trim()) : [];
-            const finalImages = uploadedImagesBase64.length > 0 
+            const finalImages = isProvider(cat) || uploadedImagesBase64.length > 0 
                 ? [...uploadedImagesBase64] 
                 : ["https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=700"];
 
@@ -4639,9 +4639,12 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
                 phone: phone,
                 insurance: insuranceList,
                 telegram: telegram,
+                instagram: document.getElementById('newItemInstagram').value.trim(),
+                facility: document.getElementById('newItemFacility').value.trim(),
+                history: document.getElementById('newItemHistory').value.trim(),
                 address: { uz: addr, ru: addr, en: addr },
                 mapUrl: `https://maps.google.com/?q=${encodeURIComponent(addr + ' ' + district + ' ' + region)}`,
-                rating: 5.0,
+                ...(isProvider(cat)?{}:{rating:5.0}),
                 bio: { uz: bio, ru: bio, en: bio },
                 images: finalImages,
                 reviews: []
@@ -4800,11 +4803,13 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             window.shifoDetailPending = true;
             await window.shifoPrepareDetailOpen?.();
             if (request !== shifoDetailRequest) return;
+            document.getElementById('detailModal').classList.toggle?.('sd-full',isProvider(categoryKey));
             if (isProvider(categoryKey)) {
                 window.shifoDetailPending = false;
                 document.getElementById('detailContentContainer').innerHTML=ShifoDirectory.card(item,categoryKey,true);
                 document.getElementById('detailModal').classList.remove('hidden');
                 window.shifoDetailOpened?.(categoryKey,String(itemId),opener);
+                ShifoDirectory.mount(document.getElementById('detailContentContainer'),item,categoryKey);
                 return;
             }
             let reviewsTimeout;
@@ -5059,7 +5064,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             const cfg = tabConfigs[tab] || { icon: 'fa-user-doctor' };
 
             const stt = document.getElementById('sectionTitleText');
-            if(stt) stt.innerText = t(tab);
+            if(stt) stt.innerText = tab==='labs'?ShifoDirectory.word('labs'):t(tab);
             const sIcon = document.getElementById('sectionIcon');
             if(sIcon) sIcon.className = `fa-solid ${cfg.icon} text-cyan-600`;
 
