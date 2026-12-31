@@ -137,6 +137,7 @@ function list(q=''){
  if(query){
   const message=document.createElement('p');message.textContent=t('Qidiruv uchun katalog bo‘limini tanlang.|Выберите раздел для поиска.|Choose a catalog to search.');box.append(message);
   Object.entries(categories).forEach(([i,tab])=>action(t(names[i]),()=>catalog(tab,query)));
+  action(t(names[3]),()=>catalog(null,query,'laboratory'));
   return;
  }
  dlg.classList.add('sf-services');box.classList.add('sf-grid');const icons=['stethoscope','hospital','pills','flask-vial','kit-medical','plane','briefcase-medical','house-medical','hand-holding-heart','location-dot','clipboard-check','heart-pulse','shield-heart','person','headset','circle-info'];names.forEach((n,i)=>{const b=document.createElement('button');b.innerHTML='<i class="fa-solid fa-'+icons[i]+'"></i><span>'+t(n)+'</span>';b.onclick=()=>service(i);box.append(b)});

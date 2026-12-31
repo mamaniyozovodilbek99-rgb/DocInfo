@@ -3621,7 +3621,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
           <label><span data-doctor-label="specialty">Mutaxassislik</span><select id="shifoDoctorSpecialty" onchange="filterData()"><option value="">Barcha mutaxassisliklar</option></select></label>
           <label><span data-doctor-label="sort">Saralash</span><select id="shifoDoctorSort" onchange="filterData()"><option value="default">Standart tartib</option><option value="name">Ism bo‘yicha (A–Z)</option><option value="experience">Tajriba bo‘yicha</option></select></label>
         </div>
-        <div class="shifo-demo-note" id="shifoDoctorDemoNote">ℹ️ Sinov katalogi: shifokorlar haqidagi yozuvlar namunaviy. Ularning telefonlari, reytinglari va qabul vaqtlari tasdiqlanmagan. Hozircha haqiqiy bron yuborilmaydi.</div>
+        <div class="shifo-demo-note" id="sdContactNote">Qabul vaqtini telefon orqali aniqlang.</div>
         <!-- Kartalar Grid -->
         <div id="contentGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     </main>
@@ -3690,6 +3690,8 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
     </div>
 
     <!-- JavaScript Mantiq -->
+    <link rel="stylesheet" href="./assets/shifo-directory.css">
+    <script src="./assets/shifo-directory.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         const SUPABASE_URL = 'https://sdsdevmrkoczdjdxutwx.supabase.co';
@@ -3849,145 +3851,9 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
         };
 
         const sampleData = {
-            doctors: [
-                {
-                    id: 1,
-                    name: { uz: "Dr. Alisher Qodirov", ru: "Др. Алишер Кадыров", en: "Dr. Alisher Kadirov" },
-                    specialty: { uz: "Kardiolog-Aritmolog", ru: "Кардиолог-Аритмолог", en: "Cardiologist" },
-                    region: "Toshkent sh.",
-                    district: "Shayxontohur",
-                    exp: { uz: "15 yil", ru: "15 лет", en: "15 years" },
-                    phone: "+998 90 123 45 67",
-                    insurance: ["Apex Insurance", "Gross", "Alfa Life"],
-                    address: { uz: "Navoiy ko'chasi, 21-uy", ru: "ул. Навои, 21", en: "Navoi st, 21" },
-                    mapUrl: "https://maps.google.com/?q=Tashkent,Navoiy+street",
-                    telegram: "dralisher_kardiolog",
-                    instagram: "dr.alisher_cardio",
-                    rating: 4.9,
-                    bio: {
-                        uz: "Toshkent Tibbiyot Akademiyasi bitiruvchisi. Germaniya va Turkiyada malaka oshirgan oliy toifali kardiolog. Yurak-qon tomir kasalliklarini zamonaviy tashxislash bo'yicha mutaxassis.",
-                        ru: "Выпускник Ташкентской медицинской академии. Кардиолог высшей категории, стажировавшийся в Германии и Турции.",
-                        en: "Graduate of Tashkent Medical Academy. Senior Cardiologist trained in Germany and Turkey."
-                    },
-                    images: [
-                        "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=700",
-                        "https://images.unsplash.com/photo-1551601651-2a8555f1a136?w=700",
-                        "https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=700"
-                    ],
-                    reviews: [
-                        { author: "Azizbek R.", text: "Apex sug'urta orqali bepul qabulga kirdim, shifokor juda tajribali ekan.", rating: 5, date: "3 kun oldin" }
-                    ]
-                },
-                {
-                    id: 2,
-                    name: { uz: "Dr. Malika Umarova", ru: "Др. Малика Умарова", en: "Dr. Malika Umarova" },
-                    specialty: { uz: "Pediatr & Bolalar kardiologi", ru: "Педиатр и детский кардиолог", en: "Pediatric Cardiologist" },
-                    region: "Toshkent sh.",
-                    district: "Yunusobod",
-                    exp: { uz: "11 yil", ru: "11 лет", en: "11 years" },
-                    phone: "+998 93 456 78 90",
-                    insurance: ["Gross Insurance", "Euroasia Insurance"],
-                    address: { uz: "Amir Temur shox ko'chasi, 12", ru: "пр. Амира Темура, 12", en: "Amir Temur ave, 12" },
-                    mapUrl: "https://maps.google.com/?q=Tashkent,Amir+Temur",
-                    telegram: "dr_malika_cardio",
-                    instagram: "dr_malika_cardio",
-                    rating: 4.8,
-                    bio: {
-                        uz: "Bolalar salomatligi, EKG va ExoKG bo'yicha yetakchi mutaxassis. Xalqaro anjumanlar ma'ruzachisi.",
-                        ru: "Ведущий специалист по детской кардиологии, ЭКГ и ЭхоКГ.",
-                        en: "Leading expert in pediatric cardiology, ECG, and echocardiography."
-                    },
-                    images: [
-                        "https://images.unsplash.com/photo-1594824813627-8488e14674d8?w=700",
-                        "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=700"
-                    ],
-                    reviews: []
-                },
-                {
-                    id: 3,
-                    name: { uz: "Dr. Jasur Karimov", ru: "Др. Жасур Каримов", en: "Dr. Jasur Karimov" },
-                    specialty: { uz: "Nevropatolog-Vertebrolog", ru: "Невропатолог-Вертебролог", en: "Neurologist" },
-                    region: "Toshkent sh.",
-                    district: "Mirzo Ulug'bek",
-                    exp: { uz: "9 yil", ru: "9 лет", en: "9 years" },
-                    phone: "+998 97 765 43 21",
-                    address: { uz: "Mustaqillik shox ko'chasi, 88", ru: "пр. Мустакиллик, 88", en: "Mustaqillik ave, 88" },
-                    mapUrl: "https://maps.google.com/?q=Tashkent,Mustaqillik",
-                    telegram: "dr_jasur_neuro",
-                    instagram: "jasur_karimov_dr",
-                    rating: 4.7,
-                    bio: { uz: "Bosh og'riqlari, umurtqa pog'onasi churrasi va asab tizimi buzilishlarini kompleks davolash.", ru: "Комплексное лечение головных болей, грыж позвоночника и нарушений нервной системы.", en: "Treatment of spine disorders, migraines, and peripheral nervous system." },
-                    images: [
-                        "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=700",
-                        "https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=700"
-                    ],
-                    reviews: []
-                },
-                {
-                    id: 4,
-                    name: { uz: "Dr. Nodir Zokirov", ru: "Др. Нодир Закиров", en: "Dr. Nodir Zokirov" },
-                    specialty: { uz: "Travmatolog-Ortoped", ru: "Травматолог-Ортопед", en: "Orthopedic Surgeon" },
-                    region: "Samarqand",
-                    district: "Samarqand sh.",
-                    exp: { uz: "14 yil", ru: "14 лет", en: "14 years" },
-                    phone: "+998 91 333 22 11",
-                    address: { uz: "Registon ko'chasi, 15", ru: "ул. Регистан, 15", en: "Registan st, 15" },
-                    mapUrl: "https://maps.google.com/?q=Samarkand",
-                    telegram: "dr_nodir_sam",
-                    instagram: "dr_nodir_orto",
-                    rating: 4.9,
-                    bio: { uz: "Bo'g'imlarni artroskopik davolash va protezlash bo'yicha mutaxassis.", ru: "Специалист по артроскопии и эндопротезированию суставов.", en: "Specialist in joint arthroscopy and joint replacement." },
-                    images: [
-                        "https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=700",
-                        "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=700"
-                    ],
-                    reviews: []
-                }
-            ],
-            clinics: [
-                {
-                    id: 101,
-                    name: { uz: "Akfa Medline", ru: "Акфа Медлайн", en: "Akfa Medline" },
-                    specialty: { uz: "Ko'p tarmoqli tibbiyot markazi", ru: "Многопрофильный медицинский центр", en: "Multidisciplinary Medical Center" },
-                    region: "Toshkent sh.",
-                    district: "Olmazor",
-                    exp: { uz: "Statsionar 24/7", ru: "Стационар 24/7", en: "Inpatient 24/7" },
-                    phone: "+998 71 203 30 03",
-                    insurance: ["Apex Insurance", "Gross", "Alfa Life", "Euroasia Insurance"],
-                    address: { uz: "Kichik halqa yo'li, 5A", ru: "Малая кольцевая, 5А", en: "Little Ring Road, 5A" },
-                    mapUrl: "https://maps.google.com/?q=Akfa+Medline",
-                    telegram: "akfamedline_uz",
-                    instagram: "akfamedline",
-                    rating: 4.9,
-                    bio: { uz: "O'rta Osiyodagi eng yirik zamonaviy xususiy tibbiyot markazi va operatsiya bloklari.", ru: "Крупнейший частный медицинский центр в Центральной Азии с передовой хирургией.", en: "Largest modern private medical center with advanced surgery in Central Asia." },
-                    images: [
-                        "https://images.unsplash.com/photo-1587351021759-3e566b6af7cc?w=700",
-                        "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=700"
-                    ],
-                    reviews: []
-                },
-                {
-                    id: 102,
-                    name: { uz: "Shox Med Center", ru: "Шох Мед Центр", en: "Shox Med Center" },
-                    specialty: { uz: "Diagnostika va jarrohlik statsionari", ru: "Диагностика и хирургический стационар", en: "Diagnostic & Surgical Inpatient" },
-                    region: "Toshkent sh.",
-                    district: "Yakkasaroy",
-                    exp: { uz: "24/7 Statsionar", ru: "24/7 Стационар", en: "24/7 Inpatient" },
-                    phone: "+998 71 202 02 03",
-                    insurance: ["Apex Insurance", "Gross"],
-                    address: { uz: "Shota Rustaveli ko'chasi, 32", ru: "ул. Шота Руставели, 32", en: "Shota Rustaveli st, 32" },
-                    mapUrl: "https://maps.google.com/?q=Tashkent,Rustaveli",
-                    telegram: "shoxmed_uz",
-                    instagram: "shox.med",
-                    rating: 4.8,
-                    bio: { uz: "Aniq MRT, MSKT diagnostikasi va kam invaziv jarrohlik amaliyotlari.", ru: "Точная диагностика МРТ, МСКТ и малоинвазивная хирургия.", en: "Precise MRI, CT diagnostics and minimally invasive surgery." },
-                    images: [
-                        "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=700",
-                        "https://images.unsplash.com/photo-1587351021759-3e566b6af7cc?w=700"
-                    ],
-                    reviews: []
-                }
-            ],
+            doctors: [...ShifoDirectory.doctors],
+            clinics: [...ShifoDirectory.clinics],
+
             insurance: [
                 {
                     id: 501,
@@ -4111,21 +3977,8 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
         let pendingSubmissions = [];
         let currentBookingTarget = null;
 
-        // v0.14: read-only Supabase catalog adapter. No secret/service_role key.
-        const shifoDemoDoctors = sampleData.doctors.slice();
-        const shifoDemoClinics = sampleData.clinics.slice();
         const shifoText = value => typeof value === 'string' ? value : '';
-        function shifoCatalogNotice(message) {
-            let note = document.getElementById('shifoCatalogNotice');
-            if (!note) {
-                note = document.createElement('div');
-                note.id = 'shifoCatalogNotice';
-                note.setAttribute('role', 'status');
-                note.style.cssText = 'position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:1000;max-width:92vw;width:390px;padding:9px 14px;border-radius:15px;background:#0b3d79;color:white;font:600 12px/1.5 system-ui;text-align:center;box-shadow:0 8px 24px #092c5040;pointer-events:none';
-                (document.getElementById('shifoQuickMenu') || document.body).appendChild(note);
-            }
-            note.textContent = message;
-        }
+        const isProvider = tab => tab === 'doctors' || tab === 'clinics';
         function shifoMapDoctor(row) {
             const name = shifoText(row.full_name || row.name);
             if (!name) return null;
@@ -4150,19 +4003,15 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             };
         }
         async function shifoLoadCatalog() {
-            if (!supabaseClient) { shifoCatalogNotice('DEMO: Supabase ulanmagan. Ro‘yxat namunaviy.'); return; }
-            const result = await Promise.allSettled([
-                supabaseClient.from('doctors').select('*').limit(100),
-                supabaseClient.from('clinics').select('*').limit(100)
-            ]);
-            let live = 0;
-            for (const [i, type, map] of [[0, 'doctors', shifoMapDoctor], [1, 'clinics', shifoMapClinic]]) {
-                const response = result[i].status === 'fulfilled' ? result[i].value : {error:result[i].reason};
-                if (response.error) { console.warn('ShifoTop catalog read:', type, response.error.message || response.error); continue; }
-                const rows = (response.data || []).map(map).filter(Boolean);
-                if (rows.length) { sampleData[type] = rows; live += rows.length; }
-            }
-            shifoCatalogNotice(live ? `Supabase: ${live} ta katalog yozuvi yuklandi. Qolgan bo‘limlar demo bo‘lishi mumkin.` : 'DEMO REJIMI: shifokor va klinika ro‘yxati namunaviy, tasdiqlangan emas.');
+            if (!supabaseClient) return;
+            // Only augment the public directory with explicitly approved rows.
+            await Promise.allSettled([['doctors',shifoMapDoctor], ['clinics',shifoMapClinic]].map(async ([type,map])=>{
+                const {data,error}=await supabaseClient.from(type).select('*').eq('status','approved').limit(100);
+                if(error) { console.warn('Catalog read failed',type,error.code); return; }
+                for (const row of data || []) {
+                    if (row.status==='approved') ShifoDirectory.addApproved(sampleData[type],map(row));
+                }
+            }));
         }
 
         async function loadApprovedSubmissions() {
@@ -4170,7 +4019,11 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             const { data, error } = await supabaseClient.from('submissions').select('id,category,payload').eq('status', 'approved');
             if (error) { console.error('Approved listings load failed:', error.message); return; }
             (data || []).forEach(row => {
-                if (!sampleData[row.category]) sampleData[row.category] = [];
+                if (!Object.hasOwn(sampleData,row.category)) return;
+                if (isProvider(row.category)) {
+                    ShifoDirectory.addApproved(sampleData[row.category],{...row.payload,id:String(row.id)});
+                    return;
+                }
                 if (!sampleData[row.category].some(x => String(x.id) === String(row.id)))
                     sampleData[row.category].push({ ...row.payload, id: row.id, category: row.category, reviews: row.payload.reviews || [] });
             });
@@ -4180,6 +4033,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
         function shifoBootstrap() {
             if (shifoBooted) return;
             shifoBooted = true;
+            ShifoDirectory.bind();
             const splash = document.getElementById('appSplashScreen');
             if (splash) { splash.style.display = 'none'; splash.setAttribute('aria-hidden', 'true'); }
             populateRegionsDropdowns();
@@ -4187,6 +4041,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             renderGrid();
             // Catalogue refresh runs in the background; the interface is usable immediately.
             Promise.allSettled([loadApprovedSubmissions(), shifoLoadCatalog()]).then(() => {
+                shifoPopulateDoctorSpecialties();
                 if (document.getElementById('searchInput')) filterData();
             });
         }
@@ -4657,7 +4512,10 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             const { error } = await supabaseClient.from('submissions').update({ status: 'approved' }).eq('id', item.id);
             if (error) { alert('Tasdiqlash amalga oshmadi: ' + error.message); return; }
             if (!sampleData[item.category]) sampleData[item.category] = [];
-            sampleData[item.category].unshift(item);
+            if (isProvider(item.category)) {
+                ShifoDirectory.addApproved(sampleData[item.category],{...item,id:String(item.id)});
+                shifoPopulateDoctorSpecialties();
+            } else sampleData[item.category].unshift(item);
             await openAdminPanel();
             renderGrid();
             alert("Ariza tasdiqlandi va ShifoTop ilovasida e'lon qilindi!");
@@ -4798,6 +4656,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
         }
 
         function renderGrid() {
+            if (isProvider(currentTab)) return filterData();
             const container = document.getElementById('contentGrid');
             if(!container) return;
             const data = sampleData[currentTab] || [];
@@ -4843,7 +4702,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
                     </div>
 
                     <div class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-700/80 flex items-center justify-between gap-2">
-                        <a href="${currentTab === 'doctors' ? '#' : 'tel:'+safePhone(item.phone)}" onclick="if(currentTab==='doctors'){event.preventDefault();shifoDoctorDemoBooking();}" class="text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-cyan-600 flex items-center gap-1.5">
+                        <a href="tel:${safePhone(item.phone)}" class="text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-cyan-600 flex items-center gap-1.5">
                             <i class="fa-solid fa-phone text-slate-400 text-[11px]"></i> ${currentTab === 'doctors' ? 'Sinov ma’lumoti' : escapeHtml(item.phone)}
                         </a>
                         <button onclick="openBookingModalById('${currentTab}', '${item.id}')" class="px-3.5 py-2 bg-gradient-to-r from-cyan-600 to-blue-700 hover:opacity-95 text-white text-xs font-bold rounded-xl shadow-sm transition cursor-pointer">
@@ -4868,7 +4727,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
                 const dist = getLocalized(item.district).toLowerCase();
                 const insur = (item.insurance || []).join(' ').toLowerCase();
                 
-                const matchesQuery = name.includes(query) || spec.includes(query) || addr.includes(query) || dist.includes(query) || insur.includes(query);
+                const matchesQuery = isProvider(currentTab) ? ShifoDirectory.matches(item,query) : name.includes(query) || spec.includes(query) || addr.includes(query) || dist.includes(query) || insur.includes(query);
                 const matchesRegion = !region || item.region === region;
                 const matchesDistrict = !district || item.district === district;
 
@@ -4889,6 +4748,10 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             
             if (filtered.length === 0) {
                 container.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 font-semibold">${t('noResults')}</div>`;
+                return;
+            }
+            if (isProvider(currentTab)) {
+                container.innerHTML = filtered.map(item=>ShifoDirectory.card(item,currentTab)).join('');
                 return;
             }
             container.innerHTML = filtered.map(item => {
@@ -4937,6 +4800,13 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             window.shifoDetailPending = true;
             await window.shifoPrepareDetailOpen?.();
             if (request !== shifoDetailRequest) return;
+            if (isProvider(categoryKey)) {
+                window.shifoDetailPending = false;
+                document.getElementById('detailContentContainer').innerHTML=ShifoDirectory.card(item,categoryKey,true);
+                document.getElementById('detailModal').classList.remove('hidden');
+                window.shifoDetailOpened?.(categoryKey,String(itemId),opener);
+                return;
+            }
             let reviewsTimeout;
             try {
                 if (supabaseClient) {
@@ -5233,6 +5103,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
         }
         function openBookingModalById(category, id) {
             const item = (sampleData[category] || []).find(x => String(x.id) === String(id));
+            if (isProvider(category)) return openDetailModal(category,id);
             if (item) openBookingModal(getLocalizedText(item.name), item.id);
         }
 
@@ -5372,16 +5243,15 @@ if(supabaseClient){supabaseClient.auth.onAuthStateChange((event)=>{if(event==='S
 </script>
 <script id="shifoDoctorV9Logic">
 const shifoDoctorWords={
- uz:{specialty:'Mutaxassislik',all:'Barcha mutaxassisliklar',sort:'Saralash',default:'Standart tartib',name:'Ism bo‘yicha (A–Z)',experience:'Tajriba bo‘yicha',note:'ℹ️ Sinov katalogi: shifokorlar haqidagi yozuvlar namunaviy. Telefonlar, reytinglar va qabul vaqtlari tasdiqlanmagan. Hozircha haqiqiy bron yuborilmaydi.',demo:'Bu shifokor sinov ma’lumoti. Haqiqiy qabulga yozilish hali yoqilmagan.'},
- ru:{specialty:'Специальность',all:'Все специальности',sort:'Сортировка',default:'По умолчанию',name:'По имени (А–Я)',experience:'По стажу',note:'ℹ️ Демоданные: сведения о врачах, телефоны, рейтинги и время приема не подтверждены. Реальная запись пока отключена.',demo:'Это демонстрационный врач. Реальная запись пока недоступна.'},
- en:{specialty:'Specialty',all:'All specialties',sort:'Sort',default:'Default order',name:'Name (A–Z)',experience:'Experience',note:'ℹ️ Demo directory: doctor records, phone numbers, ratings and appointments are unverified. Real bookings are disabled.',demo:'This is a sample doctor. Real appointment booking is not yet available.'}
+ uz:{specialty:'Mutaxassislik',all:'Barcha mutaxassisliklar',sort:'Saralash',default:'Standart tartib',name:'Ism bo‘yicha (A–Z)',experience:'Tajriba bo‘yicha'},
+ ru:{specialty:'Специальность',all:'Все специальности',sort:'Сортировка',default:'По умолчанию',name:'По имени (А–Я)',experience:'По стажу'},
+ en:{specialty:'Specialty',all:'All specialties',sort:'Sort',default:'Default order',name:'Name (A–Z)',experience:'Experience'}
 };
-function shifoDoctorDemoBooking(){alert((shifoDoctorWords[typeof currentLang==='string'?currentLang:'uz']||shifoDoctorWords.uz).demo)}
 function shifoPopulateDoctorSpecialties(){
  const sel=document.getElementById('shifoDoctorSpecialty');if(!sel)return;
  const old=sel.value;
  const items=(typeof sampleData!=='undefined'&&sampleData.doctors)||[];
- const values=[...new Set([...shifoAllSpecialties, ...items.map(x=>getLocalizedText(x.specialty)).filter(Boolean)])].sort((a,b)=>a.localeCompare(b));
+ const values=[...new Set(items.map(x=>getLocalizedText(x.specialty)).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
  sel.replaceChildren();sel.add(new Option('', ''));
  values.forEach(v=>sel.add(new Option(v,v)));
  sel.value=values.includes(old)?old:'';
@@ -5392,20 +5262,17 @@ function shifoTranslateDoctorControls(){
  const labels=document.querySelectorAll('[data-doctor-label]');labels.forEach(el=>el.textContent=tr[el.dataset.doctorLabel]);
  const sel=document.getElementById('shifoDoctorSpecialty');if(sel&&sel.options.length)sel.options[0].textContent=tr.all;
  const sort=document.getElementById('shifoDoctorSort');if(sort){['default','name','experience'].forEach((k,i)=>sort.options[i].textContent=tr[k]);}
- const note=document.getElementById('shifoDoctorDemoNote');if(note)note.textContent=tr.note;
+ const note=document.getElementById('sdContactNote');if(note)note.textContent=ShifoDirectory.word('check');
 }
 const shifoOldGo=shifoGo;
 shifoGo=function(tab){shifoOldGo(tab);document.body.classList.toggle('shifo-doctor-category',tab==='doctors');if(tab==='doctors'){shifoPopulateDoctorSpecialties();filterData();}};
 const shifoOldHome=shifoHome;
 shifoHome=function(){shifoOldHome();document.body.classList.remove('shifo-doctor-category')};
-const shifoOldBooking=openBookingModalById;
-openBookingModalById=function(category,id){if(category==='doctors'&&!sampleData.doctors.some(x=>String(x.id)===String(id)&&x.source==='supabase'))return shifoDoctorDemoBooking();return shifoOldBooking(category,id)};
 const shifoOldLanguage=changeLanguage;
 changeLanguage=function(lang){shifoOldLanguage(lang);if(typeof currentTab!=='undefined'&&currentTab==='doctors'){shifoPopulateDoctorSpecialties();filterData();}else shifoTranslateDoctorControls();};
 </script>
 <script id="shifoV10Logic">
 // Expanded specialty taxonomy: selection is NOT a claim that doctors are present in the demo database.
-const shifoAllSpecialties = `Akusher-ginekolog|Allergolog|Androlog|Anesteziolog-reanimatolog|Angiojarroh|Audiolog|Bolalar allergologi|Bolalar endokrinologi|Bolalar gastroenterologi|Bolalar ginekologi|Bolalar jarrohi|Bolalar kardiologi|Bolalar nefrologi|Bolalar nevrologi|Bolalar oftalmologi|Bolalar onkologi|Bolalar ortopedi|Bolalar psixiatri|Bolalar pulmonologi|Bolalar urologi|Dermatolog|Dermatovenerolog|Diabetolog|Dietolog|Endokrinolog|Endoskopist|Epidemiolog|Fizioterapevt|Flebolog|Foniatr|Ftiziatr|Gastroenterolog|Gematolog|Gepatolog|Geriatr|Ginekolog|Ginekolog-endokrinolog|Genetik|Immunolog|Infeksionist|Interventsion kardiolog|Jarroh|Kardiolog|Kardiolog-aritmolog|Kardiojarroh|Koloproktolog|Kosmetolog-dermatolog|Laboratoriya shifokori|Logoped|LOR (otorinolaringolog)|Mammolog|Manual terapevt|Narkolog|Nefrolog|Neonatolog|Nevrolog|Nevropatolog|Neyroxirurg|Nutritsiolog|Oftalmolog|Onkolog|Onkogematolog|Ortoped|Osteopat|Otonevrolog|Palliativ tibbiyot mutaxassisi|Parazitolog|Pediatr|Perinatolog|Plastik jarroh|Podolog|Proktolog|Psixiatr|Psixoterapevt|Pulmonolog|Radiolog|Radioterapevt|Reabilitolog|Reproduktolog|Revmatolog|Sport shifokori|Stomatolog|Stomatolog-implantolog|Stomatolog-ortodont|Stomatolog-ortoped|Stomatolog-parodontolog|Stomatolog-terapevt|Stomatolog-jarroh|Surdolog|Terapevt|Torakal jarroh|Toksikolog|Travmatolog|Travmatolog-ortoped|Transfuziolog|Transplantolog|Urolog|Urolog-androlog|Ultratovush diagnostikasi (UTT)|Umumiy amaliyot shifokori|Vaskulyar jarroh|Vertebrolog|Virusolog|Xirurg-endokrinolog|Yuz-jag‘ jarrohi`.split('|');
 const shifoNavKinds=[
  {uz:'Shifoxona',ru:'Больница',en:'Hospital',q:'hospital'},
  {uz:'Apteka',ru:'Аптека',en:'Pharmacy',q:'pharmacy'},
@@ -5565,7 +5432,7 @@ function status(content){return `<div class="sf-status" role="status">${esc(cont
 function field(label,id,type='text',placeholder='',value=''){return `<div class="sf-field"><label for="${id}">${esc(label)}</label><input id="${id}" type="${type}" placeholder="${esc(placeholder)}" value="${esc(value)}" ${type==='number'?'min="1" step="1"':''}></div>`}
 function resultCard(title,desc,i,small=''){return `<article class="sf-result">${icon(i)}<div><h4>${esc(title)}</h4><p>${esc(desc)}</p>${small?`<span class="sf-meta">${esc(small)}</span>`:''}</div></article>`}
 const images={lab:'laboratory-premium.svg',jobs:'jobs-premium.webp',home:'home-premium.webp',care:'care-premium.webp',checkup:'checkup-premium.webp',body:'body-premium.webp',wellness:'healthy.webp',support:'support.webp',steps:'healthy.webp',notice:'support.webp',medbook:'doctor.webp',family:'care-premium.webp'};
-const state={key:null,labQuery:'',labType:0,jobType:0,jobText:'',homeType:0,homeArea:'',homeAddress:'',homeDate:'',homeTime:'',check:0,body:0,water:0,sleep:'',steps:0,stepInput:'',supportText:'',preview:'',message:''};
+const state={key:null,officeQuery:(new URLSearchParams(location.search).get('q')||'').slice(0,200),labQuery:'',labType:0,jobType:0,jobText:'',homeType:0,homeArea:'',homeAddress:'',homeDate:'',homeTime:'',check:0,body:0,water:0,sleep:'',steps:0,stepInput:'',supportText:'',preview:'',message:''};
 const shell=document.createElement('div');shell.id='sfFeatureShell';shell.setAttribute('role','dialog');shell.setAttribute('aria-modal','true');shell.setAttribute('aria-label','ShifoTop');document.body.appendChild(shell);
 function open(key){if(!Object.prototype.hasOwnProperty.call(images,key))return;state.key=key;state.preview='';state.message='';render();shell.classList.add('sf-open');document.body.style.overflow='hidden';shell.scrollTop=0;let c=shell.querySelector('.sf-close');if(c)c.focus()}
 function close(reason='dismiss'){const visible=shell.classList.contains('sf-open');shell.classList.remove('sf-open');document.body.style.overflow='';state.key=null;if('speechSynthesis' in window)window.speechSynthesis.cancel();if(visible&&reason==='dismiss')window.shifoDismissService?.('feature')}
@@ -5576,7 +5443,11 @@ function render(){if(!state.key)return;const key=state.key;
  if(state.preview){const area=shell.querySelector('#sfPreviewArea');if(area)area.innerHTML=panel(`<h3>${esc(state.message||tr('saved'))}</h3><p style="white-space:pre-line">${esc(state.preview)}</p>${status(tr('statusReady'))}${btn(tr('copy'),'copy')}`)}
  if(state.message&&!state.preview){const m=shell.querySelector('#sfMessageArea');if(m)m.innerHTML=status(state.message)}
 }
-function renderLab(){const types=tr('labTypes');const q=state.labQuery.toLocaleLowerCase();const items=tr('labItems').filter(item=>(state.labType===0||item[1]===types[state.labType])&&item.join(' ').toLocaleLowerCase().includes(q));return panel(`<h3>${esc(tr('lab'))}</h3><p>${esc(tr('labInfo'))}</p><div class="sf-field"><input id="sfLabSearch" type="search" value="${esc(state.labQuery)}" placeholder="${esc(tr('labSearch'))}" aria-label="${esc(tr('search'))}"></div><div class="sf-chiprow">${types.map((v,i)=>`<button class="sf-tab" type="button" data-sf-act="lab-type" data-sf-val="${i}" aria-pressed="${i===state.labType}">${esc(v)}</button>`).join('')}</div><div class="sf-cards">${items.length?items.map(a=>resultCard(a[0],a[2],'flask',a[1])).join(''):status(tr('empty'))}</div><div class="sf-actions">${btn(tr('findLabs'),'map-lab')}${btn(tr('findClinics'),'catalog-clinics','sf-secondary')}</div>`)}
+function renderLab(){
+ const guide = '<details id="sdGuide"'+(state.guideOpen?' open':'')+'><summary>'+ShifoDirectory.word('guide')+'</summary>'+renderGuide()+'</details>';
+ return guide+ShifoDirectory.labPanel(state.officeQuery);
+}
+function renderGuide(){const types=tr('labTypes');const q=state.labQuery.toLocaleLowerCase();const items=tr('labItems').filter(item=>(state.labType===0||item[1]===types[state.labType])&&item.join(' ').toLocaleLowerCase().includes(q));return panel(`<h3>${esc(tr('lab'))}</h3><p>${esc(tr('labInfo'))}</p><div class="sf-field"><input id="sfLabSearch" type="search" value="${esc(state.labQuery)}" placeholder="${esc(tr('labSearch'))}" aria-label="${esc(tr('search'))}"></div><div class="sf-chiprow">${types.map((v,i)=>`<button class="sf-tab" type="button" data-sf-act="lab-type" data-sf-val="${i}" aria-pressed="${i===state.labType}">${esc(v)}</button>`).join('')}</div><div class="sf-cards">${items.length?items.map(a=>resultCard(a[0],a[2],'flask',a[1])).join(''):status(tr('empty'))}</div><div class="sf-actions">${btn(tr('findLabs'),'map-lab')}${btn(tr('findClinics'),'catalog-clinics','sf-secondary')}</div>`)}
 function renderJobs(){let types=tr('jobTypes');return panel(`<h3>${esc(tr('jobs'))}</h3><p>${esc(tr('jobDesc'))}</p>${note(tr('jobNoReal'))}<div class="sf-grid">${types.slice(1).map((x,i)=>tile(x,['user-doctor','user-nurse','flask','capsules','clipboard-user'][i],'job-type',i+1,state.jobType===i+1,tr('jobSample'))).join('')}</div>${state.jobType?status(types[state.jobType]):''}`)+panel(`<h3>${esc(tr('jobDraft'))}</h3><p>${esc(tr('jobDraftHint'))}</p><div class="sf-field"><textarea id="sfJobText" placeholder="${esc(tr('jobInput'))}">${esc(state.jobText)}</textarea></div><div class="sf-actions">${btn(tr('jobCreate'),'job-preview')}</div><div id="sfPreviewArea"></div><div id="sfMessageArea"></div>`)}
 function renderHome(){return panel(`<h3>${esc(tr('homeService'))}</h3><div class="sf-grid sf-grid-three">${tr('homeTypes').map((x,i)=>tile(x,['user-doctor','user-nurse','flask'][i],'home-type',i,state.homeType===i)).join('')}</div>`)+panel(`<h3>${esc(tr('homePreview'))}</h3>${field(tr('homeArea'),'sfHomeArea','text',tr('homeArea'),state.homeArea)}${field(tr('homeAddress'),'sfHomeAddress','text',tr('homeAddress'),state.homeAddress)}<div class="sf-split">${field(tr('homeDate'),'sfHomeDate','date','',state.homeDate)}${field(tr('homeTime'),'sfHomeTime','time','',state.homeTime)}</div>${note(tr('homeNoSend'))}<div class="sf-actions">${btn(tr('homePreview'),'home-preview')}${btn(tr('homeMap'),'map-clinic','sf-secondary')}</div><div id="sfPreviewArea"></div><div id="sfMessageArea"></div>`)}
 function renderCare(){let on=document.body.classList.contains('shifo-care-mode');return panel(`<h3>${esc(tr('careTitle'))}</h3><p>${esc(tr('careExplanation'))}</p><div class="sf-grid">${tile(on?tr('disable'):tr('enable'),on?'toggle-off':'universal-access','care-toggle','toggle',on)}${tile(tr('speak'),'volume-high','care-speak','speak')}</div><div class="sf-actions">${btn(tr('stopVoice'),'care-stop','sf-secondary')}</div>${status(on?tr('careOn'):tr('careOff'))}<div id="sfMessageArea"></div>`)}
@@ -5596,7 +5467,7 @@ async function copyText(){const value=state.preview;if(!value)return;try{if(navi
 shell.addEventListener('click',async function(e){if(e.target===shell){close();return}const b=e.target.closest('[data-sf-act]');if(!b)return;const action=b.dataset.sfAct;const value=b.dataset.sfVal;switch(action){
  case 'close':close();break;
  case 'lang':{const ls=['uz','ru','en'];let nl=ls[(ls.indexOf(lang())+1)%3];if(typeof changeLanguage==='function')changeLanguage(nl);translateLegacy();render();break}
- case 'lab-type':state.labType=Number(value);update();break;
+ case 'lab-type':state.guideOpen=true;state.labType=Number(value);update();break;
  case 'job-type':state.jobType=Number(value);update();break;
  case 'home-type':state.homeType=Number(value);update();break;
  case 'check-type':state.check=Number(value);update();break;
@@ -5617,7 +5488,12 @@ shell.addEventListener('click',async function(e){if(e.target===shell){close();re
  case 'auth-open':close('handoff');if(typeof window.shifoAuthOpen==='function')window.shifoAuthOpen();break;
  case 'noop':break;
  }});
-shell.addEventListener('input',function(e){if(e.target.id==='sfLabSearch'){const start=e.target.selectionStart;state.labQuery=e.target.value;const list=tr('labItems').filter(item=>(state.labType===0||item[1]===tr('labTypes')[state.labType])&&item.join(' ').toLocaleLowerCase().includes(state.labQuery.toLocaleLowerCase()));const content=shell.querySelector('.sf-cards');if(content)content.innerHTML=list.length?list.map(a=>resultCard(a[0],a[2],'flask',a[1])).join(''):status(tr('empty'));if(start!==null)e.target.setSelectionRange(start,start)}});
+shell.addEventListener('input',function(e){if(e.target.id==='sdLabQuery'){
+ state.officeQuery=e.target.value;
+ shell.querySelector('#sdLabs').innerHTML=ShifoDirectory.labList(state.officeQuery);
+ return;
+}
+if(e.target.id==='sfLabSearch'){const start=e.target.selectionStart;state.labQuery=e.target.value;const list=tr('labItems').filter(item=>(state.labType===0||item[1]===tr('labTypes')[state.labType])&&item.join(' ').toLocaleLowerCase().includes(state.labQuery.toLocaleLowerCase()));const content=shell.querySelector('.sf-cards');if(content)content.innerHTML=list.length?list.map(a=>resultCard(a[0],a[2],'flask',a[1])).join(''):status(tr('empty'));if(start!==null)e.target.setSelectionRange(start,start)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.key)close()});
 // Hand off new feature tiles to the working interactive views.
 window.shifoNewFeature=function(key){const a={laboratory:'lab',jobs:'jobs',home:'home',care:'care',checkup:'checkup',body:'body'};open(a[key]||key)};
