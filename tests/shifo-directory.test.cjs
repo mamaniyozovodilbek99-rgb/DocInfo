@@ -51,12 +51,16 @@ for (const type of ['doctors','clinics','labs','pharmacies']) {
       run('currentLang="'+lang+'"');
       const detail=data.card(record,type,true);
       assert.equal((detail.match(/type="radio"/g)||[]).length,5);
-      assert(detail.includes('yandex.uz/maps/')&&detail.includes('google.com/maps/')&&detail.includes(record.phone));
+      assert(detail.includes('yandex.uz/maps/')&&detail.includes(record.phone));
+      assert.doesNotMatch(detail,/Google Maps ↗|Yandex Maps ↗|google\.com\/maps|Rasmiy manba|Official source|Официальный источник/);
+      assert.match(detail,/class="sd-address-link"/);
+      assert((detail.match(/<img /g)||[]).length<=5);
       assert.doesNotMatch(detail,/unsplash|undefined|NaN/);
       const peers=data.related(record,type);
       assert(peers.length<=3 && peers.every(x=>x.id!==record.id));
       const html=data.card(record,type);
-      assert(html.includes('tel:'+record.phone) && html.includes(record.url) && html.includes(record.specialty[lang]));
+      assert(html.includes('tel:'+record.phone) && html.includes('yandex.uz/maps/') && html.includes(record.specialty[lang]));
+      assert.doesNotMatch(html,/Rasmiy manba|Official source|Официальный источник|Google Maps/);
       assert.doesNotMatch(html,/unsplash|rating|bookBtn|undefined|NaN/);
     }
   }
@@ -123,6 +127,6 @@ assert.match(data.card(data.clinics[0],'clinics',true),/data-sd-doctor/);
   assert.match(parts['.sd-score'].textContent,/2[.]0.*201/);
   assert.equal(parts['.sd-posts'].children.length,10);
   parts['.sd-more'].onclick();assert.equal(parts['.sd-posts'].children.length,20);
-  console.log('Review sign-in, error handling, validation, double submit, average, pagination, isolation and public read passed with simulated Supabase.');
+  console.log('Review sign-in, error handling, validation, double submit, average, pagination and isolation passed with simulated Supabase; live RLS not verified.');
   console.log('Directory, localized cards, contacts, clinic links, query/region/specialty filters, deduplication and escaping passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});
