@@ -22,7 +22,7 @@ const sandbox = {
     clients: { claim: async () => { claimed = true; } }
   },
   caches: {
-    open: async name => { assert.equal(name, 'shifotop-shell-v41'); return cache; },
+    open: async name => { assert.equal(name, 'shifotop-shell-v43'); return cache; },
     match: async url => files.get(url),
     keys: async () => ['shifotop-shell-v40', 'shifotop-shell-v41', 'other-application'],
     delete: async name => { deleted.push(name); return true; }
@@ -47,7 +47,7 @@ function fetchEvent(url, options = {}) {
   assert(installed.includes('./assets/shifo-unified-v32.css?v=41'));
   for (const asset of installed) assert(existsSync(path.join(app, asset.split('?')[0])), 'Missing precache asset: ' + asset);
   await lifecycle('activate');
-  assert.deepEqual(deleted, ['shifotop-shell-v40']);
+  assert.deepEqual(deleted, ['shifotop-shell-v40','shifotop-shell-v41']);
   assert.equal(claimed, true);
   for (const url of [origin + '/api/profile', origin + '/index.html?open=profile', 'https://database.example.test/private']) {
     assert.equal(fetchEvent(url), undefined, 'Private or unrelated response must not be cached');
