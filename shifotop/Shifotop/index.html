@@ -3587,26 +3587,18 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
     <!-- Asosiy Qism -->
     <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
         
-        <!-- Premium Hero Qidiruv Bloki -->
-        <div class="relative overflow-hidden premium-hero-bg rounded-3xl p-6 sm:p-10 text-white shadow-xl shadow-slate-900/15 border border-cyan-800/40">
-            <div class="absolute -right-12 -bottom-12 opacity-10 text-[230px] pointer-events-none text-cyan-200">
-                <i class="fa-solid fa-heart-pulse"></i>
+        <!-- Bir xil laboratoriya uslubidagi xizmat sarlavhasi: faqat xizmat nomi va X. -->
+        <section id="shifoCatalogHead" class="sf-catalog-head" aria-label="Bo‘lim sarlavhasi">
+            <img id="shifoCatalogIcon" class="sf-catalog-icon" src="./assets/doctor.webp" alt="" aria-hidden="true" loading="eager">
+            <div class="sf-catalog-title-wrap">
+                <h1 id="heroTitle">Shifokorlar</h1>
+                <p id="heroSubtitle">Mutaxassislik va hudud bo‘yicha shifokor qidiruvi</p>
             </div>
-            
-            <div class="relative z-10 max-w-2xl">
-                <div id="heroBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-400/10 border border-cyan-300/20 text-cyan-300 text-xs font-bold mb-3">
-                    <i class="fa-solid fa-shield-halved text-[11px]"></i> Tibbiy xizmatlar katalogi
-                </div>
-                <h1 id="heroTitle" class="text-2xl sm:text-4xl font-black mb-2 tracking-tight leading-snug">
-                    O'zbekistondagi eng yaxshi shifokor va xizmatlarni toping
-                </h1>
-                <p id="heroSubtitle" class="text-cyan-100/80 text-xs sm:text-sm font-medium mb-6">
-                    Barcha hududlar va tibbiy sug'urta xizmatlari bitta platformada.
-                </p>
-            </div>
-            
+            <button id="shifoCatalogClose" type="button" onclick="shifoHome()" aria-label="Yopish">×</button>
+        </section>
+        <div class="sf-catalog-search-wrap">
             <!-- Qidiruv va Avtomatik Tumanlar Chiqadigan Panel -->
-            <div class="bg-white/95 dark:bg-slate-800/95 backdrop-blur-md p-2.5 rounded-2xl shadow-xl flex flex-col sm:flex-row gap-2 relative z-10 border border-slate-100 dark:border-slate-700">
+            <div class="shifo-category-search bg-white/95 dark:bg-slate-800/95 backdrop-blur-md p-2.5 rounded-2xl shadow-xl flex flex-col sm:flex-row gap-2 relative z-10 border border-slate-100 dark:border-slate-700">
                 <div class="flex items-center px-4 flex-grow bg-slate-50 dark:bg-slate-700/50 rounded-xl py-3 sm:py-0">
                     <i class="fa-solid fa-search text-slate-400 mr-3 text-sm"></i>
                     <input type="text" id="searchInput" oninput="filterData()" placeholder="Qidirish (ism, sug'urta, tuman)..." class="w-full bg-transparent border-0 focus:outline-none text-slate-800 dark:text-slate-100 text-xs sm:text-sm placeholder-slate-400 font-medium">
@@ -3864,6 +3856,66 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             medical_store: { icon: 'fa-stethoscope' },
             abroad_treatment: { icon: 'fa-globe' }
         };
+
+        // The same compact blue banner style is shared by each actual catalogue.
+        // Keep search, filtering, verified cards, full profiles and map links below it.
+        const shifoCatalogHeaders = {
+          doctors: {
+            icon:'./assets/doctor.webp',
+            uz:['Shifokorlar','Mutaxassislik va hudud bo‘yicha shifokor qidiruvi'],
+            ru:['Врачи','Поиск врачей по специальности и региону'],
+            en:['Doctors','Find doctors by specialty and area']
+          },
+          clinics: {
+            icon:'./assets/hospital.webp',
+            uz:['Shifoxona va klinikalar','Shifoxonalar, klinikalar va ularning manzillari'],
+            ru:['Больницы и клиники','Поиск больниц, клиник и их адресов'],
+            en:['Hospitals and clinics','Find hospitals, clinics and addresses']
+          },
+          pharmacies: {
+            icon:'./assets/pharmacy.webp',
+            uz:['Dorixonalar','Dorixona manzillari va aloqa ma’lumotlari'],
+            ru:['Аптеки','Адреса аптек и контактные данные'],
+            en:['Pharmacies','Find pharmacy locations and contacts']
+          },
+          labs: {
+            icon:'./assets/laboratory-premium.svg',
+            uz:['Laboratoriya','Tahlil topshirish punktlari va manzillar'],
+            ru:['Лаборатория','Пункты сдачи анализов и адреса'],
+            en:['Laboratories','Find laboratory locations and collection points']
+          },
+          insurance: {
+            icon:'./assets/insurance.webp',
+            uz:['Tibbiy sug‘urta','Sug‘urta tashkilotlari va ularning xizmatlari'],
+            ru:['Медицинское страхование','Страховые организации и их услуги'],
+            en:['Medical insurance','Health insurance providers and services']
+          },
+          medical_store: {
+            icon:'./assets/medical.webp',
+            uz:['Tibbiy buyumlar','Tibbiy mahsulotlar va sotuvchilar katalogi'],
+            ru:['Медицинские товары','Каталог медицинских товаров и продавцов'],
+            en:['Medical supplies','Browse medical products and suppliers']
+          },
+          abroad_treatment: {
+            icon:'./assets/abroad.webp',
+            uz:['Xorijda davolanish','Xorijiy tibbiy xizmatlar va tashkilotlar'],
+            ru:['Лечение за рубежом','Зарубежные медицинские услуги и организации'],
+            en:['Treatment abroad','Medical services and providers abroad']
+          }
+        };
+        function shifoUpdateCatalogHeader(){
+          const entry=shifoCatalogHeaders[currentTab]||shifoCatalogHeaders.doctors;
+          const locale=['uz','ru','en'].includes(currentLang)?currentLang:'uz';
+          const [heading,subtitle]=entry[locale];
+          const title=document.getElementById('heroTitle');
+          const desc=document.getElementById('heroSubtitle');
+          const icon=document.getElementById('shifoCatalogIcon');
+          const close=document.getElementById('shifoCatalogClose');
+          if(title)title.textContent=heading;
+          if(desc)desc.textContent=subtitle;
+          if(icon)icon.src=entry.icon;
+          if(close)close.setAttribute('aria-label',locale==='ru'?'Закрыть':locale==='en'?'Close':'Yopish');
+        }
 
         const sampleData = {
             doctors: [...ShifoDirectory.doctors],
@@ -4171,9 +4223,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
         function updateLanguageUI() {
             const tr = i18n[currentLang];
             document.getElementById('lblAppSubtitle').innerText = tr.appSubtitle;
-            document.getElementById('heroBadge').innerHTML = `<i class="fa-solid fa-shield-halved text-[11px]"></i> ${tr.heroBadge}`;
-            document.getElementById('heroTitle').innerText = tr.heroTitle;
-            document.getElementById('heroSubtitle').innerText = tr.heroSubtitle;
+            shifoUpdateCatalogHeader();
             document.getElementById('searchInput').placeholder = tr.searchPlaceholder;
             document.getElementById('lblSectionsMenu').innerText = tr.sectionsMenu;
             document.getElementById('lblJoinCatalog').innerText = tr.joinCatalog;
@@ -5083,6 +5133,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             if(stt) stt.innerText = tab==='labs'?ShifoDirectory.word('labs'):t(tab);
             const sIcon = document.getElementById('sectionIcon');
             if(sIcon) sIcon.className = `fa-solid ${cfg.icon} text-cyan-600`;
+            shifoUpdateCatalogHeader();
 
             if(tab === 'doctors') { shifoPopulateDoctorSpecialties(); filterData(); }
             else renderGrid();
@@ -5744,6 +5795,46 @@ body:has(#sfFeatureShell.sf-open) #shifoQuickMenu{display:none!important}
 /* Never accidentally display original duplicate top bar in a subview. */
 body.shifo-category > header,
 body:has(#detailModal:not(.hidden)) > header{display:none!important}
+</style>
+<style id="shifo-unified-category-headers-v45">
+/* All catalogue screens match the compact blue Laboratoriya header. */
+body.shifo-category main{padding-top:14px!important}
+body.shifo-category main .sf-catalog-head{
+  display:flex!important;align-items:center;gap:11px;box-sizing:border-box;width:100%;
+  padding:13px 14px!important;min-height:88px;
+  border:1px solid #9ad9ff!important;border-radius:24px!important;
+  background:linear-gradient(105deg,#0953b2 0%,#0872ce 58%,#158de1 100%)!important;
+  box-shadow:0 9px 26px #0a66b62d!important;color:#fff!important;
+}
+body.shifo-category .sf-catalog-icon{flex:0 0 58px;width:58px;height:58px;object-fit:contain;background:#f5fbff;
+  padding:7px;border-radius:17px;box-shadow:0 3px 10px #043c7d2d;box-sizing:border-box}
+body.shifo-category .sf-catalog-title-wrap{flex:1;min-width:0}
+body.shifo-category #heroTitle{margin:0!important;color:#fff!important;
+  font-size:clamp(17px,4.7vw,22px)!important;line-height:1.2!important;
+  font-weight:800!important;letter-spacing:-.5px!important;text-shadow:none!important}
+body.shifo-category #heroSubtitle{display:block!important;margin:4px 0 0!important;
+  font-size:11px!important;line-height:1.35!important;font-weight:550!important;
+  color:#e9f5ff!important;opacity:1!important;text-shadow:none!important}
+body.shifo-category #shifoCatalogClose{display:grid!important;place-items:center!important;flex:0 0 44px!important;
+  min-width:44px!important;height:44px!important;border-radius:14px!important;
+  border:2px solid #ffffff54!important;box-shadow:0 0 0 3px #064f9c59!important;
+  background:#4ba7ed!important;color:#fff!important;font-size:26px!important;
+  line-height:1!important;font-weight:750!important;padding:0!important;cursor:pointer!important}
+body.shifo-category #shifoCatalogClose:focus-visible{outline:3px solid #f7c95b!important;outline-offset:4px}
+body.shifo-category .sf-catalog-search-wrap{
+  padding:12px 0 0!important;margin:0!important;border:0!important;background:transparent!important}
+body.shifo-category .shifo-category-search{margin:0!important;padding:9px!important;
+  background:#f4fbff!important;border:1px solid #c9e6f8!important;
+  border-radius:18px!important;box-shadow:0 5px 14px #0b64a01b!important}
+body.shifo-category #currentSectionTitle{display:none!important}
+body.shifo-category #resultCountBadge{margin-left:auto!important}
+html.dark body.shifo-category .shifo-category-search{background:#172d48!important;border-color:#375c81!important}
+@media(max-width:420px){
+ body.shifo-category main .sf-catalog-head{padding:12px 10px!important;gap:9px}
+ body.shifo-category .sf-catalog-icon{width:50px;height:50px;flex-basis:50px}
+ body.shifo-category #heroTitle{font-size:18px!important}
+ body.shifo-category #heroSubtitle{font-size:10px!important}
+}
 </style>
 </body>
 </html>
