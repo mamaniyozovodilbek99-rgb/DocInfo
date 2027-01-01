@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "reviewed_at": "2027-01-01",
+  "status": "source_candidates_only",
+  "notice": "Official websites establish public claims only. Registry/licence, clinical affiliation, image rights and profile publishing remain pending. No sample rows may be marked published automatically.",
+  "organizations": [
+    {
+      "source_key": "org-akfa",
+      "kind": "hospital",
+      "name": "AKFA Medline",
+      "official_url": "https://www.akfamedline.com/uz/about",
+      "official_phone": "+998712033003",
+      "registry_license_number": "00378",
+      "license_status": "requires_registry_check",
+      "status": "draft"
+    },
+    {
+      "source_key": "org-tic",
+      "kind": "clinic",
+      "name": "Tashkent International Clinic",
+      "official_url": "https://www.tashclinic.org/en/medical/doctors",
+      "official_phone": "+998781201144",
+      "license_status": "requires_registry_check",
+      "status": "draft"
+    },
+    {
+      "source_key": "org-swiss",
+      "kind": "laboratory",
+      "name": "Swiss Lab",
+      "official_url": "https://www.analizy.uz/",
+      "official_phone": "+998712076556",
+      "license_status": "requires_registry_check",
+      "status": "draft"
+    }
+  ],
+  "branches": [
+    {
+      "source_key": "branch-akfa",
+      "organization_source_key": "org-akfa",
+      "region": "Toshkent sh.",
+      "district": "Olmazor",
+      "street_address": "Kichik Halqa yo‘li ko‘chasi, 5A",
+      "full_address": "Toshkent shahri, Olmazor tumani, Kichik Halqa yo‘li ko‘chasi, 5A-uy, O‘zbekiston",
+      "public_phone": "+998712033003",
+      "source_url": "https://www.akfamedline.com/uz/about",
+      "status": "draft"
+    },
+    {
+      "source_key": "branch-tic",
+      "organization_source_key": "org-tic",
+      "region": "Toshkent sh.",
+      "district": "Mirobod",
+      "street_address": "Sarikul ko‘chasi, 38",
+      "full_address": "Toshkent shahri, Mirobod tumani, Sarikul ko‘chasi, 38-uy, O‘zbekiston",
+      "public_phone": "+998781201144",
+      "source_url": "https://www.tashclinic.org/en/medical/services/dermatology",
+      "status": "draft"
+    },
+    {
+      "source_key": "branch-swiss-ganga",
+      "organization_source_key": "org-swiss",
+      "region": "Toshkent sh.",
+      "district": "Olmazor",
+      "street_address": "Abdulla Qodiriy ko‘chasi, 1A/7",
+      "full_address": "Toshkent shahri, Olmazor tumani, Abdulla Qodiriy ko‘chasi, 1A/7, O‘zbekiston",
+      "public_phone": "+998712076556",
+      "source_url": "https://yandex.uz/maps/org/swiss_lab/235765160659/",
+      "status": "draft"
+    }
+  ],
+  "doctors": [
+    {
+      "source_key": "doc-akfa-kovalev-yuriy-anatolyevich",
+      "full_name": "Kovalev Yuriy Anatolyevich",
+      "primary_specialty": "Interventsion kardiolog",
+      "facility_source_key": "org-akfa",
+      "branch_source_key": "branch-akfa",
+      "public_source_url": "https://www.akfamedline.com/uz/doctors/details/eac59ee4-f5bd-4c50-970a-6ef67a087ddc",
+      "photo_url": null,
+      "photo_rights_confirmed": false,
+      "affiliation_status": "pending_partner_confirmation",
+      "status": "draft"
+    },
+    {
+      "source_key": "doc-tic-kamila-shadieva",
+      "full_name": "Kamila Shadieva",
+      "primary_specialty": "Dermatolog",
+      "facility_source_key": "org-tic",
+      "branch_source_key": "branch-tic",
+      "public_source_url": "https://www.tashclinic.org/en/medical/services/dermatology",
+      "photo_url": null,
+      "photo_rights_confirmed": false,
+      "affiliation_status": "pending_partner_confirmation",
+      "status": "draft"
+    }
+  ],
+  "source_review_notes": [
+    {
+      "subject_key": "org-akfa",
+      "fields": [
+        "address",
+        "phone",
+        "license_number_as_advertised"
+      ],
+      "source": "https://www.akfamedline.com/uz/about",
+      "limit": "Self-reported license number, not independent registry validation."
+    },
+    {
+      "subject_key": "doc-akfa-kovalev-yuriy-anatolyevich",
+      "fields": [
+        "name",
+        "specialty"
+      ],
+      "source": "https://www.akfamedline.com/uz/doctors/details/eac59ee4-f5bd-4c50-970a-6ef67a087ddc",
+      "limit": "No authorization to copy portrait is implied."
+    },
+    {
+      "subject_key": "doc-tic-kamila-shadieva",
+      "fields": [
+        "name",
+        "specialty",
+        "clinic"
+      ],
+      "source": "https://www.tashclinic.org/en/medical/services/dermatology",
+      "limit": "Current shift and photo permission require confirmation."
+    },
+    {
+      "subject_key": "branch-swiss-ganga",
+      "fields": [
+        "name",
+        "address",
+        "phone"
+      ],
+      "source": "https://yandex.uz/maps/org/swiss_lab/235765160659/",
+      "limit": "Map POI is secondary evidence; partner confirmation pending."
+    }
+  ]
+}
