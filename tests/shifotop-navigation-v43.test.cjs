@@ -36,6 +36,17 @@ test('Brand logo, language, mode and bell are exclusive to Asosiy, never visible
  assert.match(landing,/body:has\(dialog\[open\]\) main>\.top>header>\.row/);
  assert.match(landing,/body:has\(#sfFeatureShell\.sf-open\) main>\.top>header>\.row/);
 });
+test('V28 no longer creates an inner ShifoTop logo / UZ / moon / bell bar',()=>{
+ assert.doesNotMatch(catalogue,/inner\.id='shifoInnerHeader'/);
+ assert.doesNotMatch(catalogue,/function renderHeader\(\)/);
+ assert.doesNotMatch(catalogue,/function toolsBlock\(\)/);
+ assert.doesNotMatch(catalogue,/updateFeatureTools\(\)/);
+ assert.doesNotMatch(catalogue,/innerHTML=toolsBlock\(\)/);
+ assert.match(catalogue,/#shifoInnerHeader,#shifoV28FeatureTools,\.shifo-unified-tools\{display:none!important\}/);
+ assert.match(catalogue,/id="shifoQuickMenu"/);
+ assert.match(catalogue,/class="shifo-home-top"/);
+ assert.match(landing,/class=row><div class=logo/);
+});
 test('Review copy does not imply unverified database publication',()=>{
  assert.match(directory,/moderatsiyaga bog‘liq/);
  assert.match(directory,/serverdagi ruxsatga bog‘liq/);
