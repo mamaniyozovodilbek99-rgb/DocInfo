@@ -129,8 +129,8 @@
   function createDialog() {
     if (dialog) return;
     dialog = node('dialog');dialog.id = 'sfSosDialog';dialog.setAttribute('aria-labelledby', 'sfSosTitle');
-    const header = node('header', 'sf-sos-header');const back = button('sf-sos-back', 'back');back.prepend(icon('back'));back.addEventListener('click', () => close('close'));
-    const title = label('h1', '', 'title');title.id = 'sfSosTitle';header.append(back, title, node('span', 'sf-sos-badge', 'SOS'));
+    const header = node('header', 'sf-sos-header');const closeButton = node('button', 'sf-sos-close');closeButton.type='button';closeButton.textContent='×';closeButton.setAttribute('aria-label','Yopish');closeButton.addEventListener('click', () => close('close'));
+    const title = label('h1', '', 'title');title.id = 'sfSosTitle';header.append(closeButton, title, node('span', 'sf-sos-badge', 'SOS'));
     const body = node('div', 'sf-sos-body');
     const urgent = node('section', 'sf-sos-urgent');urgent.append(label('p', 'sf-sos-eyebrow', 'urgent'));
     const call = node('a', 'sf-sos-call');call.href = 'tel:103';call.append(icon('phone'), node('b', '', '103'), label('span', '', 'call'));
@@ -167,7 +167,7 @@
     returnFocus = document.activeElement;previousOverflow = document.body.style.overflow;opened = true;session++;incidentDirty = false;fill(currentFields, null);document.body.style.overflow = 'hidden';
     try { if (typeof dialog.showModal === 'function') dialog.showModal();else { dialog.setAttribute('open', '');dialog.setAttribute('role', 'dialog');dialog.setAttribute('aria-modal', 'true'); } }
     catch { finishClose('close');return false; }
-    dialog.querySelector('.sf-sos-back').focus({preventScroll:true});loadIncidentAddress();return true;
+    dialog.querySelector('.sf-sos-close').focus({preventScroll:true});loadIncidentAddress();return true;
   }
   function mountAddressEditor(container) {
     if (typeof container === 'string') container = document.querySelector(container);

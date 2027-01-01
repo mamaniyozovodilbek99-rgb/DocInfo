@@ -9,6 +9,14 @@ on:
       - "shifotop/Shifotop/assets/shifo-directory.*"
       - "tests/shifo-directory.test.cjs"
       - "tests/shifotop-navigation-v43.test.cjs"
+      - "shifotop/Shifotop/assets/shifo-unified-v32.js"
+      - "shifotop/Shifotop/assets/shifo-sos-v41.*"
+      - "shifotop/Shifotop/assets/shifo-news-v41.*"
+      - "shifotop/Shifotop/assets/shifo-steps-v41.*"
+      - "shifotop/Shifotop/assets/shifo-body-v41.*"
+      - "shifotop/Shifotop/assets/shifotop-features.js"
+      - "tests/shifo-sos-v41.test.cjs"
+      - "tests/shifo-news-v41.test.cjs"
       - ".github/workflows/shifotop-ui-v43.yml"
   workflow_dispatch:
 permissions:
@@ -26,3 +34,9 @@ jobs:
         run: node --test tests/shifotop-navigation-v43.test.cjs
       - name: PWA cache activation and offline behavior
         run: node tests/shifotop-sw-v41.test.cjs
+      - name: SOS, news, steps and 3D body regression
+        run: |
+          node tests/shifo-sos-v41.test.cjs
+          node tests/shifo-news-v41.test.cjs
+          node tests/shifo-steps-v41.test.cjs
+          node tests/shifo-body-v41.test.cjs

@@ -303,7 +303,7 @@
     const top = element('div', 'sf-body-top');
     const copy = element('div', 'sf-body-top-copy'); title = element('h2', '', tr('title')); title.id = 'sfBody-title'; title.tabIndex = -1;
     copy.append(title, element('p', '', tr('subtitle')));
-    top.append(control('back', 'back', function () { close('back-button'); }), copy, control('close', 'close', function () { close('close-button'); }));
+    top.append(copy, control('close', 'close', function () { close('close-button'); }));
     stage = element('div', 'sf-body-stage'); stage.dataset.state = 'loading';
     viewport = element('div', 'sf-body-viewport');
     stageStatus = element('p', 'sf-body-stage-status', tr('loading')); stageStatus.setAttribute('role', 'status');

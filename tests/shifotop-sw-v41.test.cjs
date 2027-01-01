@@ -22,9 +22,9 @@ const sandbox = {
     clients: { claim: async () => { claimed = true; } }
   },
   caches: {
-    open: async name => { assert.equal(name, 'shifotop-shell-v43'); return cache; },
+    open: async name => { assert.equal(name, 'shifotop-shell-v44'); return cache; },
     match: async url => files.get(url),
-    keys: async () => ['shifotop-shell-v40', 'shifotop-shell-v41', 'other-application'],
+    keys: async () => ['shifotop-shell-v40', 'shifotop-shell-v41', 'shifotop-shell-v43', 'other-application'],
     delete: async name => { deleted.push(name); return true; }
   },
   fetch: async () => { networkCalls++; throw new Error('offline'); }
@@ -43,11 +43,11 @@ function fetchEvent(url, options = {}) {
 (async () => {
   await lifecycle('install');
   assert.equal(skipped, true);
-  assert(installed.includes('./assets/shifo-steps-v41.js'));
-  assert(installed.includes('./assets/shifo-unified-v32.css?v=41'));
+  assert(installed.includes('./assets/shifo-steps-v41.js?v=44'));
+  assert(installed.includes('./assets/shifo-unified-v32.css?v=44'));
   for (const asset of installed) assert(existsSync(path.join(app, asset.split('?')[0])), 'Missing precache asset: ' + asset);
   await lifecycle('activate');
-  assert.deepEqual(deleted, ['shifotop-shell-v40','shifotop-shell-v41']);
+  assert.deepEqual(deleted, ['shifotop-shell-v40','shifotop-shell-v41','shifotop-shell-v43']);
   assert.equal(claimed, true);
   for (const url of [origin + '/api/profile', origin + '/index.html?open=profile', 'https://database.example.test/private']) {
     assert.equal(fetchEvent(url), undefined, 'Private or unrelated response must not be cached');
@@ -57,7 +57,7 @@ function fetchEvent(url, options = {}) {
   const home = await fetchEvent(scope + '?lang=uz', { mode: 'navigate' });
   assert.match(await home.text(), /offline home/);
   assert.equal(networkCalls, 1);
-  const cssURL = scope + 'assets/shifo-unified-v32.css?v=41';
+  const cssURL = scope + 'assets/shifo-unified-v32.css?v=44';
   files.set(cssURL, new Response('cached css'));
   assert.equal(await (await fetchEvent(cssURL)).text(), 'cached css');
   assert.equal(networkCalls, 1, 'Versioned cached asset must work offline');

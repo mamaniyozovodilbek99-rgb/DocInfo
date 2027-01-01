@@ -19,15 +19,30 @@ test('No stock substitutions: five images maximum and a truthful empty state',()
  assert.match(catalogue,/const finalImages=\[\.\.\.uploadedImagesBase64\];/);
  assert.match(css,/\.sd-photos-empty/);
 });
-test('Original duplicate tools stay on home, every known section gets the same back design',()=>{
+test('No visible Orqaga controls in any service; close X and home navigation remain',()=>{
+ const steps=read('assets/shifo-steps-v41.js');
+ const sos=read('assets/shifo-sos-v41.js');
+ const news=read('assets/shifo-news-v41.js');
+ const body=read('assets/shifo-body-v41.js');
+ const unified=read('assets/shifo-unified-v32.js');
  assert.match(catalogue,/body>header\{display:none!important\}/);
- assert.match(catalogue,/id="shifoCategoryBack"/);
- assert.match(catalogue,/data-shifo-t="back">Orqaga/);
- assert.match(catalogue,/#shifoCategoryBack button,#detailModal #sfDetailBack/);
- assert.match(features,/class="sf-close sf-return-control"/);
- for(const cls of ['sf-steps-back','sf-sos-back','sf-news-back','sf-body-back']){
-   assert(landing.includes(cls),cls);
- }
+ assert.doesNotMatch(catalogue,/id="shifoCategoryBack"/);
+ assert.doesNotMatch(catalogue,/id="sfDetailBack"/);
+ assert.match(catalogue,/id="sfDetailClose"/);
+ assert.match(catalogue,/id="shifoMobileNav"/);
+ assert.doesNotMatch(catalogue,/data-shifo-t="back">Orqaga/);
+ assert.match(unified,/getElementById\('sfDetailClose'\)/);
+ assert.doesNotMatch(unified,/getElementById\('sfDetailBack'\)/);
+ assert.match(features,/class="sf-close" data-sf-act="close"/);
+ assert.doesNotMatch(features,/class="sf-close sf-return-control"/);
+ assert.match(steps,/class="sf-steps-close" data-step-action="close"/);
+ assert.doesNotMatch(steps,/class="sf-steps-back"/);
+ assert.match(sos,/sf-sos-close/);
+ assert.doesNotMatch(sos,/sf-sos-back/);
+ assert.match(news,/sf-news-close/);
+ assert.doesNotMatch(news,/sf-news-back/);
+ assert.doesNotMatch(body,/top\.append\(control\('back'/);
+ assert.match(body,/top\.append\(copy, control\('close'/);
 });
 test('Brand logo, language, mode and bell are exclusive to Asosiy, never visible behind subviews',()=>{
  assert.match(catalogue,/body\.shifo-category \.shifo-home-top/);

@@ -12,7 +12,7 @@
 #sfSosDialog :is(button,a,input):focus-visible,.sf-sos-address-editor :is(button,a,input):focus-visible{outline:3px solid #19a9f5;outline-offset:3px}
 #sfSosDialog .sf-sos-header{display:flex;align-items:center;gap:10px;flex:none;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;background:var(--sf-sos-card);border-bottom:1px solid var(--sf-sos-line)}
 #sfSosDialog .sf-sos-header h1{flex:1;min-width:0;font-size:16px;font-weight:800;line-height:1.25}
-#sfSosDialog .sf-sos-back{display:flex;align-items:center;gap:4px;flex:none;min-height:44px;padding:8px 7px;border:0;border-radius:12px;background:#eaf2ff;color:var(--sf-sos-blue);font-size:12px;font-weight:700;cursor:pointer}
+#sfSosDialog .sf-sos-close{display:flex;align-items:center;gap:4px;flex:none;min-height:44px;min-width:44px;justify-content:center;padding:8px;border:0;border-radius:12px;background:#eaf2ff;color:var(--sf-sos-blue);font-size:24px;font-weight:700;cursor:pointer}
 #sfSosDialog .sf-sos-badge{padding:5px 8px;border-radius:9px;background:#ffebee;color:#ad1238;font-size:11px;font-weight:900;letter-spacing:.04em}
 #sfSosDialog .sf-sos-icon,.sf-sos-address-editor .sf-sos-icon{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;flex:none}
 #sfSosDialog .sf-sos-icon svg,.sf-sos-address-editor .sf-sos-icon svg{width:100%;height:100%;display:block}
@@ -53,7 +53,7 @@
 .sf-sos-address-editor .sf-sos-error{color:#b51a40}
 .sf-sos-address-editor input[aria-invalid=true]{border-color:#b51a40}
 body.dark #sfSosDialog,html.dark #sfSosDialog,body.dark .sf-sos-address-editor,html.dark .sf-sos-address-editor,[data-theme=dark] #sfSosDialog,[data-theme=dark] .sf-sos-address-editor{--sf-sos-bg:#0e1a2f;--sf-sos-card:#14253e;--sf-sos-ink:#edf5ff;--sf-sos-muted:#b4c5dc;--sf-sos-line:#344964;--sf-sos-blue:#76baff;color-scheme:dark}
-body.dark #sfSosDialog .sf-sos-back,html.dark #sfSosDialog .sf-sos-back,[data-theme=dark] #sfSosDialog .sf-sos-back{background:#203c62}
+body.dark #sfSosDialog .sf-sos-close,html.dark #sfSosDialog .sf-sos-close,[data-theme=dark] #sfSosDialog .sf-sos-close{background:#203c62}
 body.dark #sfSosDialog .sf-sos-urgent,html.dark #sfSosDialog .sf-sos-urgent,[data-theme=dark] #sfSosDialog .sf-sos-urgent{background:linear-gradient(145deg,#2e1a2d,#211e35);border-color:#683348}
 body.dark #sfSosDialog :is(.sf-sos-eyebrow,.sf-sos-call-note,.sf-sos-source),html.dark #sfSosDialog :is(.sf-sos-eyebrow,.sf-sos-call-note,.sf-sos-source),[data-theme=dark] #sfSosDialog :is(.sf-sos-eyebrow,.sf-sos-call-note,.sf-sos-source){color:#ffd2dc}
 body.dark #sfSosDialog .sf-sos-badge,html.dark #sfSosDialog .sf-sos-badge,[data-theme=dark] #sfSosDialog .sf-sos-badge{background:#5a2036;color:#ffdbe4}

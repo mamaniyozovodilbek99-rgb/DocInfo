@@ -190,7 +190,6 @@
   };
   function translateDetail(){
     const text=words[language()];
-    document.querySelector('#sfDetailBack span').textContent=text.back;
     document.getElementById('sfDetailClose').setAttribute('aria-label',text.close);
     detail.setAttribute('aria-label',text.detail);
   }
@@ -207,7 +206,7 @@
     else history.pushState(next,'',location.href);
     translateDetail();
     detail.firstElementChild.scrollTop=0;
-    document.getElementById('sfDetailBack').focus({preventScroll:true});
+    document.getElementById('sfDetailClose')?.focus({preventScroll:true});
   };
   window.shifoDetailClosed=reason=>{
     if(detailOpen){

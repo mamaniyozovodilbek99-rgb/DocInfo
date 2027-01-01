@@ -1,14 +1,14 @@
-const CACHE_NAME = 'shifotop-shell-v43';
+const CACHE_NAME = 'shifotop-shell-v44';
 const APP_SHELL = [
   './free-home.html', './manifest.json', './icon.svg',
-  './assets/shifo-unified-v32.css?v=41', './assets/shifo-unified-v32.js?v=41',
+  './assets/shifo-unified-v32.css?v=44', './assets/shifo-unified-v32.js?v=44',
   './assets/shifo-app-v41.js', './assets/clinic-ad-v41.webp',
-  './assets/shifo-news-v41.css', './assets/shifo-news-v41.js',
-  './assets/shifo-steps-v41.css', './assets/shifo-steps-v41.js',
-  './assets/shifo-body-v41.css', './assets/shifo-body-v41.js',
+  './assets/shifo-news-v41.css?v=44', './assets/shifo-news-v41.js?v=44',
+  './assets/shifo-steps-v41.css?v=44', './assets/shifo-steps-v41.js?v=44',
+  './assets/shifo-body-v41.css?v=44', './assets/shifo-body-v41.js?v=44',
   './assets/vendor/three-0.170.0.module.min.mjs',
   './assets/shifo-local-v41.css', './assets/shifo-local-v41.js',
-  './assets/shifo-sos-v41.css', './assets/shifo-sos-v41.js', './assets/about.webp'
+  './assets/shifo-sos-v41.css?v=44', './assets/shifo-sos-v41.js?v=44', './assets/about.webp'
 ];
 const scope = new URL(self.registration.scope);
 const shellURLs = new Set(APP_SHELL.map(path => new URL(path, scope).href));
