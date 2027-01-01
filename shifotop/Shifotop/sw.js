@@ -1,6 +1,7 @@
-const CACHE_NAME = 'shifotop-shell-v44';
+const CACHE_NAME = 'shifotop-shell-v45';
 const APP_SHELL = [
   './free-home.html', './manifest.json', './icon.svg',
+  './assets/shifo-all-section-headers-v45.css?v=45',
   './assets/shifo-unified-v32.css?v=44', './assets/shifo-unified-v32.js?v=44',
   './assets/shifo-app-v41.js', './assets/clinic-ad-v41.webp',
   './assets/shifo-news-v41.css?v=44', './assets/shifo-news-v41.js?v=44',
