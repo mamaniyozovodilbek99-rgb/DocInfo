@@ -9,6 +9,9 @@ on:
       - "shifotop/Shifotop/assets/shifo-directory.*"
       - "tests/shifo-directory.test.cjs"
       - "tests/shifotop-navigation-v43.test.cjs"
+      - "tests/shifo-headers-v45.test.cjs"
+      - "shifotop/Shifotop/assets/shifo-all-section-headers-v45.css"
+      - "shifotop/Shifotop/assets/shifotop-features.js"
       - "shifotop/Shifotop/assets/shifo-unified-v32.js"
       - "shifotop/Shifotop/assets/shifo-sos-v41.*"
       - "shifotop/Shifotop/assets/shifo-news-v41.*"
@@ -34,6 +37,8 @@ jobs:
         run: node --test tests/shifotop-navigation-v43.test.cjs
       - name: PWA cache activation and offline behavior
         run: node tests/shifotop-sw-v41.test.cjs
+      - name: Consistent laboratory-style category headings
+        run: node --test tests/shifo-headers-v45.test.cjs
       - name: SOS, news, steps and 3D body regression
         run: |
           node tests/shifo-sos-v41.test.cjs
