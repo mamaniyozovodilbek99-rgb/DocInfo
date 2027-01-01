@@ -1,4 +1,4 @@
-/* ShifoBody v41 — original procedural mannequin, rendered with local Three.js.
+/* ShifoBody v46 anatomical-muscle skin — original procedural model using local Three.js.
  * Three.js 0.170.0 is loaded only on open. No scan, diagnosis, or body data upload.
  * Host integration: window.ShifoBody.open({onClose}); close(reason).
  * Cancel shifo-body:navigate to handle its {region, specialty, query, href} locally.
@@ -9,12 +9,12 @@
   const scriptURL = document.currentScript && document.currentScript.src || new URL('assets/shifo-body-v41.js', document.baseURI).href;
   const vendorURL = new URL('./vendor/three-0.170.0.module.min.mjs', scriptURL).href;
   const labels = {
-    title: ['3D tana', 'Тело в 3D', '3D body'],
-    subtitle: ['ShifoBody · interaktiv model', 'ShifoBody · интерактивная модель', 'ShifoBody · interactive model'],
+    title: ['3D mushaklar anatomiyasi', 'Анатомия мышц 3D', '3D muscle anatomy'],
+    subtitle: ['ShifoBody · mushak va paylar modeli', 'ShifoBody · модель мышц и сухожилий', 'ShifoBody · muscles and tendons'],
     close: ['Yopish', 'Закрыть', 'Close'], back: ['Orqaga', 'Назад', 'Back'],
     loading: ['3D model tayyorlanmoqda…', 'Подготовка 3D-модели…', 'Preparing the 3D model…'],
     fallback: ['3D model bu qurilmada ochilmadi. Quyidagi ro‘yxatdan tana qismini tanlang.', '3D-модель недоступна на этом устройстве. Выберите область в списке ниже.', 'The 3D model could not open on this device. Choose an area from the list below.'],
-    gesture: ['Aylantirish uchun suring · ikki barmoq bilan kattalashtiring', 'Проведите для поворота · масштабируйте двумя пальцами', 'Drag to rotate · pinch to zoom'],
+    gesture: ['3D mushaklarni aylantirish uchun suring · kattalashtirish uchun ikki barmoq', 'Проведите для поворота мышц · разведите пальцы для увеличения', 'Drag to rotate muscles · pinch to zoom'],
     canvas: ['Aylantiriladigan 3D tana modeli. Strelkalar bilan aylantiring, + yoki − bilan o‘lchamni o‘zgartiring. Tana qismlari quyida ham berilgan.', 'Вращаемая 3D-модель тела. Стрелки поворачивают, + и − меняют масштаб. Области также доступны в списке ниже.', 'Rotatable 3D body model. Arrow keys rotate; + and − zoom. Body areas are also available in the list below.'],
     left: ['Chapga aylantirish', 'Повернуть влево', 'Rotate left'], right: ['O‘ngga aylantirish', 'Повернуть вправо', 'Rotate right'],
     zoomIn: ['Kattalashtirish', 'Увеличить', 'Zoom in'], zoomOut: ['Kichraytirish', 'Уменьшить', 'Zoom out'],
@@ -23,7 +23,11 @@
     intro: ['Modelga yoki quyidagi nomlardan biriga bosing.', 'Нажмите на модель или название области ниже.', 'Tap the model or choose an area below.'],
     selected: ['Tanlangan soha', 'Выбранная область', 'Selected area'],
     specialists: ['Mutaxassislar katalogi', 'Каталог специалистов', 'Specialist directory'],
-    scope: ['Soddalashtirilgan 3D ko‘rsatma. Tashxis bermaydi; tanlangan soha kasallikni yoki kerakli mutaxassisni aniqlamaydi.', 'Упрощённая 3D-схема. Она не ставит диагноз; выбранная область не определяет заболевание или нужного специалиста.', 'A simplified 3D guide. It does not diagnose; selecting an area does not determine a condition or the specialist you need.'],
+    scope: ['Mushak va paylarning soddalashtirilgan 3D tasviri. Bu klinik anatomik atlas yoki tashxis emas; soha tanlovi mutaxassisni aniq belgilamaydi.', 'Упрощённая 3D-визуализация мышц и сухожилий. Это не клинический атлас и не диагноз.', 'Simplified 3D muscles and tendons. Not a clinical anatomy atlas or diagnosis; selecting an area does not establish the right specialist.'],
+    front: ['Old tomoni', 'Спереди', 'Front view'],
+    rear: ['Orqa tomoni', 'Сзади', 'Back view'],
+    muscleLegend: ['Mushaklar', 'Мышцы', 'Muscles'],
+    tendonLegend: ['Paylar', 'Сухожилия', 'Tendons'],
     general: ['Terapevt', 'Терапевт', 'General practitioner'],
     neurology: ['Nevrolog', 'Невролог', 'Neurologist'],
     cardiology: ['Kardiolog', 'Кардиолог', 'Cardiologist'],
@@ -74,8 +78,8 @@
   function buildMannequin(T) {
     const group = new T.Group(), pickMeshes = [], geometries = new Set(), materials = new Set(), regionMaterials = {};
     const sphere = new T.SphereGeometry(1, 24, 16); geometries.add(sphere);
-    regions.forEach(function (part) { const material = new T.MeshStandardMaterial({ color: 0xdce7ed, roughness: 0.47, metalness: 0.1 }); materials.add(material); regionMaterials[part.id] = material; });
-    const faceMaterial = new T.MeshStandardMaterial({ color: 0x3f6479, roughness: 0.6 }); materials.add(faceMaterial);
+    regions.forEach(function (part) { const material = new T.MeshStandardMaterial({ color: 0x9b2833, roughness: 0.72, metalness: 0.02 }); materials.add(material); regionMaterials[part.id] = material; });
+    const faceMaterial = new T.MeshStandardMaterial({ color: 0x4a2025, roughness: 0.82 }); materials.add(faceMaterial);
     function mesh(geometry, region, material) {
       geometries.add(geometry);
       const result = new T.Mesh(geometry, material || regionMaterials[region]);
@@ -133,8 +137,148 @@
       oval('feet', [side * 0.245, -1.79, -0.01], [0.07, 0.105, 0.085]);
       oval('feet', [side * 0.245, -1.875, 0.105], [0.105, 0.082, 0.225]);
     });
-    function highlight(region) { Object.keys(regionMaterials).forEach(function (key) { const active = key === region; regionMaterials[key].color.setHex(active ? 0x65c7ec : 0xdce7ed); regionMaterials[key].emissive.setHex(active ? 0x115582 : 0x000000); regionMaterials[key].emissiveIntensity = active ? 0.25 : 0; }); }
-    return { group: group, pickMeshes: pickMeshes, geometries: geometries, materials: materials, highlight: highlight };
+
+    // Original 3D sculptural anatomy inspired by a muscle-and-tendon teaching chart.
+    // Decorative overlays are excluded from raycasting: taps still select the underlying
+    // 10 body regions and never infer a diagnosis or reveal private health data.
+    const anatomyOverlays = [];
+    const anatomySphere = new T.SphereGeometry(1, 12, 10);
+    const anatomyRod = new T.CylinderGeometry(1, 1, 1, 6, 1);
+    geometries.add(anatomySphere); geometries.add(anatomyRod);
+    const muscleTone = {}, tissue = {};
+    function material(name, color, roughness) {
+      const m = new T.MeshStandardMaterial({ color: color, roughness: roughness || 0.74, metalness: 0 });
+      materials.add(m); tissue[name] = m; return m;
+    }
+    material('tendon', 0xf3e8d8, 0.84);
+    material('fascia', 0xd9b5a9, 0.82);
+    material('groove', 0x651c25, 0.87);
+    material('fiber', 0xe0756f, 0.81);
+    regions.forEach(function (part) {
+      muscleTone[part.id] = material('muscle-' + part.id, 0xc33f47, 0.73);
+    });
+    function anatomyMesh(geometry, material, region, feature) {
+      const object = new T.Mesh(geometry, material);
+      object.userData.anatomy = feature;
+      object.userData.bodyRegion = region;
+      group.add(object); anatomyOverlays.push(object); return object;
+    }
+    function belly(region, pos, scale, tilt, shade) {
+      const m = anatomyMesh(anatomySphere, tissue[shade] || muscleTone[region], region, 'muscle');
+      m.position.set(...pos); m.scale.set(...scale); m.rotation.z = tilt || 0; return m;
+    }
+    function strand(region, start, end, width, shade) {
+      const a = new T.Vector3(...start), b = new T.Vector3(...end);
+      const diff = b.clone().sub(a), length = diff.length();
+      const m = anatomyMesh(anatomyRod, tissue[shade || 'fiber'], region, shade === 'tendon' ? 'tendon' : 'muscle-fiber');
+      m.position.copy(a).add(b).multiplyScalar(0.5);
+      m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), diff.normalize());
+      m.scale.set(width || 0.006, length, width || 0.006);
+      return m;
+    }
+
+    // The face uses bilateral temporalis, masseter, brow and cheek groups.
+    belly('head', [0, 1.725, 0.105], [0.155, 0.065, 0.085], 0);
+    [-1, 1].forEach(function (side) {
+      belly('head', [side * 0.175, 1.595, 0.108], [0.057, 0.115, 0.052], side * 0.15);
+      belly('head', [side * 0.106, 1.445, 0.195], [0.072, 0.091, 0.036], side * 0.24);
+      belly('head', [side * 0.14, 1.345, 0.147], [0.064, 0.065, 0.034], -side * 0.29);
+      strand('head', [side * 0.035, 1.616, 0.213], [side * 0.145, 1.634, 0.18], 0.009, 'groove');
+      for (let j = 0; j < 3; j++)
+        strand('head', [side * (0.083 + j * 0.014), 1.44 - j * 0.022, 0.232],
+          [side * (0.15 + j * 0.013), 1.48 - j * 0.02, 0.178], 0.004, 'fiber');
+      belly('neck', [side * 0.071, 1.18, 0.103], [0.045, 0.133, 0.03], -side * 0.26);
+      strand('neck', [side * 0.053, 1.28, 0.127], [side * 0.097, 1.08, 0.111], 0.011, 'tendon');
+    });
+
+    // Central bone/tendon landmarks: clavicles, sternum and rectus linea alba.
+    strand('chest', [-0.365, 0.96, 0.174], [-0.025, 1.012, 0.175], 0.014, 'tendon');
+    strand('chest', [0.365, 0.96, 0.174], [0.025, 1.012, 0.175], 0.014, 'tendon');
+    strand('chest', [0, 0.978, 0.183], [0, 0.407, 0.255], 0.012, 'tendon');
+    strand('abdomen', [0, 0.385, 0.259], [0, -0.063, 0.257], 0.01, 'tendon');
+    [-1, 1].forEach(function (side) {
+      belly('chest', [side * 0.225, 0.771, 0.227], [0.179, 0.148, 0.061], -side * 0.19);
+      belly('chest', [side * 0.364, 0.95, 0.12], [0.079, 0.102, 0.05], side * 0.26);
+      for (let j = 0; j < 5; j++) {
+        const y = 0.84 - j * 0.064;
+        strand('chest', [side * 0.038, y + 0.014, 0.285],
+          [side * (0.22 + j * 0.017), y - 0.025, 0.25 - j * 0.003], 0.005, j === 4 ? 'fascia' : 'fiber');
+      }
+      // Serratus anterior and the external obliques.
+      for (let j = 0; j < 4; j++) {
+        const y = 0.47 - j * 0.075;
+        belly('abdomen', [side * (0.28 + j * 0.008), y, 0.165], [0.056, 0.040, 0.025], side * 0.6);
+        strand('abdomen', [side * 0.28, y + 0.033, 0.19],
+          [side * 0.329, y - 0.03, 0.17], 0.0045, 'fascia');
+      }
+      for (let row = 0; row < 3; row++) {
+        const y = 0.284 - row * 0.13;
+        belly('abdomen', [side * 0.095, y, 0.217], [0.077, 0.054, 0.035], side * 0.08);
+        strand('abdomen', [side * 0.022, y - 0.067, 0.248], [side * 0.169, y - 0.07, 0.216], 0.008, 'fascia');
+      }
+      // Hip / pelvic fascia and proximal adductor muscles.
+      belly('pelvis', [side * 0.207, -0.213, 0.197], [0.102, 0.146, 0.047], side * 0.24);
+      strand('pelvis', [side * 0.066, -0.12, 0.238], [side * 0.319, -0.34, 0.143], 0.016, 'tendon');
+
+      // Deltoids, biceps, forearm flexors and long white finger tendons.
+      belly('arms', [side * 0.495, 0.847, 0.119], [0.112, 0.142, 0.075], -side * 0.25);
+      belly('arms', [side * 0.565, 0.599, 0.112], [0.081, 0.214, 0.044], -side * 0.26);
+      belly('arms', [side * 0.689, 0.053, 0.112], [0.073, 0.206, 0.043], -side * 0.17);
+      strand('arms', [side * 0.477, 0.94, 0.193], [side * 0.622, 0.40, 0.129], 0.0055, 'fiber');
+      for (let j = 0; j < 3; j++) {
+        strand('arms', [side * (0.651 + j * 0.017), 0.24, 0.107],
+          [side * (0.729 + j * 0.012), -0.23, 0.093], 0.004, j === 1 ? 'tendon' : 'fiber');
+      }
+      for (let finger = 0; finger < 4; finger++) {
+        const x = side * (0.785 + (finger - 1.5) * 0.036);
+        strand('hands', [x, -0.404, 0.102], [x, -0.56, 0.078], 0.0035, 'tendon');
+      }
+
+      // Quadriceps split into rectus femoris, vastus lateralis/medialis; knees
+      // contain narrow tendons and tibialis anterior/calf runs along the shin.
+      belly('legs', [side * 0.178, -0.692, 0.157], [0.094, 0.290, 0.059], side * 0.065);
+      belly('legs', [side * 0.309, -0.749, 0.102], [0.056, 0.251, 0.051], -side * 0.095);
+      belly('legs', [side * 0.117, -0.93, 0.151], [0.064, 0.128, 0.035], side * 0.3);
+      for (let j = 0; j < 3; j++) {
+        const x = side * (0.13 + j * 0.071);
+        strand('legs', [x, -0.51, 0.191 - j * 0.035],
+          [x + side * 0.016, -0.98, 0.17 - j * 0.021], 0.006, j === 1 ? 'fiber' : 'groove');
+      }
+      strand('legs', [side * 0.225, -0.979, 0.171], [side * 0.22, -1.205, 0.144], 0.018, 'tendon');
+      belly('legs', [side * 0.246, -1.421, 0.113], [0.078, 0.25, 0.054], side * 0.06);
+      belly('legs', [side * 0.305, -1.344, -0.067], [0.056, 0.181, 0.05], side * 0.20);
+      strand('legs', [side * 0.199, -1.225, 0.143], [side * 0.21, -1.77, 0.093], 0.014, 'tendon');
+      strand('legs', [side * 0.296, -1.49, 0.138], [side * 0.265, -1.765, 0.099], 0.006, 'fascia');
+      belly('feet', [side * 0.246, -1.873, 0.199], [0.074, 0.032, 0.073], 0);
+      strand('feet', [side * 0.243, -1.83, 0.19], [side * 0.244, -1.902, 0.302], 0.006, 'tendon');
+    });
+
+    // Posterior anatomy is genuinely three-dimensional: rotate to view trapezius,
+    // paired spinal erectors, latissimus, gluteals, hamstrings and gastrocnemius.
+    belly('back', [0, 0.869, -0.229], [0.151, 0.159, 0.042], 0);
+    [-1, 1].forEach(function (side) {
+      belly('back', [side * 0.215, 0.755, -0.240], [0.195, 0.185, 0.049], side * 0.15);
+      belly('back', [side * 0.262, 0.470, -0.227], [0.140, 0.215, 0.048], -side * 0.26);
+      belly('back', [side * 0.110, 0.215, -0.207], [0.078, 0.255, 0.04], 0);
+      belly('pelvis', [side * 0.202, -0.267, -0.181], [0.137, 0.147, 0.051], 0);
+      belly('legs', [side * 0.199, -0.800, -0.155], [0.111, 0.244, 0.053], side * 0.10);
+      belly('legs', [side * 0.251, -1.439, -0.135], [0.096, 0.227, 0.048], side * 0.10);
+      for (let j = 0; j < 4; j++) {
+        strand('back', [side * (0.10 + j * 0.047), 0.92, -0.270],
+          [side * (0.075 + j * 0.063), 0.49, -0.267], 0.005, 'fiber');
+      }
+      strand('back', [side * 0.050, 0.49, -0.263], [side * 0.049, -0.03, -0.232], 0.010, 'tendon');
+    });
+    function highlight(region) {
+      Object.keys(regionMaterials).forEach(function (key) {
+        const active = key === region;
+        regionMaterials[key].color.setHex(active ? 0xf99380 : 0x9b2833);
+        regionMaterials[key].emissive.setHex(active ? 0x8e2931 : 0x000000);
+        regionMaterials[key].emissiveIntensity = active ? 0.18 : 0;
+        muscleTone[key].color.setHex(active ? 0xffad89 : 0xc33f47);
+      });
+    }
+    return { group: group, pickMeshes: pickMeshes, anatomyOverlays: anatomyOverlays, geometries: geometries, materials: materials, highlight: highlight };
   }
 
   function selectRegion(id, fromList) {
