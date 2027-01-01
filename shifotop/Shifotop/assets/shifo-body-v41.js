@@ -52,7 +52,7 @@
     orthopedics: ['Ortoped', 'Ортопед', 'Orthopedic']
   };
 
-  let dialog, stage, viewport, stageStatus, gesture, partList, info, title, controls;
+  let dialog, stage, viewport, stageStatus, gesture, partList, info, title, controls, perspectiveButtons = [];
   let threePromise, graphics = null, frame = 0, sequence = 0, resizeObserver = null;
   let selected = '', yaw = -0.14, pitch = 0, distance = 5.7;
   let opener = null, previousOverflow = '', onClose = null, closing = false;
@@ -322,7 +322,18 @@
     info.append(links);
   }
 
-  function resetView() { yaw = -0.14; pitch = 0; distance = 5.7; schedule(); }
+  function chooseView(direction) {
+    yaw = direction === 'rear' ? Math.PI : 0;
+    pitch = 0;
+    updatePerspectiveButtons(); schedule();
+  }
+  function updatePerspectiveButtons() {
+    const frontal = Math.cos(yaw) > 0.71, posterior = Math.cos(yaw) < -0.71;
+    perspectiveButtons.forEach(function (button) {
+      button.setAttribute('aria-pressed', String(button.dataset.side === 'front' ? frontal : posterior));
+    });
+  }
+  function resetView() { yaw = -0.14; pitch = 0; distance = 5.7; updatePerspectiveButtons(); schedule(); }
   function zoom(amount) { distance = clamp(distance * amount, 3.6, 8.8); schedule(); }
   function schedule() { if (graphics && dialog && dialog.open && !frame) frame = window.requestAnimationFrame(draw); }
   function draw() {
@@ -333,6 +344,7 @@
     const g = graphics;
     if (g.width !== width || g.height !== height) { g.width = width; g.height = height; g.renderer.setSize(width, height, false); g.camera.aspect = width / height; g.camera.updateProjectionMatrix(); }
     g.human.group.rotation.set(pitch, yaw, 0);
+    updatePerspectiveButtons();
     g.camera.position.set(0, 0, distance); g.camera.lookAt(0, -0.035, 0);
     try { g.renderer.render(g.scene, g.camera); }
     catch (_) { fallback(); return; }
@@ -406,9 +418,9 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); renderer.setClearColor(0x000000, 0); renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
       const scene = new T.Scene(), camera = new T.PerspectiveCamera(42, 1, 0.1, 30), human = buildMannequin(T);
       scene.add(human.group);
-      scene.add(new T.HemisphereLight(0xe9f5ff, 0x56728b, 2.1));
-      const key = new T.DirectionalLight(0xffffff, 3.2); key.position.set(-3, 4, 5); scene.add(key);
-      const fill = new T.DirectionalLight(0x83cfff, 1.65); fill.position.set(3, 1.5, -3); scene.add(fill);
+      scene.add(new T.HemisphereLight(0xfff3ec, 0x617487, 1.85));
+      const key = new T.DirectionalLight(0xfffbf6, 2.75); key.position.set(-3, 4, 5); scene.add(key);
+      const fill = new T.DirectionalLight(0xffd5bd, 1.35); fill.position.set(3, 1.5, -3); scene.add(fill);
       const floorGeometry = new T.CylinderGeometry(0.91, 0.95, 0.035, 48), floorMaterial = new T.MeshBasicMaterial({ color: 0x69add3, transparent: true, opacity: 0.14 });
       human.geometries.add(floorGeometry); human.materials.add(floorMaterial);
       const floor = new T.Mesh(floorGeometry, floorMaterial); floor.position.y = -1.995; scene.add(floor);
@@ -452,7 +464,26 @@
     viewport = element('div', 'sf-body-viewport');
     stageStatus = element('p', 'sf-body-stage-status', tr('loading')); stageStatus.setAttribute('role', 'status');
     gesture = element('p', 'sf-body-gesture', tr('gesture')); gesture.hidden = true;
-    stage.append(viewport, stageStatus, gesture);
+    // A quick anterior/posterior switch is easier to use than drag alone on phones.
+    const perspective = element('div', 'sf-body-perspectives');
+    perspective.setAttribute('role','group');
+    perspective.setAttribute('aria-label', tr('canvas'));
+    perspectiveButtons = ['front', 'rear'].map(function (side) {
+      const button = element('button', 'sf-body-perspective', tr(side));
+      button.type = 'button'; button.dataset.side = side;
+      button.setAttribute('aria-pressed', String(side === 'front'));
+      button.addEventListener('click', function () { chooseView(side); });
+      perspective.append(button); return button;
+    });
+    const legend = element('div', 'sf-body-muscle-legend');
+    ['muscleLegend', 'tendonLegend'].forEach(function (kind) {
+      const label = element('span', 'sf-body-legend-item');
+      const dot = element('i', kind === 'muscleLegend' ? 'sf-body-muscle-dot' : 'sf-body-tendon-dot');
+      dot.setAttribute('aria-hidden','true');
+      label.append(dot, element('span', '', tr(kind)));
+      legend.append(label);
+    });
+    stage.append(viewport, stageStatus, gesture, perspective, legend);
     controls = element('div', 'sf-body-controls');
     controls.append(control('left', 'left', function () { yaw -= 0.24; schedule(); }), control('zoomOut', 'minus', function () { zoom(1.13); }), control('reset', 'reset', resetView), control('zoomIn', 'plus', function () { zoom(0.87); }), control('right', 'right', function () { yaw += 0.24; schedule(); }));
     controls.querySelectorAll('button').forEach(function (button) { button.disabled = true; });
