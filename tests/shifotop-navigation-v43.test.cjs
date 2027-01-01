@@ -30,7 +30,7 @@ test('Original duplicate tools stay on home, every known section gets the same b
 });
 test('Review copy does not imply unverified database publication',()=>{
  assert.match(directory,/moderatsiyaga bog‘liq/);
- assert.match(directory,/Tasdiqlangan izohlar/);
+ assert.match(directory,/serverdagi ruxsatga bog‘liq/);
  assert.match(directory,/supabaseClient\.from\('reviews'\)/);
 });
 test('Every inline JS block in index parses',()=>{
