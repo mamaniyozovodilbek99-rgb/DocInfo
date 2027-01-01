@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const home=path.join(__dirname,'../shifotop/Shifotop');
 const read=rel=>readFileSync(path.join(home,rel),'utf8');
-const directory=read('assets/shifo-directory.js'),catalogue=read('index.html'),landing=read('free-home.html'),css=read('assets/shifo-directory.css');
+const directory=read('assets/shifo-directory.js'),catalogue=read('index.html'),landing=read('free-home.html'),css=read('assets/shifo-directory.css'),features=read('assets/shifotop-features.js');
 
 test('Provider pages show a tappable Yandex address, never redundant buttons or visible evidence links',()=>{
  assert.match(directory,/const yandex='https:\/\/yandex\.uz\/maps\/\?rtext=~'/);
@@ -24,6 +24,7 @@ test('Original duplicate tools stay on home, every known section gets the same b
  assert.match(catalogue,/id="shifoCategoryBack"/);
  assert.match(catalogue,/data-shifo-t="back">Orqaga/);
  assert.match(catalogue,/#shifoCategoryBack button,#detailModal #sfDetailBack/);
+ assert.match(features,/class=\\"sf-close sf-return-control\\"/);
  for(const cls of ['sf-steps-back','sf-sos-back','sf-news-back','sf-body-back']){
    assert(landing.includes(cls),cls);
  }
