@@ -268,7 +268,7 @@
     const w = words();
     dialog.lang = lang();
     for (const node of dialog.querySelectorAll('[data-news-label]')) node.textContent = w[node.dataset.newsLabel];
-    dialog.querySelector('.sf-news-back').setAttribute('aria-label', w.back);
+    dialog.querySelector('.sf-news-close').setAttribute('aria-label',lang()==='uz'?'Yopish':lang()==='ru'?'Закрыть':'Close');
     filters.setAttribute('aria-label', w.filters);
     feed.setAttribute('aria-label', w.feed);
     dialog.querySelector('.sf-news-nav').setAttribute('aria-label', w.nav);
@@ -281,12 +281,12 @@
     if (dialog) return;
     dialog = element('dialog', 'sf-news');dialog.id = 'sfNewsDialog';dialog.setAttribute('aria-labelledby', 'sfNewsTitle');
     const header = element('div', 'sf-news-header');
-    const back = button('sf-news-back sf-news-icon-button', 'back');back.addEventListener('click', () => close('close'));
+    const closeButton = button('sf-news-close sf-news-icon-button', 'close');closeButton.addEventListener('click', () => close('close'));
     const heading = element('div', 'sf-news-heading');
     const brand = element('span', 'sf-news-brand', 'ShifoTop');
     const title = element('h1', '', words().title);title.id = 'sfNewsTitle';title.dataset.newsLabel = 'title';
     const subtitle = element('p', '', words().subtitle);subtitle.dataset.newsLabel = 'subtitle';heading.append(brand, title, subtitle);
-    const headerMark = element('span', 'sf-news-header-mark');headerMark.innerHTML = icon('news');headerMark.setAttribute('aria-hidden', 'true');header.append(back, heading, headerMark);
+    const headerMark = element('span', 'sf-news-header-mark');headerMark.innerHTML = icon('news');headerMark.setAttribute('aria-hidden', 'true');header.append(closeButton, heading, headerMark);
 
     filters = element('div', 'sf-news-filters');filters.setAttribute('role', 'group');
     FILTERS.forEach(key => {
@@ -313,7 +313,7 @@
     const copyLabel = element('label', '', words().copyTitle);copyLabel.htmlFor = 'sfNewsCopyLink';copyLabel.dataset.newsLabel = 'copyTitle';
     copyInput = element('input', 'sf-news-copy-input');copyInput.id = 'sfNewsCopyLink';copyInput.type = 'url';copyInput.readOnly = true;
     const copyHelp = element('p', '', words().copyHelp);copyHelp.dataset.newsLabel = 'copyHelp';
-    const closeCopy = button('sf-news-copy-close sf-news-icon-button', 'close');closeCopy.addEventListener('click', () => { copyPanel.hidden = true;dialog.querySelector('.sf-news-back').focus({preventScroll:true}); });
+    const closeCopy = button('sf-news-copy-close sf-news-icon-button', 'close');closeCopy.addEventListener('click', () => { copyPanel.hidden = true;dialog.querySelector('.sf-news-close').focus({preventScroll:true}); });
     copyPanel.append(copyLabel, copyInput, copyHelp, closeCopy);
     dialog.append(header, filters, note, feed, progress, nav, toast, copyPanel);
     document.body.append(dialog);
@@ -357,7 +357,7 @@
       if (typeof dialog.showModal === 'function') dialog.showModal();
       else { dialog.setAttribute('open', '');dialog.setAttribute('role', 'dialog');dialog.setAttribute('aria-modal', 'true'); }
     } catch (error) { finishClose('close');console.warn('ShifoNews could not open:', error);return false; }
-    dialog.querySelector('.sf-news-back').focus({preventScroll:true});schedulePosition();return true;
+    dialog.querySelector('.sf-news-close').focus({preventScroll:true});schedulePosition();return true;
   }
   // Window capture runs before the existing app's document-level overlay handlers.
   window.addEventListener('keydown', event => {
