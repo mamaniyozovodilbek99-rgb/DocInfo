@@ -208,7 +208,7 @@ const ShifoDirectory = (() => {
     retry:label('Qayta yuklash','Обновить','Reload'),
     score:label('Bahongiz','Ваша оценка','Your rating'),
     author:label('Ko‘rinadigan ism yoki taxallus','Имя или псевдоним','Public name or nickname'),
-    note:label('Tasdiqlangan izohlar barcha foydalanuvchilarga ko‘rinadi. Telefon raqami va tibbiy ma’lumot yozmang.','Одобренные отзывы видны всем. Не указывайте телефон и медицинские сведения.','Approved reviews are visible to everyone. Do not include phone numbers or health details.'),
+    note:label('Izohni boshqalar ham ko‘rishi serverdagi ruxsatga bog‘liq. Telefon raqami va tibbiy ma’lumot yozmang.','Видимость отзыва для других зависит от разрешений сервера. Не указывайте телефон и медицинские сведения.','Public review visibility depends on server permissions. Do not include phone numbers or health details.'),
     body:label('Fikringiz','Ваш отзыв','Your review'),
     send:label('Izohni chop etish','Опубликовать отзыв','Publish review'),
     invalid:label('Ism, baho va izohni kiriting.','Введите имя, оценку и отзыв.','Enter your name, rating and review.'),
