@@ -1,6 +1,10 @@
 // Public contact directory. A source check is not an affiliation or a booking.
 const ShifoDirectory = (() => {
   const reviewed = '2026-12-31';
+  // Review backend v2 is enabled ONLY after SQL migration and cross-user RLS audit.
+  // Default keeps current reviews and historical content working without disruption.
+  const reviewQuery=()=>window.SHIFOTOP_REVIEWS_BACKEND==='v2'
+    ? supabaseClient.from('shifotop_public_reviews') : supabaseClient.from('reviews');
   const ministry = 'https://gov.uz/oz/ssv/sections/view/3400';
   const swiss = 'https://www.analizy.uz/';
   const city = 'Toshkent sh.';
@@ -344,7 +348,7 @@ const ShifoDirectory = (() => {
       try{
         if(!supabaseClient)throw Error();
         for(;;){
-          const {data,error,count}=await supabaseClient.from('reviews').select('author,body,rating,created_at',{count:'exact'})
+          const {data,error,count}=await reviewQuery().select('author,body,rating,created_at',{count:'exact'})
             .eq('category',type).eq('item_id',id).order('created_at',{ascending:false})
             .range(rows.length,rows.length+199).abortSignal(AbortSignal.timeout(12000));
           if(!active()||token!==request)return;
@@ -375,7 +379,7 @@ const ShifoDirectory = (() => {
           window.shifoAuthOpen?.();
           return;
         }
-        const {error}=await supabaseClient.from('reviews').insert({category:type,item_id:id,author,body,rating})
+        const {error}=await reviewQuery().insert({category:type,item_id:id,author,body,rating})
           .abortSignal(AbortSignal.timeout(15000));
         if(error)throw error;
         if(!active())return;

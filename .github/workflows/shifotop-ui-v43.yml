@@ -9,6 +9,8 @@ on:
       - "shifotop/Shifotop/assets/shifo-directory.*"
       - "tests/shifo-directory.test.cjs"
       - "tests/shifotop-navigation-v43.test.cjs"
+      - "tests/shifo-public-reviews-v2.test.cjs"
+      - "supabase/migrations/20270101_02_public_reviews.sql"
       - ".github/workflows/shifotop-ui-v43.yml"
   workflow_dispatch:
 permissions:
@@ -26,3 +28,5 @@ jobs:
         run: node --test tests/shifotop-navigation-v43.test.cjs
       - name: PWA cache activation and offline behavior
         run: node tests/shifotop-sw-v41.test.cjs
+      - name: Review RLS and simulated cross-account public visibility
+        run: node --test tests/shifo-public-reviews-v2.test.cjs
