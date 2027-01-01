@@ -29,6 +29,13 @@ test('Original duplicate tools stay on home, every known section gets the same b
    assert(landing.includes(cls),cls);
  }
 });
+test('Brand logo, language, mode and bell are exclusive to Asosiy, never visible behind subviews',()=>{
+ assert.match(catalogue,/body\.shifo-category \.shifo-home-top/);
+ assert.match(catalogue,/body:has\(#detailModal:not\(\.hidden\)\) #shifoQuickMenu/);
+ assert.match(catalogue,/body:has\(#shifoInfoPanel\.show\) #shifoQuickMenu/);
+ assert.match(landing,/body:has\(dialog\[open\]\) main>\.top>header>\.row/);
+ assert.match(landing,/body:has\(#sfFeatureShell\.sf-open\) main>\.top>header>\.row/);
+});
 test('Review copy does not imply unverified database publication',()=>{
  assert.match(directory,/moderatsiyaga bog‘liq/);
  assert.match(directory,/serverdagi ruxsatga bog‘liq/);

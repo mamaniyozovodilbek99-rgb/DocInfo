@@ -5731,6 +5731,22 @@ html.dark .sf-steps-back,html.dark [data-step-action="back"],html.dark .sf-sos-b
 body.dark .sf-return-control,html.dark .sf-return-control{background:#29415e!important;color:#d8efff!important}
 
 #shifoPhotoRightsWrap[hidden]{display:none!important}
+/* Logo + UZ + theme + bell belong only to Asosiy. No duplicate header
+   in catalog, full-profile, signup, info or other internal screens. */
+body.shifo-category #shifoQuickMenu,
+body.shifo-category .shifo-home-top,
+body:has(#detailModal:not(.hidden)) #shifoQuickMenu,
+body:has(#roleSelectModal:not(.hidden)) #shifoQuickMenu,
+body:has(#addItemModal:not(.hidden)) #shifoQuickMenu,
+body:has(#aboutModal:not(.hidden)) #shifoQuickMenu,
+body:has(#shifoInfoPanel.show) #shifoQuickMenu,
+body:has(#bookingModal:not(.hidden)) #shifoQuickMenu,
+body:has(#favoritesModal:not(.hidden)) #shifoQuickMenu,
+body:has(#shifoNavigator.show) #shifoQuickMenu,
+body:has(#sfFeatureShell.sf-open) #shifoQuickMenu{display:none!important}
+/* Never accidentally display original duplicate top bar in a subview. */
+body.shifo-category > header,
+body:has(#detailModal:not(.hidden)) > header{display:none!important}
 </style>
 </body>
 </html>

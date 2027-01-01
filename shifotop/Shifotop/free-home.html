@@ -229,5 +229,11 @@ body.dark .sf-return-control,html.dark .sf-return-control{background:#29415e!imp
  outline:2px solid #0875df!important;outline-offset:2px}
 body.dark .sf-steps-back,body.dark .sf-sos-back,body.dark .sf-news-back,body.dark .sf-body-back{
  background:#29415e!important;color:#d8efff!important}
+/* The blue ShifoTop/UZ/theme/bell row is only for the main view.
+   All internal dialogs and full-screen services use their own title and Back. */
+body:has(dialog[open]) main>.top>header>.row,
+body:has(#sfFeatureShell.sf-open) main>.top>header>.row,
+body:has(#shifoInfoPanel.show) main>.top>header>.row,
+body:has(#detailModal:not(.hidden)) main>.top>header>.row{display:none!important}
 </style>
 </html>
