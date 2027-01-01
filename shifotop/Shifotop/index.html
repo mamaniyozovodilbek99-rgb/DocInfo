@@ -3594,7 +3594,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
                 <h1 id="heroTitle">Shifokorlar</h1>
                 <p id="heroSubtitle">Mutaxassislik va hudud bo‘yicha shifokor qidiruvi</p>
             </div>
-            <button id="shifoCatalogClose" type="button" onclick="shifoHome()" aria-label="Yopish">×</button>
+            <button id="shifoCatalogClose" type="button" onclick="window.location.assign('./free-home.html?lang='+encodeURIComponent((document.documentElement.lang||'uz').slice(0,2)))" aria-label="Yopish">×</button>
         </section>
         <div class="sf-catalog-search-wrap">
             <!-- Qidiruv va Avtomatik Tumanlar Chiqadigan Panel -->
@@ -3914,7 +3914,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
           if(title)title.textContent=heading;
           if(desc)desc.textContent=subtitle;
           if(icon)icon.src=entry.icon;
-          if(close)close.setAttribute('aria-label',locale==='ru'?'Закрыть':locale==='en'?'Close':'Yopish');
+          if(close?.setAttribute)close.setAttribute('aria-label',locale==='ru'?'Закрыть':locale==='en'?'Close':'Yopish');
         }
 
         const sampleData = {
@@ -5511,7 +5511,7 @@ function close(reason='dismiss'){const visible=shell.classList.contains('sf-open
 function render(){if(!state.key)return;const key=state.key;
  let content='';
  switch(key){case 'lab':content=renderLab();break;case 'jobs':content=renderJobs();break;case 'home':content=renderHome();break;case 'care':content=renderCare();break;case 'checkup':content=renderCheckup();break;case 'body':content=renderBody();break;case 'wellness':content=renderWellness();break;case 'support':content=renderSupport();break;case 'steps':content=renderSteps();break;case 'notice':content=renderNotice();break;case 'medbook':content=renderSecure('medbook');break;case 'family':content=renderSecure('family');break;}
- shell.innerHTML=`<div class="sf-window"><div class="sf-top"><img src="${SHIFO_INLINE_IMAGES[images[key]]}" alt=""><div class="sf-title-wrap"><h2 id="sfTitle">${esc(tr(key))}</h2><p>${esc(tr('sub_'+key))}</p></div><button class="sf-close" data-sf-act="close" aria-label="${esc(tr('close'))}">×</button></div><div class="sf-actions" style="margin:0 0 12px">${btn(lang().toUpperCase()+' · 🌐','lang','sf-secondary')}</div>${content}<div class="sf-footer">Shifo<span style="color:#bc8a27;font-weight:900">Top</span> · ${esc(tr('demo'))}</div></div>`;
+ shell.innerHTML=`<div class="sf-window"><div class="sf-top"><img src="${SHIFO_INLINE_IMAGES[images[key]]}" alt=""><div class="sf-title-wrap"><h2 id="sfTitle">${esc(tr(key))}</h2><p>${esc(tr('sub_'+key))}</p></div><button class="sf-close" data-sf-act="close" aria-label="${esc(tr('close'))}">×</button></div>${content}<div class="sf-footer">Shifo<span style="color:#bc8a27;font-weight:900">Top</span> · ${esc(tr('demo'))}</div></div>`;
  if(state.preview){const area=shell.querySelector('#sfPreviewArea');if(area)area.innerHTML=panel(`<h3>${esc(state.message||tr('saved'))}</h3><p style="white-space:pre-line">${esc(state.preview)}</p>${status(tr('statusReady'))}${btn(tr('copy'),'copy')}`)}
  if(state.message&&!state.preview){const m=shell.querySelector('#sfMessageArea');if(m)m.innerHTML=status(state.message)}
 }
@@ -5538,7 +5538,6 @@ function map(which){close('handoff');if(typeof window.shifoOpenNavigator==='func
 async function copyText(){const value=state.preview;if(!value)return;try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(value);else{const a=document.createElement('textarea');a.value=value;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();if(!document.execCommand('copy'))throw Error('copy');a.remove()}state.message=tr('copied')}catch{state.message=tr('copyFail')}const m=shell.querySelector('#sfPreviewArea .sf-status');if(m)m.textContent=state.message}
 shell.addEventListener('click',async function(e){if(e.target===shell){close();return}const b=e.target.closest('[data-sf-act]');if(!b)return;const action=b.dataset.sfAct;const value=b.dataset.sfVal;switch(action){
  case 'close':close();break;
- case 'lang':{const ls=['uz','ru','en'];let nl=ls[(ls.indexOf(lang())+1)%3];if(typeof changeLanguage==='function')changeLanguage(nl);translateLegacy();render();break}
  case 'lab-type':state.guideOpen=true;state.labType=Number(value);update();break;
  case 'job-type':state.jobType=Number(value);update();break;
  case 'home-type':state.homeType=Number(value);update();break;
