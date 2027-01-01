@@ -24,7 +24,7 @@ test('Original duplicate tools stay on home, every known section gets the same b
  assert.match(catalogue,/id="shifoCategoryBack"/);
  assert.match(catalogue,/data-shifo-t="back">Orqaga/);
  assert.match(catalogue,/#shifoCategoryBack button,#detailModal #sfDetailBack/);
- assert.match(features,/class=\\"sf-close sf-return-control\\"/);
+ assert.match(features,/class="sf-close sf-return-control"/);
  for(const cls of ['sf-steps-back','sf-sos-back','sf-news-back','sf-body-back']){
    assert(landing.includes(cls),cls);
  }
