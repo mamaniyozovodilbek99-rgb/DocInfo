@@ -60,6 +60,7 @@ const apiKey=process.env.SHIFO_SUPABASE_ADMIN_KEY || '';
 const expectedRef=process.env.SHIFO_EXPECTED_PROJECT_REF || '';
 assert(/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(base),'Supabase URL format');
 assert(expectedRef.length>=15 && new URL(base).hostname.split('.')[0]===expectedRef,'project ref mismatch');
+assert(expectedRef!=='sdsdevmrkoczdjdxutwx','known production Supabase project is blocked');
 assert(apiKey.length>=30,'server admin key missing');
 const headers={
  apikey:apiKey,
