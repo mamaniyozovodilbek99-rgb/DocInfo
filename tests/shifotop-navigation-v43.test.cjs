@@ -1,0 +1,41 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const home=path.join(__dirname,'../shifotop/Shifotop');
+const read=rel=>readFileSync(path.join(home,rel),'utf8');
+const directory=read('assets/shifo-directory.js'),catalogue=read('index.html'),landing=read('free-home.html'),css=read('assets/shifo-directory.css'),features=read('assets/shifotop-features.js');
+
+test('Provider pages show a tappable Yandex address, never redundant buttons or visible evidence links',()=>{
+ assert.match(directory,/const yandex='https:\/\/yandex\.uz\/maps\/\?rtext=~'/);
+ assert.match(directory,/class="sd-address-link"/);
+ assert.doesNotMatch(directory,/Google Maps ↗|Yandex Maps ↗/);
+ assert.doesNotMatch(directory,/\+word\('source'\)\+' ↗/);
+});
+test('No stock substitutions: five images maximum and a truthful empty state',()=>{
+ assert.match(directory,/slice\(0,5\)/);
+ assert.match(directory,/if\(!images\.length\)return '<div class="sd-photos-empty"/);
+ assert.doesNotMatch(directory,/unsplash\.com\/photo-[a-z0-9-]+/i);
+ assert.match(catalogue,/uploadedImagesBase64\.length!==5/);
+ assert.match(catalogue,/shifoPhotoRights/);
+ assert.match(catalogue,/const finalImages=\[\.\.\.uploadedImagesBase64\];/);
+ assert.match(css,/\.sd-photos-empty/);
+});
+test('Original duplicate tools stay on home, every known section gets the same back design',()=>{
+ assert.match(catalogue,/body>header\{display:none!important\}/);
+ assert.match(catalogue,/id="shifoCategoryBack"/);
+ assert.match(catalogue,/data-shifo-t="back">Orqaga/);
+ assert.match(catalogue,/#shifoCategoryBack button,#detailModal #sfDetailBack/);
+ assert.match(features,/class="sf-close sf-return-control"/);
+ for(const cls of ['sf-steps-back','sf-sos-back','sf-news-back','sf-body-back']){
+   assert(landing.includes(cls),cls);
+ }
+});
+test('Review copy does not imply unverified database publication',()=>{
+ assert.match(directory,/moderatsiyaga bog‘liq/);
+ assert.match(directory,/serverdagi ruxsatga bog‘liq/);
+ assert.match(directory,/supabaseClient\.from\('reviews'\)/);
+});
+test('Every inline JS block in index parses',()=>{
+ for(const [,script] of catalogue.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)){
+   new vm.Script(script);
+ }
+});

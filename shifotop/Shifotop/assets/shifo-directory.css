@@ -65,3 +65,12 @@ html.dark #detailModal.sd-full>div{background:#0e1f34}
 .sd-reviews .sd-score,.sd-reviews [role=status]{color:var(--sd-blue);font-weight:700}
 .sd-posts article{padding:12px 0;border-bottom:1px solid var(--sd-tint);overflow-wrap:anywhere}
 .sd-posts article b{color:var(--sd-blue)}
+
+/* Provider media: show only real available photographs, never substitute stock people. */
+.sd-photos-empty{min-height:180px;border:1px dashed #bbd1e4;border-radius:16px;background:#edf6ff;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;text-align:center;padding:22px;color:#55718c;font-size:13px;font-weight:650}
+.sd-photo-placeholder{font-size:44px;line-height:1;color:#7aabc9}
+.sd-address-link{display:inline-block;color:#075ca8!important;text-underline-offset:3px;overflow-wrap:anywhere;font-weight:650;min-height:36px}
+.sd-address-link:hover{text-decoration:underline}
+.sd-address-link:focus-visible{outline:2px solid #0875df;outline-offset:2px;border-radius:6px}
+html.dark .sd-photos-empty{background:#172e47;border-color:#365878;color:#b9d5e9}
+html.dark .sd-address-link{color:#7dc4ff!important}
