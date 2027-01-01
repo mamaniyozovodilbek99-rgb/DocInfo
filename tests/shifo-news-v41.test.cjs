@@ -52,9 +52,9 @@ async function main(){
   console.log('PASS deterministic readable Uzbek dates with incomplete ICU; Russian and English Intl formatting preserved');
  }
  {
-  const h=setup(),reasons=[];assert(h.api.open({onClose:r=>reasons.push(r)}));h.raf();assert.equal(h.cards.length,6);assert.equal(h.doc.body.style.overflow,'hidden');assert.equal(h.doc.activeElement,h.dialog.querySelector('.sf-news-back'));assert.equal(h.dialog.querySelector('h1').textContent,'Yangiliklar');assert.equal(h.dialog.querySelector('.sf-news-counter').textContent,'1 / 6');
+  const h=setup(),reasons=[];assert(h.api.open({onClose:r=>reasons.push(r)}));h.raf();assert.equal(h.cards.length,6);assert.equal(h.doc.body.style.overflow,'hidden');assert.equal(h.doc.activeElement,h.dialog.querySelector('.sf-news-close'));assert.equal(h.dialog.querySelector('h1').textContent,'Yangiliklar');assert.equal(h.dialog.querySelector('.sf-news-counter').textContent,'1 / 6');
   assert(h.api.open());assert.equal(h.doc.body.querySelectorAll('dialog').length,1);
-  const last=h.dialog.querySelectorAll('button').filter(x=>x.getClientRects().length).at(-1);last.focus();const tab=h.key('Tab');assert(tab.prevented);assert.equal(h.doc.activeElement,h.dialog.querySelector('.sf-news-back'));
+  const last=h.dialog.querySelectorAll('button').filter(x=>x.getClientRects().length).at(-1);last.focus();const tab=h.key('Tab');assert(tab.prevented);assert.equal(h.doc.activeElement,h.dialog.querySelector('.sf-news-close'));
   const esc=h.key('Escape');assert(esc.prevented&&esc.stopped);assert.equal(h.api.isOpen,false);assert.equal(h.doc.body.style.overflow,'auto');assert.equal(h.doc.activeElement,h.origin);assert.deepEqual(reasons,['escape']);await h.flushClose();assert.deepEqual(reasons,['escape']);
   h.api.open({onClose:r=>reasons.push(r)});h.api.close();h.api.open({onClose:r=>reasons.push(r)});await h.flushClose();assert(h.api.isOpen&&h.dialog.open,'Stale native close event must not close a reopened News panel');h.api.close();await h.flushClose();
   console.log('PASS native modal open/idempotence, Escape precedence, focus/scroll restoration, Tab boundary, close callback once, immediate reopen race');
