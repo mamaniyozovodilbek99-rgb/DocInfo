@@ -207,7 +207,7 @@ for(let i=0;i<12;i++){
  snow.append(dot)
 }
 }
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
 </script><script src="./assets/shifo-news-v41.js"></script>
 <script src="./assets/shifo-steps-v41.js"></script>
 <script src="./assets/shifo-body-v41.js"></script>
