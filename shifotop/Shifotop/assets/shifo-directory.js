@@ -208,16 +208,17 @@ const ShifoDirectory = (() => {
     retry:label('Qayta yuklash','Обновить','Reload'),
     score:label('Bahongiz','Ваша оценка','Your rating'),
     author:label('Ko‘rinadigan ism yoki taxallus','Имя или псевдоним','Public name or nickname'),
-    note:label('Izohingiz hammaga ko‘rinadi. Telefon raqami va tibbiy ma’lumotlarni yozmang.','Отзыв виден всем. Не указывайте телефон и медицинские сведения.','Reviews are public. Leave out phone numbers and medical details.'),
+    note:label('Tasdiqlangan izohlar barcha foydalanuvchilarga ko‘rinadi. Telefon raqami va tibbiy ma’lumot yozmang.','Одобренные отзывы видны всем. Не указывайте телефон и медицинские сведения.','Approved reviews are visible to everyone. Do not include phone numbers or health details.'),
     body:label('Fikringiz','Ваш отзыв','Your review'),
     send:label('Izohni chop etish','Опубликовать отзыв','Publish review'),
     invalid:label('Ism, baho va izohni kiriting.','Введите имя, оценку и отзыв.','Enter your name, rating and review.'),
     login:label('Izoh yozish uchun hisobingizga kiring.','Войдите, чтобы оставить отзыв.','Sign in to post a review.'),
-    saved:label('Izoh saqlandi.','Отзыв сохранён.','Review saved.'),
+    saved:label('Izoh qabul qilindi. Ommaga chiqishi bazadagi ruxsat va moderatsiyaga bog‘liq.','Отзыв принят. Публикация зависит от разрешений и модерации.','Review received. Visibility depends on database permissions and moderation.'),
     error:label('Izoh saqlangani tasdiqlanmadi. Izohlarni yangilab tekshiring.','Сохранение не подтверждено. Обновите отзывы.','Save unconfirmed. Reload reviews to check.'),
     sending:label('Saqlanmoqda…','Сохранение…','Saving…'),
     more:label('Yana ko‘rish','Показать ещё','Show more'),
-    gallery:label('Suratlar','Фотографии','Photos')
+    gallery:label('Suratlar','Фотографии','Photos'),
+    photoPending:label('Haqiqiy suratlar hali yuklanmagan (0/5)','Подлинные фотографии пока не загружены (0/5)','Verified photos have not been uploaded yet (0/5)')
   };
   const tr=k=>getLocalizedText(copy[k]);
   const field=(k,v)=>v?'<div><b>'+tr(k)+'</b><p>'+getLocalized(v)+'</p></div>':'';
@@ -229,7 +230,7 @@ const ShifoDirectory = (() => {
   }
   function gallery(row){
     const images=photos(row);
-    if(!images.length)return '';
+    if(!images.length)return '<div class="sd-photos-empty" role="status"><span class="sd-photo-placeholder" aria-hidden="true">▧</span><span>'+tr('photoPending')+'</span></div>';
     return '<div class="sd-photos" role="region" tabindex="0" aria-label="'+tr('gallery')+'">'+images.map((url,i)=>
       '<figure><img referrerpolicy="no-referrer" '+(i?'loading="lazy"':'')+' src="'+escapeHtml(url)+'" alt="'+getLocalized(row.name)+' · '+(i+1)+'">'+
       (images.length>1?'<figcaption>'+(i+1)+' / '+images.length+'</figcaption>':'')+'</figure>').join('')+'</div>';
@@ -267,7 +268,8 @@ const ShifoDirectory = (() => {
     const isDoctor=type==='doctors',isLab=type==='labs',e=escapeHtml;
     const address=[row.region,row.district,row.address].map(getLocalizedText).filter(Boolean).join(', ');
     const q=encodeURIComponent(address+', Uzbekistan');
-    const google='https://www.google.com/maps/search/?api=1&query='+q;
+    // A single address action opens the Yandex map/navigation handler.
+    // Exact coordinates may be supplied later by a verified provider.
     const yandex='https://yandex.uz/maps/?text='+q;
     const phone=String(row.phone||'').replace(/[^+0-9]/g,'');
     const fmt=phone.replace(/^(\+998)(\d\d)(\d{3})(\d\d)(\d\d)$/,'$1 $2 $3 $4 $5');
@@ -283,9 +285,7 @@ const ShifoDirectory = (() => {
       field('career',row.history)+field('hours',row.hours)+
       '<section class="sd-contact"><b>'+word(isLab?'hotline':'contact')+'</b>'+
       (/^\+998\d{9}$/.test(phone)?'<div class="sd-links"><a class="sd-call" href="tel:'+phone+'">'+fmt+'</a></div>':'')+
-      (address?'<b>'+tr('address')+'</b><a target="_blank" rel="noopener noreferrer" href="'+e(google)+'">'+e(address)+' ↗</a>'+
-        '<div class="sd-links"><a target="_blank" rel="noopener noreferrer" href="'+e(google)+'">Google Maps ↗</a><a target="_blank" rel="noopener noreferrer" href="'+e(yandex)+'">Yandex Maps ↗</a></div>':'')+
-      (row.url?'<a target="_blank" rel="noopener noreferrer" href="'+e(row.url)+'">'+word('source')+' ↗</a>':'')+
+      (address?'<b>'+tr('address')+'</b><a class="sd-address-link" target="_blank" rel="noopener noreferrer" aria-label="'+tr('address')+' — Yandex Maps" href="'+e(yandex)+'">'+e(address)+' ↗</a>':'')+
       social(row)+(facility?social(facility):'')+'</section>'+reviewBlock()+
       (alternatives.length?'<h3>'+tr(isDoctor?'similar':'related')+'</h3>'+alternatives.map(d=>button(d,type)).join(''):'')+
       (team.length?'<h3>'+word('team')+'</h3>'+team.map(d=>button(d,'doctors')).join(''):'')+'</article>';
@@ -393,7 +393,7 @@ const ShifoDirectory = (() => {
     const e=escapeHtml, isLab=type==='labs';
     const name=getLocalized(row.name);
     const address=[row.region,row.district,row.address].filter(Boolean).map(getLocalizedText).join(', ');
-    const map='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(address+', Uzbekistan');
+    const map='https://yandex.uz/maps/?text='+encodeURIComponent(address+', Uzbekistan');
     const phone=String(row.phone || '').replace(/[^+0-9]/g,'');
     const formatted=phone.replace(/^(\+998)(\d\d)(\d{3})(\d\d)(\d\d)$/,'$1 $2 $3 $4 $5');
     const saved=!isLab && favorites.includes(row.id);
@@ -404,11 +404,10 @@ const ShifoDirectory = (() => {
       '<span class="sd-type">'+getLocalized(row.specialty)+'</span><h3>'+title+'</h3>'+
       (row.facility?'<strong>'+e(row.facility)+'</strong>':'')+
       (row.exp?'<span>'+getLocalized(row.exp)+'</span>':'')+
-      '<span>'+e(address)+'</span>'+
+      (address?'<a class="sd-address-link" href="'+e(map)+'" target="_blank" rel="noopener noreferrer">'+e(address)+' ↗</a>':'')+
       '<div class="sd-bottom"><small>'+word(isLab?'hotline':'contact')+'</small><div class="sd-links">'+
       (/^\+998\d{9}$/.test(phone)?'<a class="sd-call" href="tel:'+phone+'">'+formatted+'</a>':'')+
-      (address?'<a href="'+e(map)+'" target="_blank" rel="noopener noreferrer">'+word('map')+' ↗</a>':'')+
-      '</div><small>'+(row.url?'<a target="_blank" rel="noopener noreferrer" href="'+e(row.url)+'">'+word('source')+' ↗</a> · <time datetime="'+row.reviewed+'">31.12.2026</time>':word('approved'))+'</small></div>'+
+      '</div></div>'+
       '</article>';
   }
   function labList(query) {
