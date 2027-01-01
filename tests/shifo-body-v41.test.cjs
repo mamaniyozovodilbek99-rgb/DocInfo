@@ -27,6 +27,20 @@ const root = path.resolve(__dirname, '../shifotop/Shifotop');
   assert.equal(THREE.REVISION, '170');
   const human = buildMannequin(THREE);
   assert.ok(human.pickMeshes.length > 25);
+  // Reference-inspired anatomical rendering: true 3D muscle/tendon geometry
+  // is non-pickable so the original interactive body-region UX stays intact.
+  assert.ok(human.anatomyOverlays.length > 100, 'Need rich skeletal muscle detail, not a painted mannequin');
+  assert.ok(human.anatomyOverlays.length < 430, 'Keep overlay draw calls safe on phones');
+  assert(human.anatomyOverlays.some(m=>m.userData.anatomy==='tendon'),'Missing ivory tendons');
+  assert(human.anatomyOverlays.some(m=>m.userData.anatomy==='muscle-fiber'),'Missing anatomical striations');
+  assert(human.anatomyOverlays.some(m=>m.userData.bodyRegion==='back'),'Missing genuine posterior view');
+  for(const overlay of human.anatomyOverlays){
+    assert(overlay.isMesh);
+    assert(!human.pickMeshes.includes(overlay),'Decorations should not hijack the anatomical click targets');
+    assert(regions.some(r=>r.id===overlay.userData.bodyRegion),'Every overlay is mapped to a selectable body area');
+    assert(human.geometries.has(overlay.geometry));
+    assert(human.materials.has(overlay.material));
+  }
   const bounds = new THREE.Box3().setFromObject(human.group);
   const size = bounds.getSize(new THREE.Vector3());
   assert.ok(size.y > 3.5 && size.y < 4.1);
@@ -58,8 +72,12 @@ const root = path.resolve(__dirname, '../shifotop/Shifotop');
   human.group.rotation.y = Math.PI / 2;
   assert.equal(hit([5, 0.75, 0], [-1, 0, 0]), 'chest');
   human.highlight('chest');
-  assert.equal(human.pickMeshes.find(mesh => mesh.userData.region === 'chest').material.color.getHex(), 0x65c7ec);
-  assert.equal(human.pickMeshes.find(mesh => mesh.userData.region === 'head').material.color.getHex(), 0xdce7ed);
+  assert.equal(human.pickMeshes.find(mesh => mesh.userData.region === 'chest').material.color.getHex(), 0xf99380);
+  assert.equal(human.anatomyOverlays.find(mesh => mesh.userData.bodyRegion === 'chest' && mesh.userData.anatomy === 'muscle').material.color.getHex(), 0xffad89);
+  assert.equal(human.pickMeshes.find(mesh => mesh.userData.region === 'head').material.color.getHex(), 0x9b2833);
+  assert(source.includes("perspectiveButtons = ['front', 'rear']"), 'Front/rear viewing must remain accessible');
+  assert(source.includes("sf-body-muscle-legend"),'Anatomy palette requires a muscle/tendon key');
+  assert(source.includes("chooseView(side)"),'Front and rear buttons must rotate the genuine 3D model');
   assert.equal(navigationFor('unknown', 'general'), null);
   assert.equal(navigationFor('head', 'orthopedics'), null);
   for (const lang of ['uz', 'ru', 'en']) {
@@ -96,5 +114,5 @@ const root = path.resolve(__dirname, '../shifotop/Shifotop');
   assert.equal(disposed, human.geometries.size);
   for (const material of human.materials) material.dispose();
   assert.equal(/\.innerHTML\s*=|insertAdjacentHTML|document\.write\s*\(/.test(source), false);
-  console.log(`PASS: Three r170; ${human.pickMeshes.length} meshes / ${triangles} triangles; geometry, 10 regions + rotated ray, selection, catalog aliases, locales and disposal.`);
+  console.log(`PASS: Three r170; ${human.pickMeshes.length} picking meshes, ${human.anatomyOverlays.length} anatomical overlays / ${triangles} picking triangles; 10 region rays, highlight, locales and resource disposal.`);
 })().catch(error => { console.error(error); process.exitCode = 1; });
