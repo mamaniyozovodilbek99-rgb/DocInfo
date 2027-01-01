@@ -519,6 +519,7 @@
       dialog.lang = language;
       dialog.dataset.source = state.source;
       dialog.querySelectorAll('[data-sf-step-text]').forEach(function (el) { el.textContent = words[el.getAttribute('data-sf-step-text')]; });
+      var exitButton=dialog.querySelector('.sf-steps-close');if(exitButton)exitButton.setAttribute('aria-label',language==='uz'?'Yopish':language==='ru'?'Закрыть':'Close');
       nodes.count.textContent = Number.isFinite(state.steps) ? state.steps.toLocaleString(language === 'uz' ? 'uz-UZ' : language === 'ru' ? 'ru-RU' : 'en-US') : '—';
       var statusText = words[state.status] || words.idle;
       if (nodes.status.textContent !== statusText) nodes.status.textContent = statusText;
