@@ -53,3 +53,78 @@ html.dark #sfBodyDialog .sf-body-stage, body.dark #sfBodyDialog .sf-body-stage {
 html.dark #sfBodyDialog .sf-body-gesture, body.dark #sfBodyDialog .sf-body-gesture { color: #d0e8f9; background: #0b2845e8; border-color: #476d8c80; }
 @media (max-width: 350px) { #sfBodyDialog .sf-body-top { gap: 7px; padding: 11px 9px; } #sfBodyDialog .sf-body-top h2 { font-size: 20px; } #sfBodyDialog .sf-body-content { padding: 15px 13px 19px; } #sfBodyDialog .sf-body-controls { gap: 8px; } #sfBodyDialog .sf-body-part { font-size: 11px; } }
 @media (prefers-reduced-motion: reduce) { #sfBodyDialog *, #sfBodyDialog *::before, #sfBodyDialog *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+
+/* ShifoBody v46 — anatomical illustration-inspired, interactive 3D atlas look. */
+#sfBodyDialog .sf-body-stage{
+  height:clamp(350px,55dvh,505px);
+  background:
+    radial-gradient(ellipse at 50% 48%,#fffefa 8%,#f9f6ef 57%,#e2edf5 100%);
+  isolation:isolate;
+}
+#sfBodyDialog .sf-body-viewport{z-index:0}
+#sfBodyDialog .sf-body-perspectives{
+  position:absolute;z-index:2;top:12px;left:11px;display:flex;align-items:center;
+  gap:6px;padding:4px;border:1px solid #d4e5ee;border-radius:13px;
+  background:#ffffffea;box-shadow:0 4px 12px #244d6320;
+}
+#sfBodyDialog .sf-body-perspective{
+  display:inline-flex;align-items:center;justify-content:center;width:auto;
+  min-width:72px;min-height:36px;padding:6px 10px;
+  border:1px solid transparent;border-radius:9px;
+  background:transparent;color:#42627b;font:750 11px/1.2 Arial,sans-serif;
+}
+#sfBodyDialog .sf-body-perspective[aria-pressed="true"]{
+  background:#ae3039;color:#fff;border-color:#b94045;
+  box-shadow:0 3px 9px #9d27342d;
+}
+#sfBodyDialog .sf-body-muscle-legend{
+  position:absolute;z-index:2;bottom:43px;left:11px;display:flex;align-items:center;
+  gap:11px;padding:7px 10px;border:1px solid #e5d6ca;border-radius:10px;
+  background:#fffdf6e8;box-shadow:0 3px 12px #63302912;pointer-events:none;
+}
+#sfBodyDialog .sf-body-legend-item{
+  display:inline-flex;align-items:center;gap:5px;
+  color:#5b4f4a;font:700 10px/1.2 Arial,sans-serif;
+}
+#sfBodyDialog .sf-body-legend-item i{
+  display:inline-block;width:10px;height:10px;flex:none;border-radius:50%;
+  border:1px solid #ffffffaa;
+}
+#sfBodyDialog .sf-body-muscle-dot{background:#bb3643}
+#sfBodyDialog .sf-body-tendon-dot{background:#eee0c6;border-color:#b7a79d!important}
+#sfBodyDialog .sf-body-gesture{
+  background:#fffaf0ed;border-color:#dcccb8;color:#69463d;
+}
+#sfBodyDialog .sf-body-part[aria-pressed="true"]{
+  background:#b12f3b;border-color:#8f2330;box-shadow:0 3px 9px #96323b29;
+}
+#sfBodyDialog .sf-body-info{
+  border-color:#ead8d6;background:linear-gradient(152deg,#fffefa,#fff7f5);
+}
+#sfBodyDialog .sf-body-eyebrow{color:#9f3340}
+#sfBodyDialog .sf-body-specialty{background:#fff1ed;border-color:#efd5d1;color:#973444}
+html.dark #sfBodyDialog .sf-body-stage,body.dark #sfBodyDialog .sf-body-stage{
+  background:radial-gradient(ellipse at 50% 47%,#3c4650,#233747 70%,#142635);
+}
+html.dark #sfBodyDialog .sf-body-perspectives,body.dark #sfBodyDialog .sf-body-perspectives{
+  background:#173047e9;border-color:#42657c;
+}
+html.dark #sfBodyDialog .sf-body-perspective,body.dark #sfBodyDialog .sf-body-perspective{color:#d6e5f1}
+html.dark #sfBodyDialog .sf-body-perspective[aria-pressed="true"],
+body.dark #sfBodyDialog .sf-body-perspective[aria-pressed="true"]{background:#a63d49;color:#fff}
+html.dark #sfBodyDialog .sf-body-muscle-legend,body.dark #sfBodyDialog .sf-body-muscle-legend{
+  background:#253849e8;border-color:#5a6770;
+}
+html.dark #sfBodyDialog .sf-body-legend-item,body.dark #sfBodyDialog .sf-body-legend-item{color:#f3e7dd}
+html.dark #sfBodyDialog .sf-body-info,body.dark #sfBodyDialog .sf-body-info{
+  background:#132d45;border-color:#3b596e;
+}
+html.dark #sfBodyDialog .sf-body-specialty,body.dark #sfBodyDialog .sf-body-specialty{
+  background:#50333a;border-color:#79464d;color:#ffe5e4;
+}
+@media(max-width:350px){
+  #sfBodyDialog .sf-body-perspectives{left:6px;top:8px;gap:3px}
+  #sfBodyDialog .sf-body-perspective{min-width:66px;padding:5px 7px;font-size:10px}
+  #sfBodyDialog .sf-body-muscle-legend{left:6px;gap:7px;padding:6px 8px}
+}
