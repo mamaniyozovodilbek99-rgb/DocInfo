@@ -1470,3 +1470,27 @@
             if(fm) fm.classList.add('hidden'); 
         }
     
+
+// Consistent keyboard dismissal for the topmost open dialog.
+// Reuses the same close actions as the visible X buttons.
+document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const dialogs = [
+        ['adminFullDetailModal', 'closeAdminFullDetailModal'],
+        ['bookingModal', 'closeBookingModal'],
+        ['detailModal', 'closeDetailModal'],
+        ['favoritesModal', 'closeFavoritesModal'],
+        ['aiModal', 'closeAiModal'],
+        ['sosModal', 'closeSosModal'],
+        ['aboutModal', 'closeAboutModal'],
+        ['adminLoginModal', 'closeAdminLoginModal']
+    ];
+    for (const [id, closeName] of dialogs) {
+        const dialog = document.getElementById(id);
+        if (dialog && !dialog.classList.contains('hidden') && typeof window[closeName] === 'function') {
+            window[closeName]();
+            event.preventDefault();
+            break;
+        }
+    }
+});
