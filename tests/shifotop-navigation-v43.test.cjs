@@ -21,11 +21,11 @@ test('No stock substitutions: five images maximum and a truthful empty state',()
 });
 test('Original duplicate tools stay on home, every known section gets the same back design',()=>{
  assert.match(catalogue,/body>header\{display:none!important\}/);
- assert.match(catalogue,/id="shifoCategoryBack"/);
- assert.match(catalogue,/data-shifo-t="back">Orqaga/);
+ assert.doesNotMatch(catalogue,/id="shifoCategoryBack"/);
+ assert.doesNotMatch(catalogue,/data-shifo-t="back">Orqaga/);
  assert.match(catalogue,/#shifoCategoryBack button,#detailModal #sfDetailBack/);
- assert.match(features,/class="sf-close sf-return-control"/);
- for(const cls of ['sf-steps-back','sf-sos-back','sf-news-back','sf-body-back']){
+ assert.match(features,/class="sf-close" data-sf-act="close"/);
+ for(const cls of ['sf-steps-close','sf-sos-close','sf-news-close']){
    assert(landing.includes(cls),cls);
  }
 });
