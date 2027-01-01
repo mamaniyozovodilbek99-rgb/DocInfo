@@ -4660,7 +4660,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
                 facility: document.getElementById('newItemFacility').value.trim(),
                 history: document.getElementById('newItemHistory').value.trim(),
                 address: { uz: addr, ru: addr, en: addr },
-                mapUrl: `https://yandex.uz/maps/?text=${encodeURIComponent(addr + ' ' + district + ' ' + region)}`,
+                mapUrl: `https://yandex.uz/maps/?rtext=~${encodeURIComponent(addr + ' ' + district + ' ' + region)}&rtt=auto`,
                 ...(isProvider(cat)?{}:{rating:5.0}),
                 bio: { uz: bio, ru: bio, en: bio },
                 images: finalImages,
