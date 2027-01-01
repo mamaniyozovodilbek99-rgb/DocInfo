@@ -270,7 +270,7 @@ const ShifoDirectory = (() => {
     const q=encodeURIComponent(address+', Uzbekistan');
     // A single address action opens the Yandex map/navigation handler.
     // Exact coordinates may be supplied later by a verified provider.
-    const yandex='https://yandex.uz/maps/?text='+q;
+    const yandex='https://yandex.uz/maps/?rtext=~'+q+'&rtt=auto';
     const phone=String(row.phone||'').replace(/[^+0-9]/g,'');
     const fmt=phone.replace(/^(\+998)(\d\d)(\d{3})(\d\d)(\d\d)$/,'$1 $2 $3 $4 $5');
     const facility=isDoctor?sampleData.clinics.find(x=>x.id===row.facilityId):null;
@@ -393,7 +393,7 @@ const ShifoDirectory = (() => {
     const e=escapeHtml, isLab=type==='labs';
     const name=getLocalized(row.name);
     const address=[row.region,row.district,row.address].filter(Boolean).map(getLocalizedText).join(', ');
-    const map='https://yandex.uz/maps/?text='+encodeURIComponent(address+', Uzbekistan');
+    const map='https://yandex.uz/maps/?rtext=~'+encodeURIComponent(address+', Uzbekistan')+'&rtt=auto';
     const phone=String(row.phone || '').replace(/[^+0-9]/g,'');
     const formatted=phone.replace(/^(\+998)(\d\d)(\d{3})(\d\d)(\d\d)$/,'$1 $2 $3 $4 $5');
     const saved=!isLab && favorites.includes(row.id);
