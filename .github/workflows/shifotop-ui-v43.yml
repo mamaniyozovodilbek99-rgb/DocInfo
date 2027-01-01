@@ -4,6 +4,8 @@ on:
     paths:
       - "shifotop/Shifotop/index.html"
       - "shifotop/Shifotop/free-home.html"
+      - "shifotop/Shifotop/sw.js"
+      - "tests/shifotop-sw-v41.test.cjs"
       - "shifotop/Shifotop/assets/shifo-directory.*"
       - "tests/shifo-directory.test.cjs"
       - "tests/shifotop-navigation-v43.test.cjs"
@@ -22,3 +24,5 @@ jobs:
         run: node tests/shifo-directory.test.cjs
       - name: Navigation, image rights, layout and syntax checks
         run: node --test tests/shifotop-navigation-v43.test.cjs
+      - name: PWA cache activation and offline behavior
+        run: node tests/shifotop-sw-v41.test.cjs
