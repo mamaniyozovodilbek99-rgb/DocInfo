@@ -3714,6 +3714,10 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
         const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_qMna41INOAeEE6_SyTD4VQ_KTw8tOKN';
         const supabaseClient = (window.supabase && !SUPABASE_URL.includes('YOUR_PROJECT') && !SUPABASE_PUBLISHABLE_KEY.startsWith('YOUR_'))
             ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage } }) : null;
+        // Feature-gated public review backend. Enable v2 only after migration,
+        // live RLS security test and a read check from an independent browser.
+        const shifoReviewsV2=()=>window.SHIFOTOP_REVIEWS_BACKEND==='v2';
+        const shifoReviewsQuery=()=>supabaseClient.from(shifoReviewsV2()?'shifotop_public_reviews':'reviews');
         let currentLang = 'uz';
         let currentTab = 'doctors';
         let favorites = (() => { try { const value = JSON.parse(localStorage.getItem('shifotop:favorites') || '[]'); return Array.isArray(value) ? value : []; } catch { return []; } })();
@@ -4832,7 +4836,7 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             let reviewsTimeout;
             try {
                 if (supabaseClient) {
-                    const reviewsRequest = supabaseClient.from('reviews').select('author,body,rating,created_at').eq('item_id', String(itemId)).eq('category', categoryKey).order('created_at', { ascending: false });
+                    const reviewsRequest = shifoReviewsQuery().select('author,body,rating,created_at').eq('item_id', String(itemId)).eq('category', categoryKey).order('created_at', { ascending: false });
                     const { data: remoteReviews, error } = await Promise.race([
                         reviewsRequest,
                         new Promise(resolve => {
@@ -5038,8 +5042,8 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
         async function submitReview(categoryKey, itemId) {
             const author = document.getElementById('reviewAuthorInput').value.trim();
             const text = document.getElementById('reviewTextInput').value.trim();
-            if (!author || !text) {
-                alert("Iltimos, ismingiz va fikringizni yozing!");
+            if (author.length<2 || author.length>60 || text.length<5 || text.length>1500 || !Number.isInteger(reviewStarRating) || reviewStarRating<1 || reviewStarRating>5) {
+                alert("Ismingizni, 1–5 bahoni va 5–1500 belgilik fikrni kiriting.");
                 return;
             }
 
@@ -5048,8 +5052,27 @@ html body #shifoQuickMenu .shifo-home-top > .shifo-notify > span {position:absol
             if (!item) return;
 
             if (supabaseClient) {
-                const { error } = await supabaseClient.from('reviews').insert({ item_id: String(itemId), category: categoryKey, author, body: text, rating: reviewStarRating });
-                if (error) { alert('Fikr yuborilmadi: ' + error.message); return; }
+                if(shifoReviewsV2()){
+                    const {data:identity,error:identityError}=await supabaseClient.auth.getUser();
+                    if(identityError||!identity?.user?.id||identity.user.is_anonymous){
+                        alert("Haqiqiy izoh qoldirish uchun telefon orqali akkauntingizga kiring.");
+                        window.shifoAuthOpen?.();
+                        return;
+                    }
+                }
+                const { error } = await shifoReviewsQuery().insert({
+                    item_id: String(itemId),category:categoryKey,author,body:text,rating:reviewStarRating
+                });
+                if(error){
+                    alert(error.code==='23505'?"Ushbu profilga izoh qoldirgansiz. Takror izoh qo‘shilmaydi.":'Fikr yuborilmadi: '+error.message);
+                    return;
+                }
+                if(shifoReviewsV2()){
+                    // Avoid a locally invented review: reload saved public rows from server.
+                    alert("Izoh Supabase’ga saqlandi. Boshqa foydalanuvchilar ham profilni ochganda ko‘ra oladi.");
+                    await openDetailModal(categoryKey,itemId);
+                    return;
+                }
             } else if (!requireSupabase()) return;
 
             if (!item.reviews) item.reviews = [];
