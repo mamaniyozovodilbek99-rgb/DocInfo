@@ -1412,7 +1412,7 @@
                                 <span class="text-[11px] text-cyan-600 font-bold hover:underline"><i class="fa-solid fa-expand mr-1"></i> To'liq ko'rish (${item.images ? item.images.length : 0} rasm)</span>
                             </div>
                             <div class="flex gap-3 items-center">
-                                <img src="${previewImg}" class="w-13 h-13 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-slate-600">
+                                <img loading="lazy" decoding="async" src="${previewImg}" class="w-13 h-13 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-slate-600">
                                 <div class="overflow-hidden">
                                     <h4 class="font-bold text-sm text-slate-900 dark:text-white truncate">${getLocalized(item.name)}</h4>
                                     <p class="text-xs text-cyan-600 font-semibold truncate">${getLocalized(item.specialty)} • ${escapeHtml(item.region)}</p>
@@ -1481,7 +1481,7 @@
                     <h5 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Yuklangan rasmlar (${allImgs.length}/5)</h5>
                     <div class="flex gap-2.5 overflow-x-auto pb-1 scrollbar-none">
                         ${allImgs.map(img => `
-                            <img src="${escapeHtml(img)}" onclick="setAdminImage(this.src)" class="w-16 h-16 rounded-xl object-cover border-2 border-slate-200 hover:border-cyan-600 cursor-pointer transition shrink-0">
+                            <img loading="lazy" decoding="async" src="${escapeHtml(img)}" onclick="setAdminImage(this.src)" class="w-16 h-16 rounded-xl object-cover border-2 border-slate-200 hover:border-cyan-600 cursor-pointer transition shrink-0">
                         `).join('')}
                     </div>
                 </div>
@@ -1605,7 +1605,7 @@
             if (!container) return;
             container.innerHTML = uploadedImagesBase64.map((img, i) => `
                 <div class="relative w-14 h-14 shrink-0 rounded-xl overflow-hidden border border-slate-200">
-                    <img src="${img}" class="w-full h-full object-cover">
+                    <img loading="lazy" decoding="async" src="${img}" class="w-full h-full object-cover">
                     <button type="button" onclick="removeUploadedImage(${i})" class="absolute top-0 right-0 bg-rose-500 text-white w-4 h-4 rounded-bl-lg text-[9px] flex items-center justify-center">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
@@ -1681,7 +1681,7 @@
                 <div class="bg-white/95 dark:bg-slate-800/95 backdrop-blur-sm rounded-3xl p-4 sm:p-5 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200/80 dark:border-slate-700/80 flex flex-col justify-between group">
                     <div onclick="openDetailModal('${currentTab}', '${item.id}')" class="cursor-pointer">
                         <div class="relative overflow-hidden rounded-2xl mb-4 h-48 bg-slate-100 dark:bg-slate-700">
-                            <img src="${escapeHtml(mainImg)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
+                            <img loading="lazy" decoding="async" src="${escapeHtml(mainImg)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
                             
                             <div class="absolute top-3 left-3 flex flex-col gap-1 items-start">
                                 ${item.exp ? `<span class="bg-slate-900/80 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-sm">${getLocalized(item.exp)}</span>` : ''}
@@ -1756,7 +1756,7 @@
                 <div class="bg-white/95 dark:bg-slate-800/95 backdrop-blur-sm rounded-3xl p-4 sm:p-5 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200/80 dark:border-slate-700/80 flex flex-col justify-between group">
                     <div onclick="openDetailModal('${currentTab}', '${item.id}')" class="cursor-pointer">
                         <div class="relative overflow-hidden rounded-2xl mb-4 h-48 bg-slate-100 dark:bg-slate-700">
-                            <img src="${escapeHtml(mainImg)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
+                            <img loading="lazy" decoding="async" src="${escapeHtml(mainImg)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
                             <div class="absolute top-3 left-3 flex flex-col gap-1 items-start">
                                 ${item.exp ? `<span class="bg-slate-900/80 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-sm">${getLocalized(item.exp)}</span>` : ''}
                                 ${item.insurance && item.insurance.length > 0 ? `<span class="bg-emerald-600/90 backdrop-blur-md text-white text-[9px] font-bold px-2 py-0.5 rounded-md shadow-sm flex items-center gap-1"><i class="fa-solid fa-shield-halved"></i> Sug'urta</span>` : ''}
@@ -1841,7 +1841,7 @@
                         <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Rasmlar galereyasi (${allImages.length})</h4>
                         <div class="flex gap-2.5 overflow-x-auto pb-1 scrollbar-none">
                             ${allImages.map(img => `
-                                <img src="${escapeHtml(img)}" onclick="setDetailImage(this.src)" class="w-16 h-16 rounded-xl object-cover border-2 border-transparent hover:border-cyan-600 cursor-pointer transition shrink-0 shadow-sm">
+                                <img loading="lazy" decoding="async" src="${escapeHtml(img)}" onclick="setDetailImage(this.src)" class="w-16 h-16 rounded-xl object-cover border-2 border-transparent hover:border-cyan-600 cursor-pointer transition shrink-0 shadow-sm">
                             `).join('')}
                         </div>
                     </div>
@@ -1943,7 +1943,7 @@
                                 return `
                                 <div onclick="openDetailModal('${categoryKey}', '${rec.id}')" class="p-3 rounded-2xl border border-slate-100 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-700/30 hover:border-cyan-500 transition cursor-pointer flex flex-col justify-between">
                                     <div>
-                                        <img src="${recImg}" class="w-full h-24 object-cover rounded-xl mb-2">
+                                        <img loading="lazy" decoding="async" src="${recImg}" class="w-full h-24 object-cover rounded-xl mb-2">
                                         <h5 class="font-bold text-xs text-slate-900 dark:text-white line-clamp-1">${getLocalized(rec.name)}</h5>
                                         <p class="text-[11px] text-cyan-600 font-semibold line-clamp-1">${getLocalized(rec.specialty)}</p>
                                         <p class="text-[10px] text-slate-400 mt-0.5"><i class="fa-solid fa-briefcase"></i> ${getLocalized(rec.exp)}</p>
