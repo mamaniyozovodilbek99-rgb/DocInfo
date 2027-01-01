@@ -5,7 +5,7 @@ const read=rel=>readFileSync(path.join(home,rel),'utf8');
 const directory=read('assets/shifo-directory.js'),catalogue=read('index.html'),landing=read('free-home.html'),css=read('assets/shifo-directory.css');
 
 test('Provider pages show a tappable Yandex address, never redundant buttons or visible evidence links',()=>{
- assert.match(directory,/const yandex='https:\/\/yandex\.uz\/maps\/\?text='/);
+ assert.match(directory,/const yandex='https:\/\/yandex\.uz\/maps\/\?rtext=~'/);
  assert.match(directory,/class="sd-address-link"/);
  assert.doesNotMatch(directory,/Google Maps ↗|Yandex Maps ↗/);
  assert.doesNotMatch(directory,/\+word\('source'\)\+' ↗/);
