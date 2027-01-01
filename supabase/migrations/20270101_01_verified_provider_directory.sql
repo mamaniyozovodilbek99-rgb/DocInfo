@@ -171,7 +171,10 @@ revoke all on public.st_provider_organizations, public.st_provider_branches,
 grant select on public.st_provider_organizations,public.st_provider_branches,
  public.st_provider_doctors,public.st_provider_specialties,
  public.st_provider_doctor_specialties,public.st_provider_workplaces,
- public.st_provider_social_links,public.st_provider_reviews to anon,authenticated;
+ public.st_provider_social_links to anon,authenticated;
+-- Exclude private author_user_id and moderation_status from browser reads.
+grant select (id,doctor_id,author_display_name,body,rating,created_at)
+ on public.st_provider_reviews to anon,authenticated;
 grant insert (doctor_id,author_user_id,author_display_name,body,rating)
  on public.st_provider_reviews to authenticated;
 
