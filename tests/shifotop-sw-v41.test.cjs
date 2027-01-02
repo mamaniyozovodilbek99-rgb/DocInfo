@@ -36,9 +36,14 @@ async function lifecycle(name) {
   await pending;
 }
 function fetchEvent(url, options = {}) {
+  const pending = [];
   let response;
-  callbacks.fetch({ request: { url, method: options.method || 'GET', mode: options.mode || 'cors' }, respondWith: value => { response = value; } });
-  return response;
+  callbacks.fetch({
+    request: { url, method: options.method || 'GET', mode: options.mode || 'cors' },
+    waitUntil: value => pending.push(value),
+    respondWith: value => { response = value; }
+  });
+  return response && Promise.all([response, ...pending]).then(([result]) => result);
 }
 (async () => {
   await lifecycle('install');
@@ -67,5 +72,36 @@ function fetchEvent(url, options = {}) {
   assert.equal(fetchEvent(scope + 'assets/shifo-unified-v32.css?v=40'), undefined);
   files.delete(scope + 'free-home.html');
   assert.equal((await fetchEvent(scope, { mode: 'navigate' })).status, 503);
-  console.log('Service worker: offline home/assets, cache scope, private-response exclusion and cache migration pass.');
+  // An online visit must replace the initial snapshot even without a new worker.
+  const homeURL = scope + 'free-home.html';
+  const navigate = (url = homeURL) => fetchEvent(url, { mode: 'navigate' });
+  const html = (body, headers = {}) => new Response(body, {
+    headers: { 'Content-Type': 'text/html; charset=utf-8', ...headers }
+  });
+  const offline = sandbox.fetch;
+  files.set(homeURL, html('old'));
+  sandbox.fetch = async () => html('new');
+  assert.equal(await (await navigate()).text(), 'new');
+  sandbox.fetch = offline;
+  assert.equal(await (await navigate(scope + '?lang=uz')).clone().text(), 'new',
+    'Offline navigation should use the latest public home');
+
+  // A route, private response, or error must never replace the public document.
+  const redirected = html('redirect');
+  Object.defineProperty(redirected, 'redirected', { value: true });
+  for (const [url, response] of [
+    [scope, html('index')], [homeURL + '?open=profile', html('profile')],
+    [homeURL, html('private', { 'Cache-Control': 'private, no-cache' })],
+    [homeURL, html('personal', { Vary: 'Accept-Encoding, Cookie' })],
+    [homeURL, redirected], [homeURL, new Response('not HTML')],
+    [homeURL, new Response('error', { status: 500, headers: { 'Content-Type': 'text/html' } })]
+  ]) {
+    sandbox.fetch = async () => response;
+    assert.equal(await navigate(url), response);
+    assert.equal(await files.get(homeURL).clone().text(), 'new');
+  }
+  cache.put = async () => { throw new Error('quota exceeded'); };
+  sandbox.fetch = async () => html('live');
+  assert.equal(await (await navigate()).text(), 'live', 'Cache failure must not mask online content');
+  console.log('Service worker: home refresh, offline home/assets, cache scope, private-response exclusion and cache migration pass.');
 })().catch(error => { console.error(error); process.exitCode = 1; });
