@@ -497,6 +497,7 @@
     return {group,pickMeshes,anatomyOverlays,geometries,materials,textures,highlight,setLayer};
   }
 
+  const handFocusX = .73;
   function selectRegion(id, fromList) {
     if (!regions.some(function (part) { return part.id === id; })) return;
     selected = id;
@@ -507,7 +508,7 @@
       distance=['head','hands','feet','neck'].includes(id)?2.15:3.42;
       const center={head:1.56,neck:1.23,chest:.79,abdomen:.24,back:.52,pelvis:-.16,arms:.45,hands:-.48,legs:-.98,feet:-1.83};
       panY=center[id];panX=0;
-      if(['arms','hands'].includes(id)){yaw=0;panX=id==='arms'?.56:.73;}
+      if(['arms','hands'].includes(id)){yaw=0;panX=id==='arms' ? .56 : handFocusX;}
       if(!['arms','hands','chest','abdomen','back','pelvis'].includes(id))yaw=0;
       dialog.scrollTop=0;
     }
@@ -569,11 +570,13 @@
   }
   function chooseView(direction){
     setSpin(false);
-    panX=0;
+    // Keep the focused palm in frame as it crosses to the other side of the screen.
+    const focusX = selected === 'hands' && distance < 5.7 ? handFocusX : 0;
     const target=direction==='rear'?Math.PI:0;
     const delta=Math.atan2(Math.sin(target-yaw),Math.cos(target-yaw));
-    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){yaw=target;pitch=0;}
-    else tween={start:performance.now(),from:yaw,pitch,delta};
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      yaw=target; pitch=0; panX=focusX*Math.cos(yaw);
+    } else tween={start:performance.now(),from:yaw,pitch,delta,focusX};
     updatePerspectiveButtons();schedule();
   }
   function updatePerspectiveButtons() {
@@ -601,6 +604,7 @@
     if(tween){
       const t=clamp((now-tween.start)/510,0,1), eased=t*t*(3-2*t);
       yaw=tween.from+tween.delta*eased; pitch=tween.pitch*(1-eased);
+      panX=tween.focusX*Math.cos(yaw);
       if(t===1)tween=null;
     }
     if(spinning){
