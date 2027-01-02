@@ -672,7 +672,6 @@
     canvas.addEventListener('lostpointercapture', function (event) { finishPointer(event, true); }, { signal: signal });
     canvas.addEventListener('wheel', function (event) { event.preventDefault(); zoom(Math.exp(clamp(event.deltaY, -100, 100) * 0.002)); }, { passive: false, signal: signal });
     canvas.addEventListener('keydown', function (event) {
-      setSpin(false);
       if (event.key === 'ArrowLeft') yaw -= 0.16;
       else if (event.key === 'ArrowRight') yaw += 0.16;
       else if (event.key === 'ArrowUp') pitch = clamp(pitch - 0.10, -0.36, 0.36);
@@ -681,6 +680,7 @@
       else if (event.key === '-' || event.key === '_') zoom(1.12);
       else if (event.key === 'Home') resetView();
       else return;
+      if (spinning || tween) setSpin(false);
       event.preventDefault(); schedule();
     }, { signal: signal });
     canvas.addEventListener('webglcontextlost', function (event) { event.preventDefault(); if (!closing && dialog.open) fallback(); }, { signal: signal });
