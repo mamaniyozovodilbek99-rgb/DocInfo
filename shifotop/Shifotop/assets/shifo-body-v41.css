@@ -109,6 +109,12 @@ html.dark #sfBodyDialog .sf-body-gesture, body.dark #sfBodyDialog .sf-body-gestu
 #sfBodyDialog .sf-body-controls [data-action=reset] {background:var(--sf-body-blue);color:#fff}
 #sfBodyDialog .sf-body-info {margin:0 0 14px}
 #sfBodyDialog .sf-body-info:empty {display:none}
+/* ST-UI-004: the dark-mode reset action needs a dark foreground on its
+   light-blue background. White text measured 1.64:1 against #8ad3ff. */
+html.dark #sfBodyDialog .sf-body-controls [data-action=reset],
+body.dark #sfBodyDialog .sf-body-controls [data-action=reset] {
+  color:#06213a;
+}
 @media(max-width:410px){
   #sfBodyDialog .sf-body-layer {font-size:11px;padding:6px 4px}
   #sfBodyDialog .sf-body-layers {gap:1px;padding-inline:3px}
