@@ -12,7 +12,17 @@ const root = path.resolve(__dirname, '../shifotop/Shifotop');
   const source = fs.readFileSync(path.join(root, 'assets/shifo-body-v41.js'), 'utf8');
   const exportLine = 'window.ShifoBody = Object.freeze({ version: 41, open: open, close: close });';
   assert.ok(source.includes(exportLine), 'Test instrumentation must match the module export.');
-  const testSource = source.replace(exportLine, 'window.__test={buildMannequin,regions,navigationFor,tr,softwareRenderer};');
+  const testSource = source.replace(exportLine, `
+    window.__test = {
+      buildMannequin, regions, navigationFor, tr, softwareRenderer,
+      selectRegion, chooseView, draw, resetView,
+      attach(g, width, height) {
+        graphics = g;
+        viewport = {clientWidth: width, clientHeight: height};
+        dialog = {open: true};
+        readout = {};
+      }
+    };`);
   const sandbox = {
     URL,
     document: {
@@ -158,6 +168,38 @@ const root = path.resolve(__dirname, '../shifotop/Shifotop');
   }
   assert.notDeepEqual(frames[0],frames[1]);
   renderer.dispose();
+
+  // ST-JS-001: project the same hand through the real view and camera code.
+  const api = sandbox.window.__test;
+  const hand = human.pickMeshes.find(mesh => mesh.userData.region === 'hands' && mesh.position.x > 0);
+  const mockRenderer = {
+    setSize() {},
+    render(scene, camera) { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true); }
+  };
+  sandbox.performance = { now: () => 0 };
+  sandbox.window.requestAnimationFrame = () => 1;
+  for (const [width, height] of [[372, 464], [422, 526], [302, 338]]) {
+    for (const reduced of [false, true]) {
+      sandbox.window.matchMedia = () => ({ matches: reduced });
+      api.attach({ human, scene, camera, renderer: mockRenderer, canvas: { dataset: {} } }, width, height);
+      api.selectRegion('hands', true);
+      api.draw(0);
+      for (const side of ['front', 'rear', 'front']) {
+        api.chooseView(side);
+        const palm = new THREE.Vector3();
+        for (const ms of reduced ? [0] : [0, 125, 255, 385, 510]) {
+          api.draw(ms);
+          hand.getWorldPosition(palm).project(camera);
+          assert.ok(Math.abs(palm.x) < 1 && Math.abs(palm.y) < 1 && Math.abs(palm.z) < 1,
+            `ST-JS-001: ${width}x${height} ${side} ${ms}ms reduced=${reduced}, projected palm ${palm.toArray()}`);
+        }
+        assert.equal(Math.sign(palm.x), side === 'front' ? 1 : -1);
+      }
+      api.resetView();
+      api.draw(600);
+      assert.equal(camera.position.x, 0);
+    }
+  }
   const texture=[...human.textures][0];
   assert(texture.isDataTexture);
   texture.dispose();
