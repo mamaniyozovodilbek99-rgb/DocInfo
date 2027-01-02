@@ -25,10 +25,24 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || url.origin !== scope.origin) return;
   const isHome = url.pathname === scope.pathname || url.pathname === new URL(homeURL).pathname;
   if (request.mode === 'navigate' && isHome) {
-    event.respondWith(fetch(request).catch(async () =>
-      (await caches.match(homeURL)) || new Response('ShifoTop: internetga qayta ulaning.', {
+    const network = fetch(request);
+    // Refresh only the static document already in APP_SHELL, never the router or query URLs.
+    if (url.href === homeURL) {
+      event.waitUntil(network.then(response => {
+        if (response.status !== 200 || response.redirected ||
+            !/^text\/html(?:\s*;|$)/i.test(response.headers.get('Content-Type') || '') ||
+            /\bprivate\b/i.test(response.headers.get('Cache-Control') || '') ||
+            /\b(cookie|authorization)\b/i.test(response.headers.get('Vary') || '')) return;
+        const snapshot = response.clone();
+        return caches.open(CACHE_NAME).then(cache => cache.put(homeURL, snapshot));
+      }).catch(() => {})); // Storage failure must not replace a successful online response.
+    }
+    event.respondWith(network.catch(async () => {
+      const cache = await caches.open(CACHE_NAME);
+      return (await cache.match(homeURL)) || new Response('ShifoTop: internetga qayta ulaning.', {
         status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-      })));
+      });
+    }));
     return;
   }
   // Cache only the public application assets. Account/API responses are excluded.
