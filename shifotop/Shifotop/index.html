@@ -3008,6 +3008,18 @@ html:not(.dark) .sf-panel,html:not(.dark) .shifo-feature-content,html:not(.dark)
 html:not(.dark) .sf-panel button,html:not(.dark) .shifo-feature-content button{border-radius:14px}
 @media(max-width:400px){#shifoQuickMenu{padding:7px 9px 98px!important}#shifoQuickMenu .tiles{gap:0 1px!important}html:not(.dark) #shifoQuickMenu .tiles>button{min-height:75px!important;height:75px!important;max-height:75px!important}html:not(.dark) #shifoQuickMenu .tiles>button .shifo-3d{height:58px!important;min-height:58px!important;max-height:58px!important}html:not(.dark) #shifoQuickMenu .tiles>button .shifo-3d img{height:58px!important;max-height:58px!important}#shifoQuickMenu .shifo-home-top .shifo-brand-heart{width:32px!important;height:34px!important;flex-basis:32px!important}#shifoQuickMenu .shifo-home-top .shifo-brand strong{font-size:20px!important}#shifoQuickMenu .shifo-home-top :is(.shifo-sos,.shifo-notify,.shifo-mini-control){width:28px!important;max-width:28px!important;min-width:28px!important;flex-basis:28px!important;height:31px!important}}
 </style>
+<style id="shifotop-v31-mobile-tile-label-fix">
+/* Keep two-line service names visible on narrow phones. The v30 fixed 58px
+   artwork plus a 75px tile clipped labels such as Xorijda davolanish. */
+@media (max-width:400px){
+  html:not(.dark) #shifoQuickMenu .tiles>button{
+    height:auto!important;min-height:82px!important;max-height:none!important;
+  }
+  html:not(.dark) #shifoQuickMenu .tiles>button b{
+    min-height:20px!important;line-height:1.08!important;
+  }
+}
+</style>
 <style id="shifotop-v31-layout-fix">
 /* v31: repair the desktop preview and phone layout without changing functions */
 :root{--sf31-max:445px}
