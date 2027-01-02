@@ -1,4 +1,4 @@
-/* ShifoBody v46 anatomical-muscle skin — original procedural model using local Three.js.
+/* ShifoBody v47 layered anatomical explorer — original procedural model using local Three.js.
  * Three.js 0.170.0 is loaded only on open. No scan, diagnosis, or body data upload.
  * Host integration: window.ShifoBody.open({onClose}); close(reason).
  * Cancel shifo-body:navigate to handle its {region, specialty, query, href} locally.
@@ -9,12 +9,20 @@
   const scriptURL = document.currentScript && document.currentScript.src || new URL('assets/shifo-body-v41.js', document.baseURI).href;
   const vendorURL = new URL('./vendor/three-0.170.0.module.min.mjs', scriptURL).href;
   const labels = {
-    title: ['3D mushaklar anatomiyasi', 'Анатомия мышц 3D', '3D muscle anatomy'],
-    subtitle: ['ShifoBody · mushak va paylar modeli', 'ShifoBody · модель мышц и сухожилий', 'ShifoBody · muscles and tendons'],
+    title: ['ShifoBody', 'ShifoBody', 'ShifoBody'],
+    subtitle: ['3D tana anatomiyasi', 'Анатомия тела в 3D', '3D body anatomy'],
+    layers: ['Qatlamlar', 'Слои', 'Layers'],
+    muscle: ['Mushaklar','Мышцы','Muscles'],
+    bone: ['Suyaklar','Кости','Bones'],
+    tendon: ['Paylar','Сухожилия','Tendons'],
+    nerve: ['Nervlar','Нервы','Nerves'],
+    all: ['Birgalikda','Вместе','Combined'],
+    spin: ['Avtomatik aylantirish','Автовращение','Auto-rotate'],
+    pause: ['To‘xtatish','Пауза','Pause rotation'],
     close: ['Yopish', 'Закрыть', 'Close'], back: ['Orqaga', 'Назад', 'Back'],
     loading: ['3D model tayyorlanmoqda…', 'Подготовка 3D-модели…', 'Preparing the 3D model…'],
     fallback: ['3D model bu qurilmada ochilmadi. Quyidagi ro‘yxatdan tana qismini tanlang.', '3D-модель недоступна на этом устройстве. Выберите область в списке ниже.', 'The 3D model could not open on this device. Choose an area from the list below.'],
-    gesture: ['3D mushaklarni aylantirish uchun suring · kattalashtirish uchun ikki barmoq', 'Проведите для поворота мышц · разведите пальцы для увеличения', 'Drag to rotate muscles · pinch to zoom'],
+    gesture: ['Aylantirish uchun suring · Ikki barmoq bilan kattalashtiring', 'Поворот свайпом · Масштаб двумя пальцами', 'Drag to rotate · Pinch to zoom'],
     canvas: ['Aylantiriladigan 3D tana modeli. Strelkalar bilan aylantiring, + yoki − bilan o‘lchamni o‘zgartiring. Tana qismlari quyida ham berilgan.', 'Вращаемая 3D-модель тела. Стрелки поворачивают, + и − меняют масштаб. Области также доступны в списке ниже.', 'Rotatable 3D body model. Arrow keys rotate; + and − zoom. Body areas are also available in the list below.'],
     left: ['Chapga aylantirish', 'Повернуть влево', 'Rotate left'], right: ['O‘ngga aylantirish', 'Повернуть вправо', 'Rotate right'],
     zoomIn: ['Kattalashtirish', 'Увеличить', 'Zoom in'], zoomOut: ['Kichraytirish', 'Уменьшить', 'Zoom out'],
@@ -23,11 +31,9 @@
     intro: ['Modelga yoki quyidagi nomlardan biriga bosing.', 'Нажмите на модель или название области ниже.', 'Tap the model or choose an area below.'],
     selected: ['Tanlangan soha', 'Выбранная область', 'Selected area'],
     specialists: ['Mutaxassislar katalogi', 'Каталог специалистов', 'Specialist directory'],
-    scope: ['Mushak va paylarning soddalashtirilgan 3D tasviri. Bu klinik anatomik atlas yoki tashxis emas; soha tanlovi mutaxassisni aniq belgilamaydi.', 'Упрощённая 3D-визуализация мышц и сухожилий. Это не клинический атлас и не диагноз.', 'Simplified 3D muscles and tendons. Not a clinical anatomy atlas or diagnosis; selecting an area does not establish the right specialist.'],
-    front: ['Old tomoni', 'Спереди', 'Front view'],
-    rear: ['Orqa tomoni', 'Сзади', 'Back view'],
-    muscleLegend: ['Mushaklar', 'Мышцы', 'Muscles'],
-    tendonLegend: ['Paylar', 'Сухожилия', 'Tendons'],
+    scope: ['Model o‘quv maqsadida soddalashtirilgan. Tashxis qo‘yish uchun mo‘ljallanmagan.','Упрощённая учебная модель. Не предназначена для диагностики.','Simplified educational model. Not for diagnosis.'],
+    front: ['Old', 'Спереди', 'Front'],
+    rear: ['Orqa', 'Сзади', 'Back'],
     general: ['Terapevt', 'Терапевт', 'General practitioner'],
     neurology: ['Nevrolog', 'Невролог', 'Neurologist'],
     cardiology: ['Kardiolog', 'Кардиолог', 'Cardiologist'],
@@ -54,6 +60,7 @@
 
   let dialog, stage, viewport, stageStatus, gesture, partList, info, title, controls, perspectiveButtons = [];
   let threePromise, graphics = null, frame = 0, sequence = 0, resizeObserver = null;
+  let layer='all', layerButtons=[], rotationButton, readout, spinning=false, previousTime=0, panY=0, panX=0, tween=null;
   let selected = '', yaw = -0.14, pitch = 0, distance = 5.7;
   let opener = null, previousOverflow = '', onClose = null, closing = false;
   const pointers = new Map();
@@ -67,10 +74,10 @@
   function symbol(name) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
-    const values = { back: 'M15 18l-6-6 6-6', close: 'M6 6l12 12M18 6 6 18', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', reset: 'M3 10a9 9 0 1 1 2 8M3 4v6h6', left: 'M9 7 4 12l5 5M4 12h16', right: 'm15 7 5 5-5 5M4 12h16', arrow: 'M5 12h14m-5-5 5 5-5 5' };
+    const values = { spin:'M8 4l12 8-12 8z', pause:'M8 5v14M16 5v14', back: 'M15 18l-6-6 6-6', close: 'M6 6l12 12M18 6 6 18', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', reset: 'M3 10a9 9 0 1 1 2 8M3 4v6h6', left: 'M9 7 4 12l5 5M4 12h16', right: 'm15 7 5 5-5 5M4 12h16', arrow: 'M5 12h14m-5-5 5 5-5 5' };
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('d', values[name] || values.arrow); svg.append(path); return svg;
   }
-  function control(label, icon, action) { const item = element('button', 'sf-body-control'); item.type = 'button'; item.setAttribute('aria-label', tr(label)); item.title = tr(label); item.append(symbol(icon)); item.addEventListener('click', action); return item; }
+  function control(label, icon, action) { const item = element('button', 'sf-body-control'); item.type = 'button'; item.setAttribute('aria-label', tr(label)); item.title = tr(label); item.dataset.action=label; item.append(symbol(icon)); item.addEventListener('click', action); return item; }
 
   /* The mannequin is built from original elliptical lofts and rounded limbs.
    * Each visible triangle belongs to a named pick region. No image planes or
@@ -138,155 +145,377 @@
       oval('feet', [side * 0.245, -1.875, 0.105], [0.105, 0.082, 0.225]);
     });
 
-    // Original 3D sculptural anatomy inspired by a muscle-and-tendon teaching chart.
-    // Decorative overlays are excluded from raycasting: taps still select the underlying
-    // 10 body regions and never infer a diagnosis or reveal private health data.
-    const anatomyOverlays = [];
-    const anatomySphere = new T.SphereGeometry(1, 12, 10);
-    const anatomyRod = new T.CylinderGeometry(1, 1, 1, 6, 1);
-    geometries.add(anatomySphere); geometries.add(anatomyRod);
-    const muscleTone = {}, tissue = {};
-    function material(name, color, roughness) {
-      const m = new T.MeshStandardMaterial({ color: color, roughness: roughness || 0.74, metalness: 0 });
-      materials.add(m); tissue[name] = m; return m;
+    // v47. Original educational illustration. Units follow the picking shell.
+    // The shell remains available for touches in gaps between ribs and nerves.
+    pickMeshes.forEach(o => { o.visible = false; });
+    const anatomyOverlays = [], batches = new Map(), textures = new Set();
+    const palette = {
+      muscle:0xb43234, deep:0x8f1d2b, light:0xd4564c, base:0x73222b,
+      'muscle-fiber':0xc66a58, tendon:0xf6ebd5, fascia:0xdbc2aa, bone:0xffedcd,
+      cartilage:0xbfa68a, cavity:0x382629, nerve:0xffbd22, brain:0xffac76,
+      iris:0x402729, eye:0xf3dbc2
+    };
+    const layerOf = kind => ['bone','cartilage','cavity'].includes(kind) ? 'bone' :
+      ['nerve','brain'].includes(kind) ? 'nerve' : kind==='tendon' ? 'tendon' : 'muscle';
+    // Mipmapped longitudinal striations follow the curved muscle surface.
+    const pixels = new Uint8Array(256*64*4);
+    for(let y=0;y<64;y++) for(let x=0;x<256;x++){
+      const i=(256*y+x)*4, t=y/63, a=x*Math.PI/128;
+      const wave = Math.sin(a*39+Math.sin(t*5+a*3))*.08 + Math.cos(67*a-t*4)*.05 + Math.sin(13*a)*.055;
+      const val = Math.min(255, 216*(1+wave)*(1-.28*Math.pow(2*t-1,4)));
+      pixels.set([val,val,val,255],i);
     }
-    material('tendon', 0xf3e8d8, 0.84);
-    material('fascia', 0xd9b5a9, 0.82);
-    material('groove', 0x651c25, 0.87);
-    material('fiber', 0xe0756f, 0.81);
-    regions.forEach(function (part) {
-      muscleTone[part.id] = material('muscle-' + part.id, 0xc33f47, 0.73);
-    });
-    function anatomyMesh(geometry, material, region, feature) {
-      const object = new T.Mesh(geometry, material);
-      object.userData.anatomy = feature;
-      object.userData.bodyRegion = region;
-      group.add(object); anatomyOverlays.push(object); return object;
+    const fiberMap = new T.DataTexture(pixels,256,64);
+    fiberMap.generateMipmaps=true; fiberMap.minFilter=T.LinearMipmapLinearFilter;
+    fiberMap.magFilter=T.LinearFilter; fiberMap.wrapS=T.RepeatWrapping; fiberMap.needsUpdate=true; textures.add(fiberMap);
+    // Batch adjacent structures by region, tissue and side for inexpensive cutaway views.
+    let side=0;
+    function add(geometry,region,kind,transform){
+      if(!side && layerOf(kind)==='muscle'){
+        // Build the common outer shell as two halves for the cutaway.
+        // Subdivide crossing triangles at the midline by clamping a copy of
+        // each half, keeping the centre closed in the standard view.
+        for(side of [-1,1]){
+          const half=geometry.clone(), pos=half.attributes.position;
+          if(transform)half.applyMatrix4(transform);
+          const indices=[],idx=half.index.array;
+          for(let i=0;i<idx.length;i+=3){
+            if(pos.getX(idx[i])*side>0||pos.getX(idx[i+1])*side>0||pos.getX(idx[i+2])*side>0)
+              indices.push(idx[i],idx[i+1],idx[i+2]);
+          }
+          
+          for(let i=0;i<pos.count;i++)if(pos.getX(i)*side<0)pos.setX(i,0);
+          half.setIndex(indices);
+          add(half,region,kind);
+        }
+        side=0;geometry.dispose();return;
+      }
+      const key = [region,kind,side].join('/');
+      if(!batches.has(key)) batches.set(key,{region,kind,side,positions:[],normals:[],uv:[],indices:[]});
+      const b=batches.get(key), offset=b.positions.length/3;
+      if(transform) geometry.applyMatrix4(transform);
+      for(const i of geometry.index.array)b.indices.push(offset+i);
+      for(const [dest,attr] of [['positions','position'],['normals','normal'],['uv','uv']])
+        for(const n of geometry.attributes[attr].array)b[dest].push(n);
+      geometry.dispose();
     }
-    function belly(region, pos, scale, tilt, shade) {
-      const m = anatomyMesh(anatomySphere, tissue[shade] || muscleTone[region], region, 'muscle');
-      m.position.set(...pos); m.scale.set(...scale); m.rotation.z = tilt || 0; return m;
+    // Sweep an elliptical cross section through an anatomical path. Parallel
+    // transport keeps the profile aligned even around joints and curved ribs.
+    function sweep(region,kind,path,n=10,steps=2){
+      const centers=path.map(p=>new T.Vector3(p[0]*(side||1),p[1],p[2]));
+      const curve=new T.CatmullRomCurve3(centers);
+      const count=(path.length-1)*steps;
+      const p=[],uv=[],idx=[];
+      let axis=new T.Vector3(1,0,0);
+      for(let i=0;i<=count;i++){
+        const t=i/count, center=curve.getPoint(t), tangent=curve.getTangent(t);
+        if(Math.abs(axis.dot(tangent))>.994)axis.set(0,1,0);
+        axis.addScaledVector(tangent,-axis.dot(tangent)).normalize();
+        const other=new T.Vector3().crossVectors(tangent,axis);
+        const j=Math.min(path.length-2,Math.floor(i/steps)), f=i/steps-j;
+        const a=path[j], b=path[j+1], w=a[3]*(1-f)+b[3]*f, d=(a[4]||a[3])*(1-f)+(b[4]||b[3])*f;
+        for(let k=0;k<=n;k++){
+          const theta=2*Math.PI*k/n;
+          const point=center.clone().addScaledVector(axis,w*Math.cos(theta)).addScaledVector(other,d*Math.sin(theta));
+          p.push(point.x,point.y,point.z); uv.push(k/n,t);
+          if(i>0 && k<n){ const v=(i-1)*(n+1)+k; idx.push(v,v+1,v+n+1,v+1,v+n+2,v+n+1); }
+        }
+      }
+      for(let k=1;k<n-1;k++){const end=count*(n+1);idx.push(0,k+1,k,end,end+k,end+k+1);}
+      const geo=new T.BufferGeometry();
+      geo.setAttribute('position',new T.Float32BufferAttribute(p,3));
+      geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); geo.setIndex(idx);geo.computeVertexNormals();
+      const normals=geo.attributes.normal, v=new T.Vector3(), tmp=new T.Vector3();
+      for(let i=0;i<=count;i++){
+        const j=i*(n+1);v.fromBufferAttribute(normals,j).add(tmp.fromBufferAttribute(normals,j+n)).normalize();
+        normals.setXYZ(j,v.x,v.y,v.z); normals.setXYZ(j+n,v.x,v.y,v.z);
+      }
+      add(geo,region,kind);
     }
-    function strand(region, start, end, width, shade) {
-      const a = new T.Vector3(...start), b = new T.Vector3(...end);
-      const diff = b.clone().sub(a), length = diff.length();
-      const m = anatomyMesh(anatomyRod, tissue[shade || 'fiber'], region, shade === 'tendon' ? 'tendon' : 'muscle-fiber');
-      m.position.copy(a).add(b).multiplyScalar(0.5);
-      m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), diff.normalize());
-      m.scale.set(width || 0.006, length, width || 0.006);
-      return m;
+    function ovalAt(r,k,x,y,z,w,h,d,angle=0,segments=12){
+      const mat=new T.Matrix4().makeRotationZ(angle*(side||1)).scale(new T.Vector3(w,h,d));
+      mat.setPosition(x*(side||1),y,z);
+      add(new T.SphereGeometry(1,segments,Math.max(6,segments/2)),r,k,mat);
     }
-
-    // The face uses bilateral temporalis, masseter, brow and cheek groups.
-    belly('head', [0, 1.725, 0.105], [0.155, 0.065, 0.085], 0);
-    [-1, 1].forEach(function (side) {
-      belly('head', [side * 0.175, 1.595, 0.108], [0.057, 0.115, 0.052], side * 0.15);
-      belly('head', [side * 0.106, 1.445, 0.195], [0.072, 0.091, 0.036], side * 0.24);
-      belly('head', [side * 0.14, 1.345, 0.147], [0.064, 0.065, 0.034], -side * 0.29);
-      strand('head', [side * 0.035, 1.616, 0.213], [side * 0.145, 1.634, 0.18], 0.009, 'groove');
-      for (let j = 0; j < 3; j++)
-        strand('head', [side * (0.083 + j * 0.014), 1.44 - j * 0.022, 0.232],
-          [side * (0.15 + j * 0.013), 1.48 - j * 0.02, 0.178], 0.004, 'fiber');
-      belly('neck', [side * 0.071, 1.18, 0.103], [0.045, 0.133, 0.03], -side * 0.26);
-      strand('neck', [side * 0.053, 1.28, 0.127], [side * 0.097, 1.08, 0.111], 0.011, 'tendon');
-    });
-
-    // Central bone/tendon landmarks: clavicles, sternum and rectus linea alba.
-    strand('chest', [-0.365, 0.96, 0.174], [-0.025, 1.012, 0.175], 0.014, 'tendon');
-    strand('chest', [0.365, 0.96, 0.174], [0.025, 1.012, 0.175], 0.014, 'tendon');
-    strand('chest', [0, 0.978, 0.183], [0, 0.407, 0.255], 0.012, 'tendon');
-    strand('abdomen', [0, 0.385, 0.259], [0, -0.063, 0.257], 0.01, 'tendon');
-    [-1, 1].forEach(function (side) {
-      belly('chest', [side * 0.225, 0.771, 0.227], [0.179, 0.148, 0.061], -side * 0.19);
-      belly('chest', [side * 0.364, 0.95, 0.12], [0.079, 0.102, 0.05], side * 0.26);
-      for (let j = 0; j < 5; j++) {
-        const y = 0.84 - j * 0.064;
-        strand('chest', [side * 0.038, y + 0.014, 0.285],
-          [side * (0.22 + j * 0.017), y - 0.025, 0.25 - j * 0.003], 0.005, j === 4 ? 'fascia' : 'fiber');
-      }
-      // Serratus anterior and the external obliques.
-      for (let j = 0; j < 4; j++) {
-        const y = 0.47 - j * 0.075;
-        belly('abdomen', [side * (0.28 + j * 0.008), y, 0.165], [0.056, 0.040, 0.025], side * 0.6);
-        strand('abdomen', [side * 0.28, y + 0.033, 0.19],
-          [side * 0.329, y - 0.03, 0.17], 0.0045, 'fascia');
-      }
-      for (let row = 0; row < 3; row++) {
-        const y = 0.284 - row * 0.13;
-        belly('abdomen', [side * 0.095, y, 0.217], [0.077, 0.054, 0.035], side * 0.08);
-        strand('abdomen', [side * 0.022, y - 0.067, 0.248], [side * 0.169, y - 0.07, 0.216], 0.008, 'fascia');
-      }
-      // Hip / pelvic fascia and proximal adductor muscles.
-      belly('pelvis', [side * 0.207, -0.213, 0.197], [0.102, 0.146, 0.047], side * 0.24);
-      strand('pelvis', [side * 0.066, -0.12, 0.238], [side * 0.319, -0.34, 0.143], 0.016, 'tendon');
-
-      // Deltoids, biceps, forearm flexors and long white finger tendons.
-      belly('arms', [side * 0.495, 0.847, 0.119], [0.112, 0.142, 0.075], -side * 0.25);
-      belly('arms', [side * 0.565, 0.599, 0.112], [0.081, 0.214, 0.044], -side * 0.26);
-      belly('arms', [side * 0.689, 0.053, 0.112], [0.073, 0.206, 0.043], -side * 0.17);
-      strand('arms', [side * 0.477, 0.94, 0.193], [side * 0.622, 0.40, 0.129], 0.0055, 'fiber');
-      for (let j = 0; j < 3; j++) {
-        strand('arms', [side * (0.651 + j * 0.017), 0.24, 0.107],
-          [side * (0.729 + j * 0.012), -0.23, 0.093], 0.004, j === 1 ? 'tendon' : 'fiber');
-      }
-      for (let finger = 0; finger < 4; finger++) {
-        const x = side * (0.785 + (finger - 1.5) * 0.036);
-        strand('hands', [x, -0.404, 0.102], [x, -0.56, 0.078], 0.0035, 'tendon');
-      }
-
-      // Quadriceps split into rectus femoris, vastus lateralis/medialis; knees
-      // contain narrow tendons and tibialis anterior/calf runs along the shin.
-      belly('legs', [side * 0.178, -0.692, 0.157], [0.094, 0.290, 0.059], side * 0.065);
-      belly('legs', [side * 0.309, -0.749, 0.102], [0.056, 0.251, 0.051], -side * 0.095);
-      belly('legs', [side * 0.117, -0.93, 0.151], [0.064, 0.128, 0.035], side * 0.3);
-      for (let j = 0; j < 3; j++) {
-        const x = side * (0.13 + j * 0.071);
-        strand('legs', [x, -0.51, 0.191 - j * 0.035],
-          [x + side * 0.016, -0.98, 0.17 - j * 0.021], 0.006, j === 1 ? 'fiber' : 'groove');
-      }
-      strand('legs', [side * 0.225, -0.979, 0.171], [side * 0.22, -1.205, 0.144], 0.018, 'tendon');
-      belly('legs', [side * 0.246, -1.421, 0.113], [0.078, 0.25, 0.054], side * 0.06);
-      belly('legs', [side * 0.305, -1.344, -0.067], [0.056, 0.181, 0.05], side * 0.20);
-      strand('legs', [side * 0.199, -1.225, 0.143], [side * 0.21, -1.77, 0.093], 0.014, 'tendon');
-      strand('legs', [side * 0.296, -1.49, 0.138], [side * 0.265, -1.765, 0.099], 0.006, 'fascia');
-      belly('feet', [side * 0.246, -1.873, 0.199], [0.074, 0.032, 0.073], 0);
-      strand('feet', [side * 0.243, -1.83, 0.19], [side * 0.244, -1.902, 0.302], 0.006, 'tendon');
-    });
-
-    // Posterior anatomy is genuinely three-dimensional: rotate to view trapezius,
-    // paired spinal erectors, latissimus, gluteals, hamstrings and gastrocnemius.
-    belly('back', [0, 0.869, -0.229], [0.151, 0.159, 0.042], 0);
-    [-1, 1].forEach(function (side) {
-      belly('back', [side * 0.215, 0.755, -0.240], [0.195, 0.185, 0.049], side * 0.15);
-      belly('back', [side * 0.262, 0.470, -0.227], [0.140, 0.215, 0.048], -side * 0.26);
-      belly('back', [side * 0.110, 0.215, -0.207], [0.078, 0.255, 0.04], 0);
-      belly('pelvis', [side * 0.202, -0.267, -0.181], [0.137, 0.147, 0.051], 0);
-      belly('legs', [side * 0.199, -0.800, -0.155], [0.111, 0.244, 0.053], side * 0.10);
-      belly('legs', [side * 0.251, -1.439, -0.135], [0.096, 0.227, 0.048], side * 0.10);
-      for (let j = 0; j < 4; j++) {
-        strand('back', [side * (0.10 + j * 0.047), 0.92, -0.270],
-          [side * (0.075 + j * 0.063), 0.49, -0.267], 0.005, 'fiber');
-      }
-      strand('back', [side * 0.050, 0.49, -0.263], [side * 0.049, -0.03, -0.232], 0.010, 'tendon');
-    });
-    function highlight(region) {
-      Object.keys(regionMaterials).forEach(function (key) {
-        const active = key === region;
-        regionMaterials[key].color.setHex(active ? 0xf99380 : 0x9b2833);
-        regionMaterials[key].emissive.setHex(active ? 0x8e2931 : 0x000000);
-        regionMaterials[key].emissiveIntensity = active ? 0.18 : 0;
-        muscleTone[key].color.setHex(active ? 0xffad89 : 0xc33f47);
-      });
+    const line=(r,k,radius,...points)=>sweep(r,k,points.map(p=>[...p,radius]),7,3);
+    const bone=(region,...points)=>sweep(region,'bone',points,12,3);
+    const nerve=(region,r,...path)=>line(region,'nerve',r,...path);
+    const tendon=(region,r,...path)=>line(region,'tendon',r,...path);
+    const muscle=(region,...points)=>sweep(region,'muscle',points,16,3);
+    const joint=(r,x,y,z,w,h=w,d=w)=>ovalAt(r,'bone',x,y,z,w,h,d);
+    // Axial skeleton, sacrum and spinal cord. Axial curves are shared with the roots.
+    const spinalZ=y=>-.115-.051*Math.sin((y-.25)*4.6);
+    bone('head',[0,1.36,-.04,.069],[0,1.46,-.035,.157,.166],[0,1.59,-.025,.182,.196],
+      [0,1.71,-.023,.17,.182],[0,1.79,-.025,.116,.133],[0,1.825,-.03,.035,.04],[0,1.827,-.03,.002]);
+    bone('head',[0,1.415,.095,.092,.061],[0,1.49,.095,.129,.079],[0,1.62,.07,.136,.101]);
+    ovalAt('head','cavity',0,1.49,.176,.023,.038,.012);
+    bone('chest',[0,1.015,.143,.048,.023],[0,.936,.165,.032,.015],[0,.657,.196,.026,.014],[0,.594,.193,.008]);
+    bone('pelvis',[0,.065,-.12,.094,.05],[0,-.067,-.133,.08,.046],[0,-.21,-.085,.014]);
+    const levels=[];
+    for(let i=0;i<24;i++){
+      const y=i<7 ? 1.37-i*.043 : i<19 ? 1.054-(i-7)*.057 : .357-(i-19)*.069;
+      const r=i<7?'neck':'back',w=i<7?.036:i<19?.046:.065, z=spinalZ(y);
+      levels.push([y,z]);
+      joint(r,0,y,z,w,w*.58,w*.85);
+      bone(r,[0,y,z,.023],[0,y-.012,z-.046,.029],[0,y-.031,z-.084,.009]);
+      line(r,'bone',.011,[-w*1.58,y,z-.044],[0,y,z-.032],[w*1.58,y,z-.044]);
     }
-    return { group: group, pickMeshes: pickMeshes, anatomyOverlays: anatomyOverlays, geometries: geometries, materials: materials, highlight: highlight };
+    for(let i=0;i<levels.length-1;i++){
+      const [y,z]=levels[i], [ny,nz]=levels[i+1];
+      line(i<7?'neck':'back','cartilage',i<7?.027:i<19?.035:.046,[0,y,z],[0,ny,nz]);
+    }
+    nerve('back',.017,[0,1.43,-.06],...levels.slice(0,21).map(([y,z])=>[0,y,z-.035]));
+    for(let i=-3;i<=3;i++)nerve('pelvis',.004,[0,.31,spinalZ(.31)-.035],[i*.007,.065,-.151],[i*.02,-.105,-.103]);
+    // Facial planes, scalp, anterior midline and deep musculature.
+    sweep('head','fascia',[[0,1.324,.122,.052,.073],[0,1.351,.091,.104,.116],[0,1.414,.031,.151,.168],
+      [0,1.529,0,.174,.197],[0,1.624,-.007,.188,.211],[0,1.715,-.012,.179,.194],
+      [0,1.785,-.018,.136,.154],[0,1.835,-.017,.072,.082],[0,1.844,-.015,.004]],28,3);
+    sweep('head','fascia',[[0,1.58,.184,.014],[0,1.502,.213,.019,.022],[0,1.478,.227,.029,.024],[0,1.464,.212,.02]],12);
+    ovalAt('head','deep',0,1.408,.196,.064,.019,.013);
+    ovalAt('head','iris',0,1.408,.208,.054,.003,.004);
+    ovalAt('head','light',0,1.359,.188,.049,.026,.015);
+    sweep('neck','deep',[[0,1.405,-.025,.127,.124],[0,1.25,-.034,.104,.111],[0,1.076,-.023,.139,.131],[0,1.01,-.012,.202,.133]],22);
+    sweep('chest','base',[[0,1.085,-.023,.229,.14],[0,1.024,-.008,.435,.175],[0,.91,-.01,.462,.214],[0,.7,0,.43,.229],[0,.52,0,.377,.206]],28);
+    sweep('abdomen','base',[[0,.53,0,.377,.206],[0,.27,0,.311,.194],[0,.16,0,.294,.19],[0,-.08,0,.326,.198]],24);
+    sweep('pelvis','fascia',[[0,.082,-.005,.316,.2],[0,-.048,-.015,.352,.207],[0,-.195,-.016,.349,.186],[0,-.309,-.012,.11,.104]],24);
+    line('abdomen','fascia',.009,[0,.615,.246],[0,.345,.236],[0,.17,.22],[0,-.14,.191]);
+    for(side of [-1,1]){
+      // Cranium, orbit and mandible.
+      ovalAt('head','cavity',.077,1.554,.163,.057,.046,.022,-.11);
+      bone('head',[.141,1.51,.016,.018],[.137,1.391,.053,.024],[.088,1.348,.129,.022],[.005,1.34,.167,.024]);
+      bone('head',[.17,1.535,.05,.016],[.131,1.5,.126,.022],[.05,1.48,.156,.02]);
+      for(let i=0;i<6;i++)joint('head',.009+i*.016,1.401,.172-i*i*.0014,.0085,.024,.011);
+      // Thoracic cage: 7 direct, 3 indirect, 2 floating ribs per side.
+      for(let i=0;i<12;i++){
+        const [y,z]=levels[i+7], x=[.178,.238,.278,.32,.349,.368,.37,.363,.352,.34,.312,.26][i];
+        const end=i<7?.99-i*.054:.626-(i-6)*.028;
+        const path=[[.027,y,z-.022],[x*.47,y+.018,-.183],[x*.89,y-.041,-.122],[x,y-.106,-.028]];
+        if(i<10)path.push([x*.86,y-.163,.085],[x*.61,y-.185,.145],[i<7?.026:.056+(i-7)*.038,end,i<3?.152+i*.014:.191]);
+        line('chest','bone',.013,...path);
+        nerve('chest',.005,...path.map(([x,y,z])=>[x,y-.024,z]));
+      }
+      line('chest','bone',.021,[.025,1.014,.14],[.18,1.022,.145],[.36,1.065,.068],[.464,1.05,-.012]);
+      bone('back',[.261,.67,-.154,.008],[.283,.904,-.156,.109,.02],[.315,1.025,-.129,.128,.021],[.44,1.045,-.057,.027]);
+      // Pelvic wings, pubic arch, sockets.
+      bone('pelvis',[.046,.016,-.125,.029],[.18,.055,-.087,.119,.084],[.223,.039,-.017,.114,.092],[.215,-.094,.008,.076,.079],[.168,-.182,0,.046]);
+      line('pelvis','bone',.026,[.19,-.124,.002],[.101,-.174,.117],[.014,-.2,.123],[.097,-.283,.012],[.151,-.217,-.045],[.19,-.124,.002]);
+      // Paired long bones taper between the articulating ends.
+      joint('arms',.479,.992,0,.064);
+      bone('arms',[.478,1.013,0,.044],[.504,.954,0,.052],[.541,.829,0,.032],[.611,.496,0,.028],[.642,.327,-.01,.058],[.642,.304,-.01,.047]);
+      for(const s of [-1,1]) {
+        joint('arms',.642+s*.031,.304,0,.032);
+        bone('arms',[.642+s*.033,.305,0,s<0?.032:.022],[.667+s*.046,.173,.006,.021],[.724+s*.036,-.092,.018,.015],[.77+s*.026,-.276,.032,s<0?.018:.033]);
+        joint('legs',.211+s*.039,-.978,.027,.049,.048,.061);
+      }
+      joint('legs',.169,-.147,0,.054);
+      bone('legs',[.167,-.14,0,.033],[.267,-.209,-.008,.056],[.265,-.299,-.014,.041],[.228,-.68,.002,.035],[.21,-.91,.018,.053],[.21,-.972,.022,.081,.047]);
+      joint('legs',.211,-1.012,.096,.044,.055,.023);
+      bone('legs',[.207,-1.031,.017,.078,.064],[.206,-1.119,.027,.052],[.215,-1.438,.019,.033],[.224,-1.743,-.01,.031],[.222,-1.793,-.01,.05]);
+      joint('legs',.28,-1.075,-.011,.029,.033,.032);
+      bone('legs',[.292,-1.083,-.012,.024],[.31,-1.183,-.024,.016],[.293,-1.562,-.02,.011],[.286,-1.815,-.018,.022]);
+      line('feet','bone',.026,[.284,-1.785,-.016],[.26,-1.84,-.02]);
+      joint('feet',.24,-1.842,-.024,.066,.064,.087);
+      joint('feet',.24,-1.859,.055,.071,.043,.085);
+      // Brain hemispheres and curved gyri. Peripheral paths are indicative.
+      ovalAt('head','brain',.081,1.649,-.026,.089,.144,.165,0,24);
+      for(let i=0;i<8;i++){
+        const a=i*.73;
+        const path=[];
+        for(let j=0;j<=12;j++){
+          const t=.18+j*.226, theta=a+.17*Math.cos(t*7+i);
+          path.push([.083+.084*Math.cos(theta)*Math.sin(t),1.649+.132*Math.cos(t),-.026+.155*Math.sin(theta)*Math.sin(t)]);
+        }
+        line('head','brain',.017,...path);
+      }
+      ovalAt('head','brain',.054,1.482,-.096,.062,.044,.062);
+      nerve('head',.014,[.068,1.57,-.028],[.02,1.477,-.077],[0,1.429,-.06]);
+      for(let j=0;j<5;j++)nerve('head',.005,[.034,1.523,-.064],[.13,1.49,.027],[.136,1.5+(j-2)*.05,.112],[.044,1.497+(j-2)*.075,.173]);
+      for(let i=0;i<7;i++){
+        const [y,z]=levels[i];
+        nerve('neck',.006,[0,y,z-.034],[.078,y-.012,z],[.15,y-.026,-.051],i<3?[.139,1.394,-.012]:[.397,.978,.008]);
+      }
+      for(let i=-1;i<=1;i++){
+        nerve('arms',.009,[.179,1.062+i*.013,-.044],[.388,.982,.012],[.461,.914,.044*i],[.522+i*.029,.727,.044*i],
+          [.639+i*.057,.312,-.009],[.697+i*.046,.065,.052],[.765+i*.036,-.285,.053]);
+        nerve('arms',.005,[.45,.925,.02],[.539,.873,.079],[.594+i*.032,.676,.075]);
+        nerve('arms',.004,[.682,.106,.05],[.703+i*.076,.018,.039],[.745+i*.067,-.179,.018]);
+        nerve('abdomen',.006,[0,.385+i*.061,-.18],[.184,.252+i*.067,-.127],[.293,.149+i*.109,-.012],[.194,.074+i*.108,.142],[.062,.048+i*.094,.188]);
+        nerve('pelvis',.008,[0,.212+i*.061,-.136],[.114,.032,-.075],[.146+i*.025,-.137,-.104],[.211,-.269,-.122]);
+      }
+      nerve('arms',.006,[.135,1.13,-.037],[.215,1.05,-.039],[.388,.982,.012]);
+      nerve('hands',.009,[.729,-.285,.053],[.765,-.285,.053],[.801,-.285,.053]);
+      nerve('feet',.008,[.19,-1.77,-.013],[.205,-1.829,.036],[.236,-1.875,.241]);
+      nerve('legs',.015,[.211,-.269,-.122],[.225,-.558,-.127],[.209,-.933,-.064],[.221,-1.278,-.057],[.19,-1.77,-.013]);
+      nerve('legs',.009,[.211,-.861,-.09],[.295,-1.035,-.029],[.286,-1.219,.039],[.263,-1.779,.043]);
+      nerve('legs',.009,[.104,.048,-.054],[.154,-.178,.119],[.163,-.489,.128],[.12,-.886,.058],[.14,-1.067,.015],[.187,-1.682,.026]);
+      for(let i=-1;i<=1;i++){
+        nerve('legs',.005,[.16,-.274,.115],[.204+i*.076,-.413,.144],[.226+i*.071,-.685,.11],[.226+i*.046,-.915,.083]);
+        nerve('legs',.005,[.209,-.966,-.064],[.223+i*.075,-1.204,-.088],[.228+i*.051,-1.584,-.045]);
+      }
+      // Facial muscles follow the contour of the skull.
+      ovalAt('head','deep',.175,1.577,-.025,.02,.103,.102);
+      ovalAt('head','fascia',.184,1.508,-.025,.021,.061,.037);
+      ovalAt('head','light',.076,1.675,.163,.076,.092,.025,.14);
+      ovalAt('head','deep',.075,1.56,.181,.067,.038,.021,-.06);
+      ovalAt('head','eye',.075,1.557,.197,.041,.014,.009);
+      ovalAt('head','iris',.074,1.557,.205,.012,.012,.005);
+      muscle('head',[.017,1.59,.198,.008],[.075,1.611,.184,.019],[.152,1.596,.106,.009]);
+      muscle('head',[.146,1.524,.107,.013],[.109,1.461,.156,.024,.018],[.052,1.413,.19,.009]);
+      muscle('head',[.145,1.5,.087,.034],[.134,1.433,.087,.032],[.094,1.363,.13,.015]);
+      muscle('head',[.039,1.473,.195,.01],[.052,1.448,.193,.013],[.072,1.408,.181,.007]);
+      muscle('neck',[.132,1.417,-.043,.009],[.102,1.263,.052,.032],[.047,1.09,.128,.023],[.017,1.028,.162,.006]);
+      tendon('neck',.009,[.105,1.29,.058],[.046,1.092,.149],[.024,1.036,.165]);
+      // Fan-shaped pectorals, abdominal wall and serratus slips.
+      muscle('chest',[.22,1.012,.129,.118,.039],[.217,.923,.186,.195,.067],[.206,.787,.213,.192,.074],[.18,.674,.211,.164,.056],[.121,.65,.207,.078,.018]);
+      // Narrow fascicles embedded in the pectoral surface.
+      for(let j=0;j<6;j++){
+        const y=.714+j*.039, depth=.269+.015*Math.sin(j*.73);
+        line('chest','muscle-fiber',.0016,[.055,y,.237],[.161,y+.006,depth],[.233,y+.018,depth],[.344,y+.042,.214]);
+      }
+      line('chest','fascia',.012,[.016,1.012,.161],[.209,1.031,.156],[.417,1.065,.092]);
+      tendon('chest',.016,[.337,.903,.216],[.422,.889,.165],[.482,.805,.125]);
+      for(let j=0;j<4;j++){
+        const y=.569-j*.162, z=.203-.011*j;
+        muscle('abdomen',[.092,y+.078,z,.071,.016],[.098,y+.024,z+.005,.085,.047],[.092,y-.056,z,.081,.043],[.088,y-(j===3?.216:.079),z-.013,j===3?.025:.066,.011]);
+        if(j<3)line('abdomen','fascia',.005,[.015,y-.079,z+.026],[.084,y-.072,z+.028],[.17,y-.084,z+.009]);
+        muscle('abdomen',[.365-j*.014,.635-j*.074,.103,.009],[.308-j*.011,.571-j*.076,.147,.035,.023],[.237,.502-j*.075,.172,.009]);
+      }
+      muscle('abdomen',[.296,.46,.127,.022],[.254,.285,.134,.07,.054],[.239,.108,.126,.074,.061],[.18,-.082,.166,.044,.018]);
+      muscle('pelvis',[.306,.007,.077,.018],[.215,-.097,.148,.041,.031],[.042,-.254,.153,.013]);
+      // Scapular muscles, trapezius, erector spinae and gluteals.
+      muscle('back',[.066,1.381,-.116,.038],[.099,1.185,-.14,.081,.026],[.213,1.044,-.157,.202,.04],[.147,.892,-.204,.142,.047],[.04,.615,-.232,.028]);
+      muscle('back',[.303,1.004,-.129,.086],[.295,.883,-.186,.137,.052],[.255,.696,-.197,.112,.046],[.17,.589,-.185,.051]);
+      muscle('back',[.43,.85,-.093,.029],[.292,.586,-.154,.119,.077],[.214,.376,-.158,.119,.063],[.108,.124,-.194,.079,.029],[.045,.068,-.194,.013]);
+      muscle('back',[.061,.786,-.215,.023],[.063,.412,-.202,.051,.05],[.074,.081,-.194,.052,.033],[.101,-.083,-.211,.012]);
+      line('back','fascia',.009,[.009,1.232,-.158],[.011,.804,-.236],[.01,.138,-.203],[.064,-.094,-.216]);
+      ovalAt('pelvis','muscle',.182,-.169,-.156,.178,.196,.115,-.33,24);
+      // Shoulder, upper arm and flexor/extensor compartments.
+      muscle('arms',[.395,1.087,.009,.044,.083],[.466,1.032,.013,.129,.151],[.487,.925,.011,.15,.168],[.524,.804,.019,.126,.13],[.575,.687,.054,.056,.07]);
+      muscle('arms',[.466,.869,-.04,.095,.105],[.546,.699,-.048,.125,.117],[.617,.435,-.048,.089,.082],[.647,.29,-.012,.059]);
+      muscle('arms',[.472,.829,.083,.044],[.529,.685,.104,.103,.09],[.574,.526,.11,.094,.08],[.624,.356,.088,.034],[.653,.254,.065,.014]);
+      tendon('arms',.019,[.596,.435,.131],[.631,.341,.101],[.662,.206,.061]);
+      tendon('arms',.02,[.596,.551,-.139],[.632,.377,-.107],[.651,.303,-.079]);
+      sweep('arms','deep',[[.634,.381,.014,.075],[.663,.256,.01,.102,.095],[.69,.103,.012,.104,.097],[.747,-.146,.026,.071],[.768,-.314,.032,.052,.044]],16);
+      for(let j=-1;j<=1;j++){
+        muscle('arms',[.648+.04*j,.34,.061,.018],[.678+j*.058,.182,.08,.044,.047],[.708+j*.046,.023,.076,.036],[.754+j*.026,-.182,.082,.009]);
+        tendon('arms',.007,[.718+j*.045,.009,.104],[.757+j*.025,-.189,.088],[.77+j*.024,-.322,.078]);
+        muscle('arms',[.644+j*.032,.29,-.04,.012],[.688+j*.049,.095,-.061,.041,.035],[.75+j*.038,-.15,-.021,.009]);
+      }
+      // Anterior and posterior thigh compartments, patellar and Achilles tendons.
+      sweep('legs','deep',[[.192,-.116,0,.16,.164],[.207,-.316,-.009,.177,.178],[.224,-.621,.004,.144,.151],[.212,-.91,.028,.105,.103],[.212,-1.074,.008,.096,.101]],18);
+      ovalAt('legs','deep',.211,-.989,.006,.107,.127,.107);
+      muscle('legs',[.287,-.096,.057,.043],[.309,-.352,.065,.092,.113],[.321,-.569,.055,.075,.105],[.287,-.839,.049,.063,.083],[.234,-.968,.101,.019]);
+      muscle('legs',[.222,-.155,.123,.042],[.226,-.415,.151,.101,.081],[.226,-.614,.146,.085,.061],[.198,-.881,.138,.043,.024],[.21,-.941,.118,.02]);
+      muscle('legs',[.101,-.268,.061,.035],[.097,-.483,.101,.064,.079],[.138,-.801,.104,.067,.066],[.159,-.912,.093,.028]);
+      muscle('legs',[.308,-.077,.139,.016],[.181,-.388,.209,.023,.012],[.097,-.724,.123,.017],[.13,-1,.066,.009]);
+      for(const j of [-1,1]){
+        muscle('legs',[.179,-.238,-.154,.044],[.207+j*.073,-.475,-.137,.082,.071],[.227+j*.062,-.723,-.105,.057,.056],[.219+j*.081,-.992,-.049,.012]);
+        tendon('legs',.011,[.226+j*.063,-.775,-.121],[.22+j*.083,-.982,-.069],[.223+j*.062,-1.121,-.039]);
+        muscle('legs',[.21+j*.067,-1.014,-.044,.023],[.223+j*.061,-1.219,-.089,.078,.096],[.234+j*.051,-1.379,-.073,.065,.069],[.242,-1.653,-.074,.017]);
+      }
+      sweep('legs','tendon',[[.214,-.772,.179,.021,.009],[.214,-.933,.135,.048,.019],[.211,-1.013,.124,.052,.021],[.215,-1.157,.096,.023,.007]]);
+      sweep('legs','fascia',[[.217,-1.012,.01,.096],[.23,-1.223,.002,.104,.102],[.246,-1.521,-.011,.075],[.248,-1.805,-.01,.068]],16);
+      muscle('legs',[.293,-1.057,.033,.032],[.289,-1.223,.068,.066,.079],[.271,-1.492,.048,.044,.053],[.246,-1.764,.05,.012]);
+      tendon('legs',.013,[.292,-1.382,.127],[.269,-1.591,.088],[.241,-1.777,.069],[.2,-1.867,.192]);
+      tendon('legs',.021,[.23,-1.412,-.133],[.242,-1.663,-.09],[.244,-1.853,-.092]);
+      // Five digits per limb, with segmented bones and dorsal tendons.
+      ovalAt('hands','light',.783,-.388,.042,.078,.114,.046,.12);
+      ovalAt('hands','fascia',.786,-.402,.045,.083,.139,.041,.12);
+      ovalAt('hands','muscle',.835,-.413,.065,.042,.092,.028,.23);
+      ovalAt('feet','fascia',.245,-1.864,.064,.091,.081,.176);
+      ovalAt('feet','muscle',.238,-1.89,.176,.111,.059,.112);
+      for(let j=0;j<5;j++){
+        const x=.785+(j-1.5)*.04, tip=[-.623,-.669,-.687,-.66,-.541][j], root=j===4?-.427:-.515, dx=j===4?.048:(j-1.5)*.008;
+        joint('hands',.774+(j-1.8)*.026,-.321,.039,.019,.031,.022);
+        line('hands','bone',.012,[.77+(j-1.8)*.023,-.323,.04],[x,root,.05]);
+        line('hands','fascia',.0195,[j===4?.836:x,root+.036,.052],[x,root,.052],[x+dx,tip,.063]);
+        ovalAt('hands','fascia',x+dx,tip,.063,.019,.019,.019);
+        tendon('hands',.005,[.77+(j-1.8)*.018,-.281,.002],[x,root,.021],[x+dx,tip,.043]);
+        nerve('hands',.0048,[.766+(j-2)*.015,-.284,.05],[x,root,.072],[x+dx,tip,.069]);
+        const toe=.156+j*.044, length=.334-.012*j;
+        line('feet','bone',.015,[.241+(j-2)*.03,-1.852,.062],[toe,-1.898,.229]);
+        ovalAt('feet','fascia',toe,-1.91,length,j===0?.03:.02,.022,.024);
+        line('feet','fascia',j===0?.03:.021,[toe,-1.898,.22],[toe,-1.91,length]);
+        tendon('feet',.006,[.243+(j-2)*.015,-1.775,.056],[toe,-1.833,.189],[toe,-1.883,length]);
+        nerve('feet',.005,[.263,-1.768,.04],[toe,-1.866,.166],[toe,-1.897,length]);
+        for(const limb of ['hands','feet']){
+          const count=limb==='hands'?(j===4?2:3):(j===0?2:3);
+          for(let k=0;k<count;k++){
+            const pt=u=>limb==='hands'?[x+dx*u,root+(tip-root)*u,.056]:[toe,-1.905,.229+(length-.229)*u];
+            const p=pt(k/count),q=pt((k+.97)/count);
+            joint(limb,...p,.014);
+            line(limb,'bone',.009,p,q);
+          }
+        }
+      }
+    }
+    for(const b of batches.values()){
+      const geo=new T.BufferGeometry();
+      for(const [key,data] of [['position',b.positions],['normal',b.normals],['uv',b.uv]])
+        geo.setAttribute(key,new T.Float32BufferAttribute(data,key==='uv'?2:3));
+      geo.setIndex(b.indices);geometries.add(geo);
+      const material=new T.MeshStandardMaterial({color:palette[b.kind],roughness:.62,
+        map:['muscle','light','deep'].includes(b.kind)?fiberMap:null});
+      materials.add(material);
+      const obj=new T.Mesh(geo,material);
+      obj.userData={anatomy:b.kind,bodyRegion:b.region,side:b.side,layer:layerOf(b.kind)};
+      group.add(obj);anatomyOverlays.push(obj);
+    }
+    batches.clear();
+    let current='';
+    function highlight(region){
+      current=region;
+      for(const [id,mat] of Object.entries(regionMaterials))mat.color.setHex(id===region?0xf99380:0x9b2833);
+      for(const obj of anatomyOverlays){
+        const {bodyRegion,anatomy,layer}=obj.userData, active=region===bodyRegion;
+        const m=obj.material;
+        m.color.setHex(active?(layer==='muscle'?0xffad89:0x66ebff):palette[anatomy]);
+        m.emissive.setHex(active?0x26404f:layer==='nerve'?0x844309:0);
+      }
+    }
+    function setLayer(next){
+      const mode=next;
+      for(const obj of anatomyOverlays){
+        const {layer,side}=obj.userData;
+        const outer=layer==='muscle'||layer==='tendon';
+        const solid=mode==='all'?(outer?side===1:side!==1):
+          mode===layer || (mode==='muscle' && layer==='tendon');
+        const ghost=!solid && ((mode==='tendon' && layer==='muscle') ||
+          (mode==='nerve' && layer==='bone'));
+        obj.visible=solid||ghost;
+        const m=obj.material;
+        m.opacity=ghost?(mode==='nerve' ? .085 : .125):1;
+        m.transparent=ghost; m.depthWrite=!ghost;
+        obj.renderOrder=ghost?2:0;
+        if(mode==='all'&&layer==='nerve'){
+          m.depthTest=false;obj.renderOrder=1;
+        }else m.depthTest=true;
+      }
+      highlight(current);
+    }
+    setLayer('muscle');
+    return {group,pickMeshes,anatomyOverlays,geometries,materials,textures,highlight,setLayer};
   }
 
   function selectRegion(id, fromList) {
     if (!regions.some(function (part) { return part.id === id; })) return;
     selected = id;
+    setSpin(false);
+    tween=null;
+    if(fromList && graphics){
+      pitch=0;
+      distance=['head','hands','feet','neck'].includes(id)?2.15:3.42;
+      const center={head:1.56,neck:1.23,chest:.79,abdomen:.24,back:.52,pelvis:-.16,arms:.45,hands:-.48,legs:-.98,feet:-1.83};
+      panY=center[id];panX=0;
+      if(['arms','hands'].includes(id)){yaw=0;panX=id==='arms'?.56:.73;}
+      if(!['arms','hands','chest','abdomen','back','pelvis'].includes(id))yaw=0;
+      dialog.scrollTop=0;
+    }
     if (fromList && id === 'back') yaw = Math.PI;
     else if (fromList && ['chest', 'abdomen', 'pelvis'].includes(id)) yaw = 0;
     if (graphics) graphics.human.highlight(id);
+    if(!graphics && fromList)info.scrollIntoView({block:'nearest'});
+    readout.textContent=translated(regions.find(part=>part.id===id).name);
     renderSelection(); schedule();
   }
 
@@ -304,7 +533,7 @@
     partList.querySelectorAll('button').forEach(function (button) { button.setAttribute('aria-pressed', String(button.dataset.region === selected)); });
     info.replaceChildren();
     const part = regions.find(function (item) { return item.id === selected; });
-    if (!part) { info.append(element('h3', '', tr('choose')), element('p', '', tr('intro'))); return; }
+    if (!part) return;
     info.append(element('span', 'sf-body-eyebrow', tr('selected')), element('h3', '', translated(part.name)), element('p', '', translated(part.text)));
     const links = element('div', 'sf-body-links'); links.setAttribute('aria-label', tr('specialists'));
     info.append(element('p', 'sf-body-directory-label', tr('specialists')));
@@ -322,10 +551,30 @@
     info.append(links);
   }
 
-  function chooseView(direction) {
-    yaw = direction === 'rear' ? Math.PI : 0;
-    pitch = 0;
-    updatePerspectiveButtons(); schedule();
+  function setSpin(on){
+    spinning=on;previousTime=0;tween=null;
+    if(rotationButton){
+      rotationButton.setAttribute('aria-pressed',String(on));
+      const label=on?'pause':'spin';
+      rotationButton.title=tr(label);rotationButton.setAttribute('aria-label',tr(label));
+      rotationButton.replaceChildren(symbol(label));
+    }
+    if(on){panX=0;schedule();}
+  }
+  function chooseLayer(name){
+    layer=name;
+    for(const button of layerButtons)button.setAttribute('aria-pressed',String(name===button.dataset.layer));
+    if(graphics)graphics.human.setLayer(name);
+    schedule();
+  }
+  function chooseView(direction){
+    setSpin(false);
+    panX=0;
+    const target=direction==='rear'?Math.PI:0;
+    const delta=Math.atan2(Math.sin(target-yaw),Math.cos(target-yaw));
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){yaw=target;pitch=0;}
+    else tween={start:performance.now(),from:yaw,pitch,delta};
+    updatePerspectiveButtons();schedule();
   }
   function updatePerspectiveButtons() {
     const frontal = Math.cos(yaw) > 0.71, posterior = Math.cos(yaw) < -0.71;
@@ -333,19 +582,40 @@
       button.setAttribute('aria-pressed', String(button.dataset.side === 'front' ? frontal : posterior));
     });
   }
-  function resetView() { yaw = -0.14; pitch = 0; distance = 5.7; updatePerspectiveButtons(); schedule(); }
-  function zoom(amount) { distance = clamp(distance * amount, 3.6, 8.8); schedule(); }
+  function resetView(){
+    setSpin(false);yaw=0;pitch=0;distance=5.7;panX=0;panY=-.045;
+    updatePerspectiveButtons();schedule();
+  }
+  function zoom(amount) {
+    distance=clamp(distance*amount,1.55,7.7);
+    if(distance>=5.7){panX=0;panY=-.045;}
+    schedule();
+  }
   function schedule() { if (graphics && dialog && dialog.open && !frame) frame = window.requestAnimationFrame(draw); }
-  function draw() {
+  function draw(now) {
     frame = 0;
     if (!graphics || !dialog.open) return;
     const width = viewport.clientWidth, height = viewport.clientHeight;
     if (width < 1 || height < 1) return;
     const g = graphics;
+    if(tween){
+      const t=clamp((now-tween.start)/510,0,1), eased=t*t*(3-2*t);
+      yaw=tween.from+tween.delta*eased; pitch=tween.pitch*(1-eased);
+      if(t===1)tween=null;
+    }
+    if(spinning){
+      if(previousTime)yaw+=(Math.min(now-previousTime,64)*.00065);
+      previousTime=now;
+    }
+    if(spinning||tween)schedule();
     if (g.width !== width || g.height !== height) { g.width = width; g.height = height; g.renderer.setSize(width, height, false); g.camera.aspect = width / height; g.camera.updateProjectionMatrix(); }
     g.human.group.rotation.set(pitch, yaw, 0);
     updatePerspectiveButtons();
-    g.camera.position.set(0, 0, distance); g.camera.lookAt(0, -0.035, 0);
+    const z=distance*Math.max(1,.52/g.camera.aspect);
+    const limitY=Math.max(0,1.93-.33*z), limitX=Math.max(0,.99-.29*z*g.camera.aspect);
+    panX=clamp(panX,-limitX,limitX);
+    panY=clamp(panY,-limitY-.045,limitY-.045);
+    g.camera.position.set(panX,panY,z);g.camera.lookAt(panX,panY,0);
     try { g.renderer.render(g.scene, g.camera); }
     catch (_) { fallback(); return; }
     g.canvas.dataset.yaw = yaw.toFixed(4); g.canvas.dataset.distance = distance.toFixed(3);
@@ -358,6 +628,9 @@
     const point = new graphics.T.Vector2((clientX - rect.left) / rect.width * 2 - 1, -(clientY - rect.top) / rect.height * 2 + 1);
     graphics.human.group.rotation.set(pitch, yaw, 0); graphics.scene.updateMatrixWorld(true); graphics.camera.updateMatrixWorld(true);
     graphics.raycaster.setFromCamera(point, graphics.camera);
+    const visible=graphics.human.anatomyOverlays.filter(o=>o.visible && !o.material.transparent);
+    const closest=graphics.raycaster.intersectObjects(visible,false)[0];
+    if(closest){selectRegion(closest.object.userData.bodyRegion,false);return;}
     const hits = graphics.raycaster.intersectObjects(graphics.human.pickMeshes, false);
     if (hits.length && hits[0].object.userData.region) selectRegion(hits[0].object.userData.region, false);
   }
@@ -365,6 +638,7 @@
   function wireCanvas(canvas, signal) {
     canvas.addEventListener('pointerdown', function (event) {
       if (event.button !== 0 && event.pointerType !== 'touch') return;
+      setSpin(false);
       const point = { x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY, moved: false };
       pointers.set(event.pointerId, point);
       try { canvas.setPointerCapture(event.pointerId); } catch (_) {}
@@ -379,8 +653,11 @@
       if (Math.hypot(point.x - point.startX, point.y - point.startY) > 5) point.moved = true;
       if (pointers.size >= 2) {
         const pair = Array.from(pointers.values()), span = Math.hypot(pair[0].x - pair[1].x, pair[0].y - pair[1].y);
-        if (span > 8 && pinchStart > 8) distance = clamp(pinchDistance * pinchStart / span, 3.6, 8.8);
-      } else if (!pinchUsed && point.moved) { yaw += dx * 0.010; pitch = clamp(pitch + dy * 0.007, -0.36, 0.36); }
+        if (span > 8 && pinchStart > 8) zoom((pinchDistance * pinchStart / span)/distance);
+        panX-=dx*distance*.38/canvas.clientHeight; panY+=dy*distance*.38/canvas.clientHeight;
+      } else if (!pinchUsed && point.moved) { yaw += dx * 0.010;
+        if(distance<5.4)panY+=dy*distance*.77/canvas.clientHeight;
+        else pitch=clamp(pitch+dy*.007,-.36,.36); }
       schedule();
     }, { signal: signal });
     function finishPointer(event, cancelled) {
@@ -395,6 +672,7 @@
     canvas.addEventListener('lostpointercapture', function (event) { finishPointer(event, true); }, { signal: signal });
     canvas.addEventListener('wheel', function (event) { event.preventDefault(); zoom(Math.exp(clamp(event.deltaY, -100, 100) * 0.002)); }, { passive: false, signal: signal });
     canvas.addEventListener('keydown', function (event) {
+      setSpin(false);
       if (event.key === 'ArrowLeft') yaw -= 0.16;
       else if (event.key === 'ArrowRight') yaw += 0.16;
       else if (event.key === 'ArrowUp') pitch = clamp(pitch - 0.10, -0.36, 0.36);
@@ -415,9 +693,9 @@
       if (!dialog.open || ticket !== sequence) return;
       const canvas = element('canvas', 'sf-body-canvas'); canvas.tabIndex = 0; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', tr('canvas'));
       const renderer = new T.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); renderer.setClearColor(0x000000, 0); renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); renderer.setClearColor(0x000000, 0); renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
       const scene = new T.Scene(), camera = new T.PerspectiveCamera(42, 1, 0.1, 30), human = buildMannequin(T);
-      scene.add(human.group);
+      human.setLayer(layer);scene.add(human.group);
       scene.add(new T.HemisphereLight(0xfff3ec, 0x617487, 1.85));
       const key = new T.DirectionalLight(0xfffbf6, 2.75); key.position.set(-3, 4, 5); scene.add(key);
       const fill = new T.DirectionalLight(0xffd5bd, 1.35); fill.position.set(3, 1.5, -3); scene.add(fill);
@@ -431,7 +709,7 @@
       graphics = { T: T, renderer: renderer, scene: scene, camera: camera, human: human, canvas: canvas, raycaster: new T.Raycaster(), abort: abort, width: 0, height: 0 };
       wireCanvas(canvas, abort.signal);
       viewport.replaceChildren(canvas); stage.dataset.state = 'ready'; stageStatus.hidden = true; gesture.hidden = false;
-      controls.querySelectorAll('button').forEach(function (button) { button.disabled = false; });
+      dialog.querySelectorAll('.sf-body-controls button,.sf-body-stage button,.sf-body-layers button').forEach(button=>button.disabled=false);
       if (selected) human.highlight(selected);
       if (window.ResizeObserver) { resizeObserver = new ResizeObserver(schedule); resizeObserver.observe(viewport); }
       window.addEventListener('resize', schedule, { signal: abort.signal });
@@ -440,6 +718,7 @@
   }
 
   function release() {
+    setSpin(false);
     if (frame) { window.cancelAnimationFrame(frame); frame = 0; }
     if (resizeObserver) { resizeObserver.disconnect(); resizeObserver = null; }
     pointers.clear(); pinchUsed = false;
@@ -448,10 +727,11 @@
       old.abort.abort();
       old.human.geometries.forEach(function (geometry) { geometry.dispose(); });
       old.human.materials.forEach(function (material) { material.dispose(); });
+      old.human.textures.forEach(texture=>texture.dispose());
       old.renderer.dispose(); old.renderer.forceContextLoss(); old.canvas.remove();
     }
   }
-  function fallback() { release(); stage.dataset.state = 'fallback'; stageStatus.textContent = tr('fallback'); stageStatus.hidden = false; gesture.hidden = true; controls.querySelectorAll('button').forEach(function (button) { button.disabled = true; }); }
+  function fallback() { release(); stage.dataset.state = 'fallback'; stageStatus.textContent = tr('fallback'); stageStatus.hidden = false; gesture.hidden = true; dialog.querySelectorAll('.sf-body-controls button,.sf-body-stage button,.sf-body-layers button').forEach(function (button) { button.disabled = true; }); }
 
   function build() {
     if (dialog) return;
@@ -475,24 +755,29 @@
       button.addEventListener('click', function () { chooseView(side); });
       perspective.append(button); return button;
     });
-    const legend = element('div', 'sf-body-muscle-legend');
-    ['muscleLegend', 'tendonLegend'].forEach(function (kind) {
-      const label = element('span', 'sf-body-legend-item');
-      const dot = element('i', kind === 'muscleLegend' ? 'sf-body-muscle-dot' : 'sf-body-tendon-dot');
-      dot.setAttribute('aria-hidden','true');
-      label.append(dot, element('span', '', tr(kind)));
-      legend.append(label);
+    const legend = element('div', 'sf-body-layers sf-body-muscle-legend');
+    legend.setAttribute('role','group'); legend.setAttribute('aria-label',tr('layers'));
+    layerButtons=['all','muscle','tendon','nerve','bone'].map(name=>{
+      const button=element('button','sf-body-layer',tr(name));
+      button.type='button';button.dataset.layer=name;
+      button.addEventListener('click',()=>chooseLayer(name));
+      legend.append(button);return button;
     });
-    stage.append(viewport, stageStatus, gesture, perspective, legend);
+    readout=element('span','sf-body-readout');
+    readout.setAttribute('aria-live','polite');
+    rotationButton=control('spin','spin',()=>setSpin(!spinning));
+    stage.append(viewport,stageStatus,perspective,readout,rotationButton);
     controls = element('div', 'sf-body-controls');
-    controls.append(control('left', 'left', function () { yaw -= 0.24; schedule(); }), control('zoomOut', 'minus', function () { zoom(1.13); }), control('reset', 'reset', resetView), control('zoomIn', 'plus', function () { zoom(0.87); }), control('right', 'right', function () { yaw += 0.24; schedule(); }));
-    controls.querySelectorAll('button').forEach(function (button) { button.disabled = true; });
+    function step(amount){setSpin(false);yaw+=amount;schedule();}
+    controls.append(control('left','left',()=>step(-.24)),control('zoomOut','minus',()=>zoom(1.24)),
+      control('reset','reset',resetView),control('zoomIn','plus',()=>zoom(.81)),control('right','right',()=>step(.24)));
+    for(const section of [legend,stage,controls])section.querySelectorAll('button').forEach(button=>button.disabled=true);
     const content = element('div', 'sf-body-content'), heading = element('h3', 'sf-body-list-title', tr('choose'));
     heading.id = 'sfBody-list-title'; partList = element('div', 'sf-body-parts'); partList.setAttribute('role', 'group'); partList.setAttribute('aria-labelledby', heading.id);
     regions.forEach(function (part) { const button = element('button', 'sf-body-part', translated(part.name)); button.type = 'button'; button.dataset.region = part.id; button.setAttribute('aria-pressed', 'false'); button.addEventListener('click', function () { selectRegion(part.id, true); }); partList.append(button); });
     info = element('div', 'sf-body-info'); info.setAttribute('aria-live', 'polite'); info.setAttribute('aria-atomic', 'true');
-    content.append(heading, partList, info, element('p', 'sf-body-scope', tr('scope')));
-    dialog.append(top, stage, controls, content); document.body.append(dialog);
+    content.append(info, heading, partList, element('p', 'sf-body-scope', tr('scope')));
+    dialog.append(top, legend, stage, gesture, controls, content); document.body.append(dialog);
     dialog.addEventListener('cancel', function (event) { event.preventDefault(); close('escape'); });
     dialog.addEventListener('keydown', function (event) {
       if (event.key !== 'Tab') return;
@@ -508,7 +793,7 @@
     if (dialog && dialog.open) { title.focus({ preventScroll: true }); return; }
     // Rebuild localized controls at each opening; the Three.js module remains cached.
     if (dialog) { dialog.remove(); dialog = null; }
-    build(); selected = ''; resetView(); renderSelection();
+    build(); selected = ''; chooseLayer('all'); resetView(); renderSelection();
     onClose = options && typeof options.onClose === 'function' ? options.onClose : null;
     opener = document.activeElement; previousOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
     dialog.showModal(); title.focus({ preventScroll: true });

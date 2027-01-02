@@ -27,8 +27,7 @@ const root = path.resolve(__dirname, '../shifotop/Shifotop');
   assert.equal(THREE.REVISION, '170');
   const human = buildMannequin(THREE);
   assert.ok(human.pickMeshes.length > 25);
-  // Reference-inspired anatomical rendering: true 3D muscle/tendon geometry
-  // is non-pickable so the original interactive body-region UX stays intact.
+  // Visible anatomy and broad fallback hit targets use separate geometry.
   assert.ok(human.anatomyOverlays.length > 100, 'Need rich skeletal muscle detail, not a painted mannequin');
   assert.ok(human.anatomyOverlays.length < 430, 'Keep overlay draw calls safe on phones');
   assert(human.anatomyOverlays.some(m=>m.userData.anatomy==='tendon'),'Missing ivory tendons');
@@ -36,7 +35,7 @@ const root = path.resolve(__dirname, '../shifotop/Shifotop');
   assert(human.anatomyOverlays.some(m=>m.userData.bodyRegion==='back'),'Missing genuine posterior view');
   for(const overlay of human.anatomyOverlays){
     assert(overlay.isMesh);
-    assert(!human.pickMeshes.includes(overlay),'Decorations should not hijack the anatomical click targets');
+    assert(!human.pickMeshes.includes(overlay),'Keep fallback targets separate from the visible anatomy');
     assert(regions.some(r=>r.id===overlay.userData.bodyRegion),'Every overlay is mapped to a selectable body area');
     assert(human.geometries.has(overlay.geometry));
     assert(human.materials.has(overlay.material));
@@ -106,6 +105,45 @@ const root = path.resolve(__dirname, '../shifotop/Shifotop');
     assert.ok(catalogText.toLowerCase().includes(entry.query.toLowerCase()), 'Route must match the existing catalog specialty.');
     assert.equal(tr(specialty), displayLabel, 'Keep the user-facing label unchanged.');
   }
+  // The cutaway exposes the layers together and the selected region survives switches.
+  const kinds = new Set();
+  for(const mesh of human.anatomyOverlays){
+    const {geometry, userData} = mesh;
+    kinds.add(userData.layer);
+    for(const name of ['position','normal','uv']){
+      assert(geometry.attributes[name].array.every(Number.isFinite),name+' contains non-finite values');
+    }
+    assert(geometry.index.array.every(i=>i<geometry.attributes.position.count));
+    geometry.computeBoundingSphere();
+    assert(geometry.boundingSphere.radius>0);
+  }
+  assert.deepEqual([...kinds].sort(),['bone','muscle','nerve','tendon']);
+  assert(human.anatomyOverlays.filter(m=>m.userData.anatomy==='bone' && m.userData.bodyRegion==='chest').length>=3);
+  for(const mode of ['all','bone','nerve','tendon','muscle','all']){
+    human.setLayer(mode);
+    const visible=human.anatomyOverlays.filter(m=>m.visible);
+    const solid=visible.filter(m=>m.material.opacity===1);
+    assert(visible.length<=100);
+    assert(visible.reduce((n,m)=>n+m.geometry.index.count/3,0)<85000);
+    for(const obj of visible)assert.equal(obj.material.depthWrite,!obj.material.transparent);
+    assert(solid.some(m=>m.userData.bodyRegion==='chest' &&
+      [0xffad89,0x66ebff].includes(m.material.color.getHex())));
+    if(mode==='all'){
+      assert.deepEqual(new Set(solid.map(m=>m.userData.layer)),kinds);
+      assert(!solid.some(m=>m.userData.layer==='bone' && m.userData.side===1));
+      assert(!solid.some(m=>m.userData.layer==='muscle' && m.userData.side===-1));
+    } else {
+      assert(solid.every(m=>m.userData.layer===mode || (mode==='muscle' && m.userData.layer==='tendon')));
+      assert(solid.some(m=>m.userData.layer===mode));
+    }
+  }
+  for(const lang of ['uz','ru','en']){
+    sandbox.document.documentElement.lang=lang;
+    for(const key of ['all','bone','muscle','nerve','tendon','pause','spin'])assert(tr(key));
+  }
+  const texture=[...human.textures][0];
+  assert(texture.isDataTexture);
+  texture.dispose();
   let disposed = 0;
   for (const geometry of human.geometries) {
     geometry.addEventListener('dispose', () => disposed++);
@@ -114,5 +152,5 @@ const root = path.resolve(__dirname, '../shifotop/Shifotop');
   assert.equal(disposed, human.geometries.size);
   for (const material of human.materials) material.dispose();
   assert.equal(/\.innerHTML\s*=|insertAdjacentHTML|document\.write\s*\(/.test(source), false);
-  console.log(`PASS: Three r170; ${human.pickMeshes.length} picking meshes, ${human.anatomyOverlays.length} anatomical overlays / ${triangles} picking triangles; 10 region rays, highlight, locales and resource disposal.`);
+  console.log(`PASS: Three r170; ${human.pickMeshes.length} picking meshes, ${human.anatomyOverlays.length} anatomical overlays / ${triangles} picking triangles; 5 views, 10 region rays, persistent highlight, locales and resource disposal.`);
 })().catch(error => { console.error(error); process.exitCode = 1; });
