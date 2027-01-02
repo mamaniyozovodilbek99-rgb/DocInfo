@@ -1,4 +1,4 @@
-/* ShifoBody v47 layered anatomical explorer — original procedural model using local Three.js.
+/* ShifoBody v48 layered anatomical explorer — original procedural model using local Three.js.
  * Three.js 0.170.0 is loaded only on open. No scan, diagnosis, or body data upload.
  * Host integration: window.ShifoBody.open({onClose}); close(reason).
  * Cancel shifo-body:navigate to handle its {region, specialty, query, href} locally.
@@ -686,13 +686,80 @@
     canvas.addEventListener('webglcontextlost', function (event) { event.preventDefault(); if (!closing && dialog.open) fallback(); }, { signal: signal });
   }
 
+  // A bounded software rasterizer for browsers that cannot start WebGL2.
+  // It uses the same 3D geometry, projection, touch handlers and picking rays.
+  function softwareRenderer(T,canvas){
+    const ctx=canvas.getContext('2d');
+    if(!ctx)throw Error('Canvas unavailable');
+    let frameData,depth,scale=1,verts=new Float32Array(0);
+    const mvp=new T.Matrix4(), view=new T.Matrix4(), normal=new T.Matrix3(), color=new T.Color();
+    function setSize(width,height){
+      const ratio=Math.min(scale,Math.sqrt(490000/(width*height)));
+      canvas.width=Math.max(1,Math.round(width*ratio));canvas.height=Math.max(1,Math.round(height*ratio));
+      frameData=ctx.createImageData(canvas.width,canvas.height);
+      depth=new Float32Array(canvas.width*canvas.height);
+    }
+    function render(scene,camera){
+      const w=canvas.width,h=canvas.height,rgba=frameData.data;
+      rgba.fill(0);depth.fill(-Infinity);
+      scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+      view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+      // The three passes separate opaque surfaces, cutaway nerves and context.
+      for(let pass=0;pass<3;pass++)scene.traverseVisible(obj=>{
+        if(!obj.isMesh || !obj.userData.layer || obj.renderOrder!==pass)return;
+        const geo=obj.geometry,mat=obj.material;
+        const p=geo.attributes.position.array,n=geo.attributes.normal.array,ix=geo.index.array;
+        const a=mvp.multiplyMatrices(view,obj.matrixWorld).elements;
+        const b=normal.getNormalMatrix(obj.matrixWorld).elements;
+        if(verts.length<p.length*4/3)verts=new Float32Array(p.length/3*4);
+        const v=verts;
+        for(let i=0,j=0;i<p.length;i+=3,j+=4){
+          const x=p[i],y=p[i+1],z=p[i+2],q=1/(a[3]*x+a[7]*y+a[11]*z+a[15]);
+          v[j]=(1+(a[0]*x+a[4]*y+a[8]*z+a[12])*q)*w*.5;
+          v[j+1]=(1-(a[1]*x+a[5]*y+a[9]*z+a[13])*q)*h*.5;
+          v[j+2]=q;
+          const nx=b[0]*n[i]+b[3]*n[i+1]+b[6]*n[i+2],ny=b[1]*n[i]+b[4]*n[i+1]+b[7]*n[i+2];
+          const nz=b[2]*n[i]+b[5]*n[i+1]+b[8]*n[i+2];
+          v[j+3]=.60+.47*Math.max(0,-.42*nx+.55*ny+.72*nz)+.11*nx;
+        }
+        color.copy(mat.color).convertLinearToSRGB();
+        const r=color.r*255,g=color.g*255,blue=color.b*255;
+        for(let i=0;i<ix.length;i+=3){
+          const u=ix[i]*4,j=ix[i+1]*4,k=ix[i+2]*4;
+          const x=v[u],y=v[u+1],x1=v[j],y1=v[j+1],x2=v[k],y2=v[k+1];
+          const dx=x1-x,dy=y1-y,ex=x2-x,ey=y2-y,D=dx*ey-dy*ex;
+          if(D>=-1e-7)continue;
+          const x0=Math.max(0,Math.ceil(Math.min(x,x1,x2))),endX=Math.min(w-1,Math.floor(Math.max(x,x1,x2)));
+          const y0=Math.max(0,Math.ceil(Math.min(y,y1,y2))),endY=Math.min(h-1,Math.floor(Math.max(y,y1,y2)));
+          for(let row=y0;row<=endY;row++)for(let col=x0;col<=endX;col++){
+            const f=((col-x)*ey-(row-y)*ex)/D,t=((row-y)*dx-(col-x)*dy)/D,l=1-f-t;
+            if(f<0||t<0||l<0)continue;
+            const q=v[u+2]*l+v[j+2]*f+v[k+2]*t,idx=row*w+col;
+            if(pass!==1 && q<depth[idx])continue;
+            const px=idx*4;
+            if(pass===2 && rgba[px+3])continue;
+            const shade=v[u+3]*l+v[j+3]*f+v[k+3]*t;
+            depth[idx]=q;
+            rgba[px]=r*shade;rgba[px+1]=g*shade;rgba[px+2]=blue*shade;
+            rgba[px+3]=pass===2?Math.round(255*mat.opacity):255;
+          }
+        }
+      });
+      ctx.putImageData(frameData,0,0);
+    }
+    return {setPixelRatio(value){scale=Math.max(1.4,value);},setClearColor(){},setSize,render,
+      dispose(){frameData=null;depth=null;verts=null;},forceContextLoss(){}};
+  }
+
   async function initialize(ticket) {
     try {
       if (!threePromise) threePromise = import(vendorURL).catch(function (error) { threePromise = null; throw error; });
       const T = await threePromise;
       if (!dialog.open || ticket !== sequence) return;
       const canvas = element('canvas', 'sf-body-canvas'); canvas.tabIndex = 0; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', tr('canvas'));
-      const renderer = new T.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+      const options = {alpha:true,antialias:true,powerPreference:'low-power'};
+      const gl = canvas.getContext('webgl2',options);
+      const renderer = gl ? new T.WebGLRenderer({...options,canvas,context:gl}) : softwareRenderer(T,canvas);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); renderer.setClearColor(0x000000, 0); renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
       const scene = new T.Scene(), camera = new T.PerspectiveCamera(42, 1, 0.1, 30), human = buildMannequin(T);
       human.setLayer(layer);scene.add(human.group);

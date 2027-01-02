@@ -22,9 +22,9 @@ const sandbox = {
     clients: { claim: async () => { claimed = true; } }
   },
   caches: {
-    open: async name => { assert.equal(name, 'shifotop-shell-v47'); return cache; },
+    open: async name => { assert.equal(name, 'shifotop-shell-v48'); return cache; },
     match: async url => files.get(url),
-    keys: async () => ['shifotop-shell-v40', 'shifotop-shell-v41', 'shifotop-shell-v43', 'shifotop-shell-v44', 'shifotop-shell-v45', 'shifotop-shell-v46', 'other-application'],
+    keys: async () => ['shifotop-shell-v40', 'shifotop-shell-v41', 'shifotop-shell-v43', 'shifotop-shell-v44', 'shifotop-shell-v45', 'shifotop-shell-v46', 'shifotop-shell-v47', 'other-application'],
     delete: async name => { deleted.push(name); return true; }
   },
   fetch: async () => { networkCalls++; throw new Error('offline'); }
@@ -44,13 +44,13 @@ function fetchEvent(url, options = {}) {
   await lifecycle('install');
   assert.equal(skipped, true);
   assert(installed.includes('./assets/shifo-steps-v41.js?v=44'));
-  assert(installed.includes('./assets/shifo-body-v41.js?v=47'));
+  assert(installed.includes('./assets/shifo-body-v41.js?v=48'));
   assert(installed.includes('./assets/shifo-body-v41.css?v=47'));
   assert(installed.includes('./assets/shifo-all-section-headers-v45.css?v=45'));
   assert(installed.includes('./assets/shifo-unified-v32.css?v=44'));
   for (const asset of installed) assert(existsSync(path.join(app, asset.split('?')[0])), 'Missing precache asset: ' + asset);
   await lifecycle('activate');
-  assert.deepEqual(deleted, ['shifotop-shell-v40','shifotop-shell-v41','shifotop-shell-v43','shifotop-shell-v44','shifotop-shell-v45','shifotop-shell-v46']);
+  assert.deepEqual(deleted, ['shifotop-shell-v40','shifotop-shell-v41','shifotop-shell-v43','shifotop-shell-v44','shifotop-shell-v45','shifotop-shell-v46','shifotop-shell-v47']);
   assert.equal(claimed, true);
   for (const url of [origin + '/api/profile', origin + '/index.html?open=profile', 'https://database.example.test/private']) {
     assert.equal(fetchEvent(url), undefined, 'Private or unrelated response must not be cached');

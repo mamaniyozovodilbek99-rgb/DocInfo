@@ -12,7 +12,7 @@ const root = path.resolve(__dirname, '../shifotop/Shifotop');
   const source = fs.readFileSync(path.join(root, 'assets/shifo-body-v41.js'), 'utf8');
   const exportLine = 'window.ShifoBody = Object.freeze({ version: 41, open: open, close: close });';
   assert.ok(source.includes(exportLine), 'Test instrumentation must match the module export.');
-  const testSource = source.replace(exportLine, 'window.__test={buildMannequin,regions,navigationFor,tr};');
+  const testSource = source.replace(exportLine, 'window.__test={buildMannequin,regions,navigationFor,tr,softwareRenderer};');
   const sandbox = {
     URL,
     document: {
@@ -141,6 +141,23 @@ const root = path.resolve(__dirname, '../shifotop/Shifotop');
     sandbox.document.documentElement.lang=lang;
     for(const key of ['all','bone','muscle','nerve','tendon','pause','spin'])assert(tr(key));
   }
+  // WebGL-disabled browsers must still project the same geometry.
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(42,.78,.1,30);
+  camera.position.z=5.7;
+  scene.add(human.group);
+  const frames=[];
+  const ctx={createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),
+    putImageData:frame=>frames.push(frame.data.slice())};
+  const renderer=sandbox.window.__test.softwareRenderer(THREE,{getContext:()=>ctx});
+  renderer.setSize(234,300);
+  for(const mode of ['bone','nerve','all']){
+    human.setLayer(mode);
+    human.group.rotation.y=mode==='all'?Math.PI:0;
+    renderer.render(scene,camera);
+    assert(frames.at(-1).filter((v,i)=>i%4===3 && v===255).length>400);
+  }
+  assert.notDeepEqual(frames[0],frames[1]);
+  renderer.dispose();
   const texture=[...human.textures][0];
   assert(texture.isDataTexture);
   texture.dispose();
